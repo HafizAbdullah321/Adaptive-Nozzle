@@ -1,0 +1,128 @@
+[
+ {
+  "label": "baseline",
+  "flags": {
+   "torqueValidation": false,
+   "powerValidation": true,
+   "currentValidation": true
+  },
+  "non_finite_outputs": {},
+  "peak_torque_Nm": 63.80113625823021
+ },
+ {
+  "label": "ARmax == AR0 (zero stroke)",
+  "flags": {
+   "torqueValidation": true,
+   "powerValidation": true,
+   "currentValidation": true
+  },
+  "non_finite_outputs": {},
+  "peak_torque_Nm": 0.0
+ },
+ {
+  "label": "maxRate = 0",
+  "flags": {
+   "torqueValidation": true,
+   "powerValidation": true,
+   "currentValidation": true
+  },
+  "non_finite_outputs": {},
+  "peak_torque_Nm": 0.0
+ },
+ {
+  "label": "tau = 0",
+  "flags": {
+   "torqueValidation": false,
+   "powerValidation": true,
+   "currentValidation": true
+  },
+  "non_finite_outputs": {},
+  "peak_torque_Nm": 63.80113625823021
+ },
+ {
+  "label": "NaN chamber pressure at one sample",
+  "flags": {
+   "torqueValidation": false,
+   "powerValidation": false,
+   "currentValidation": false
+  },
+  "non_finite_outputs": {
+   "insertTorqueNm": {
+    "first_nonfinite_index": 100,
+    "count": 3
+   },
+   "requiredPowerW": {
+    "first_nonfinite_index": 100,
+    "count": 1
+   },
+   "requiredCurrentA": {
+    "first_nonfinite_index": 100,
+    "count": 1
+   }
+  },
+  "peak_torque_Nm": 63.80113625823021
+ },
+ {
+  "label": "NaN ambient pressure at one sample",
+  "flags": {
+   "torqueValidation": false,
+   "powerValidation": false,
+   "currentValidation": false
+  },
+  "non_finite_outputs": {
+   "insertTorqueNm": {
+    "first_nonfinite_index": 100,
+    "count": 3
+   },
+   "requiredPowerW": {
+    "first_nonfinite_index": 100,
+    "count": 1
+   },
+   "requiredCurrentA": {
+    "first_nonfinite_index": 100,
+    "count": 1
+   }
+  },
+  "peak_torque_Nm": 63.80113625823021
+ },
+ {
+  "label": "chamber pressure = 0",
+  "flags": {
+   "torqueValidation": true,
+   "powerValidation": true,
+   "currentValidation": true
+  },
+  "non_finite_outputs": {},
+  "peak_torque_Nm": 0.0
+ },
+ {
+  "label": "negative chamber pressure",
+  "flags": {
+   "torqueValidation": true,
+   "powerValidation": true,
+   "currentValidation": true
+  },
+  "non_finite_outputs": {},
+  "peak_torque_Nm": 0.0
+ },
+ {
+  "label": "ambient >> chamber (inward only)",
+  "flags": {
+   "torqueValidation": true,
+   "powerValidation": true,
+   "currentValidation": true
+  },
+  "non_finite_outputs": {},
+  "peak_torque_Nm": 0.0
+ },
+ {
+  "label": "missing params: servoTorque/actuator ratings removed",
+  "flags": {
+   "torqueValidation": false,
+   "powerValidation": true,
+   "currentValidation": true
+  },
+  "non_finite_outputs": {},
+  "peak_torque_Nm": 63.80113625823021
+ }
+]

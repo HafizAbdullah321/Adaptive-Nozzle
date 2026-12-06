@@ -1,0 +1,190 @@
+{
+  "audit_title": "AR75 Adaptive Rocket Nozzle Actuator Kinematic Audit",
+  "mechanism_type": "three_axially_sliding_petals_ball_screw_linear_drive",
+  "classification_standard": "ASME V&V 20-2009 / AIAA S-102",
+  "validation_scope": "SIMULATION_ONLY",
+  "overall_status": "PASS",
+  "geometric_constants": {
+    "throat_area_m2": 0.0008,
+    "throat_radius_mm": 15.957691216057308,
+    "AR0": 15.12533156965944,
+    "ARmax": 75.0,
+    "diverger_half_angle_deg": 15.0,
+    "root_exit_radius_mm": 62.06153443433633,
+    "tip_exit_radius_mm": 138.19765978853422,
+    "radial_growth_mm": 76.13612535419787,
+    "slant_stroke_max_mm": 294.1673991728067,
+    "axial_stroke_max_mm": 284.1438881132995
+  },
+  "transmission_constants": {
+    "ball_screw_lead_mm_per_rev": 16.0,
+    "ball_screw_rated_rpm": 300.0,
+    "planetary_gearbox_ratio": 15.0,
+    "max_linear_speed_mm_s": 80.0,
+    "max_linear_accel_m_s2": 1.3,
+    "max_motor_rpm": 4500.0,
+    "max_motor_alpha_rad_s2": 7657.63209312512
+  },
+  "derivative_checks": [
+    {
+      "slant_stroke_m": 0.0,
+      "AR": 15.12533156965944,
+      "dae_ds_anal": 0.1009249651179078,
+      "dae_ds_num": 0.10092517556750669,
+      "rel_err_s": 2.0852085372585864e-06,
+      "dae_dz_anal": 0.10448521239528846,
+      "dae_dz_num": 0.10448543795102405,
+      "rel_err_z": 2.1587335702175737e-06,
+      "passed": true
+    },
+    {
+      "slant_stroke_m": 0.05,
+      "AR": 22.090788150838787,
+      "dae_ds_anal": 0.12196964547983115,
+      "dae_ds_num": 0.12196964547898925,
+      "rel_err_s": 6.902504258736077e-12,
+      "dae_dz_anal": 0.12627226869833155,
+      "dae_dz_num": 0.1262722686985046,
+      "rel_err_z": 1.3704989682008689e-12,
+      "passed": true
+    },
+    {
+      "slant_stroke_m": 0.1,
+      "AR": 30.371537254638334,
+      "dae_ds_anal": 0.14301432584175444,
+      "dae_ds_num": 0.14301432584191975,
+      "rel_err_s": 1.1559136288878082e-12,
+      "dae_dz_anal": 0.1480593250013746,
+      "dae_dz_num": 0.14805932500340513,
+      "rel_err_z": 1.3714383750360395e-11,
+      "passed": true
+    },
+    {
+      "slant_stroke_m": 0.15,
+      "AR": 39.96757888105808,
+      "dae_ds_anal": 0.16405900620367775,
+      "dae_ds_num": 0.16405900619964608,
+      "rel_err_s": 2.4574474665648773e-11,
+      "dae_dz_anal": 0.16984638130441765,
+      "dae_dz_num": 0.16984638130310148,
+      "rel_err_z": 7.749175375918887e-12,
+      "passed": true
+    },
+    {
+      "slant_stroke_m": 0.2,
+      "AR": 50.878913030098055,
+      "dae_ds_anal": 0.18510368656560108,
+      "dae_ds_num": 0.18510368656257659,
+      "rel_err_s": 1.6339476405768826e-11,
+      "dae_dz_anal": 0.1916334376074607,
+      "dae_dz_num": 0.191633437608002,
+      "rel_err_z": 2.824607450630638e-12,
+      "passed": true
+    },
+    {
+      "slant_stroke_m": 0.2941673991728067,
+      "AR": 75.00000000000001,
+      "dae_ds_anal": 0.22473814288770827,
+      "dae_ds_num": 0.22473793243049656,
+      "rel_err_s": 9.364552407936288e-07,
+      "dae_dz_anal": 0.2326660461612421,
+      "dae_dz_num": 0.2326658205958898,
+      "rel_err_z": 9.694811770215475e-07,
+      "passed": true
+    }
+  ],
+  "flight_sim_metrics": {
+    "peak_stroke_displacement_mm": 294.1673991728067,
+    "peak_axial_displacement_mm": 284.1438881132995,
+    "peak_linear_speed_mm_s": 19.36826543876502,
+    "peak_linear_accel_m_s2": 0.0053282203848817,
+    "peak_screw_rpm": 72.63099539536881,
+    "peak_motor_rpm": 1089.4649309305323,
+    "peak_motor_alpha_rad_s2": 31.38580878347199,
+    "speed_saturation_fraction_pct": 0.0,
+    "accel_saturation_fraction_pct": 0.0
+  },
+  "synchronization_metrics": {
+    "mechanical_skew_mm": 0.005685725922386905,
+    "max_total_sync_skew_mm": 0.02505399136115193,
+    "rail_binding_limit_mm": 0.2,
+    "sync_safety_factor": 7.98275999688077,
+    "max_radial_asymmetry_mm": 0.006484450120100145,
+    "minimum_geometric_symmetry_percent": 99.99212350937542,
+    "verdict": "PASS"
+  },
+  "motion_scorecard": [
+    {
+      "parameter": "Slant Stroke Displacement (s)",
+      "required_simulated": "294.17 mm",
+      "permitted_limit": "294.17 mm",
+      "margin_or_ratio": "1.00x",
+      "verdict": "PASS",
+      "governing_standard": "ARmax = 75.0 Mechanical Envelope"
+    },
+    {
+      "parameter": "Axial Stroke Displacement (z)",
+      "required_simulated": "284.14 mm",
+      "permitted_limit": "284.14 mm",
+      "margin_or_ratio": "1.00x",
+      "verdict": "PASS",
+      "governing_standard": "Nozzle Half-Angle (alpha = 15.0 deg)"
+    },
+    {
+      "parameter": "Linear Stroke Speed (v_s)",
+      "required_simulated": "19.37 mm/s",
+      "permitted_limit": "80.00 mm/s",
+      "margin_or_ratio": "4.13x",
+      "verdict": "PASS",
+      "governing_standard": "Ball Screw Speed Ceiling (300 RPM)"
+    },
+    {
+      "parameter": "Linear Acceleration (a_s)",
+      "required_simulated": "0.005 m/s^2",
+      "permitted_limit": "1.300 m/s^2",
+      "margin_or_ratio": "243.98x",
+      "verdict": "PASS",
+      "governing_standard": "Motor Continuous & Peak Torque (0.55/1.2 N*m)"
+    },
+    {
+      "parameter": "Ball Screw Rotational Speed (N_screw)",
+      "required_simulated": "72.6 RPM",
+      "permitted_limit": "300.0 RPM",
+      "margin_or_ratio": "4.13x",
+      "verdict": "PASS",
+      "governing_standard": "Precision C3 Ball Screw (16 mm lead)"
+    },
+    {
+      "parameter": "Motor Rotor Speed (N_motor)",
+      "required_simulated": "1089.5 RPM",
+      "permitted_limit": "4500.0 RPM",
+      "margin_or_ratio": "4.13x",
+      "verdict": "PASS",
+      "governing_standard": "Brushless Servo 15:1 Planetary Reducer"
+    },
+    {
+      "parameter": "Motor Angular Acceleration (alpha_motor)",
+      "required_simulated": "31.4 rad/s^2",
+      "permitted_limit": "7657.6 rad/s^2",
+      "margin_or_ratio": "243.98x",
+      "verdict": "PASS",
+      "governing_standard": "Reflected Rotor Inertia (J_eq = 3.52e-5 kg*m^2)"
+    },
+    {
+      "parameter": "Three-Petal Sync Skew (delta_sync)",
+      "required_simulated": "0.0251 mm",
+      "permitted_limit": "0.200 mm",
+      "margin_or_ratio": "7.98x",
+      "verdict": "PASS",
+      "governing_standard": "Roark Anti-Racking Tie-Ring Stiffness"
+    },
+    {
+      "parameter": "Nozzle Exit Symmetry Fraction",
+      "required_simulated": "99.99%",
+      "permitted_limit": ">= 99.00%",
+      "margin_or_ratio": "+0.96 pp",
+      "verdict": "PASS",
+      "governing_standard": "Conical Expansion Aerodynamic Parity"
+    }
+  ]
+}

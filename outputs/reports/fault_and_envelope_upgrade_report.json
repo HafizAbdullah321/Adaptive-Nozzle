@@ -1,0 +1,237 @@
+{
+  "additive_only_authoritative_unchanged": true,
+  "asymmetric_petal_loading": {
+    "model": "CIRCUMFERENTIAL_ASYMMETRIC_3PETAL_FAULT",
+    "pressure_skew_fraction": 0.2,
+    "rail_friction_coefficients": [
+      0.0025,
+      0.0035,
+      0.008
+    ],
+    "per_petal_torque_columns_distinct": true,
+    "peak_per_petal_torque_Nm": [
+      0.5072936965699112,
+      0.5089653259155505,
+      0.554099318247814
+    ],
+    "peak_master_torque_Nm": 1.5942724271403814,
+    "master_torque_safety_factor": 13.90132553427678,
+    "peak_differential_belt_tension_N": 1.9007359057016369,
+    "peak_total_belt_tension_N": 87.5539166505113,
+    "belt_tensile_safety_factor": 85.66150192843716,
+    "belt_tooth_shear_safety_factor": 36.54890748946652,
+    "max_elastic_petal_skew_mm": 0.0009242794208117763,
+    "skew_safety_factor": 216.38478094031777,
+    "peak_lateral_side_force_N": 755.1064087743134,
+    "peak_pitching_moment_Nm": 1273.1878587450121,
+    "peak_required_gimbal_deg": 3.145650974518063,
+    "gimbal_side_force_safety_factor": 6.621583318457045,
+    "gimbal_angle_safety_factor": 1.9073953368012306,
+    "verdict": "PASS"
+  },
+  "stuck_petal_faults": {
+    "model": "SINGLE_PETAL_JAM_ARCHITECTURE_COMPARISON",
+    "fixed_baseline_apogee_km": 933.6451991161852,
+    "nominal_adaptive_apogee_km": 995.4131267089718,
+    "gimbal_limit_deg": 6.0,
+    "side_force_capacity_N": 5000.0,
+    "cases": [
+      {
+        "jam_area_ratio": 15.12533156965944,
+        "jam_stroke_mm": 0.0,
+        "synchronized_belt_freeze": {
+          "impulse_Ns": 715618.371945969,
+          "calibrated_apogee_km": 854.4625244095342,
+          "raw_1dof_apogee_km": 857.6966990830665,
+          "vs_fixed_baseline_km": -79.18267470665091,
+          "peak_side_force_N": 0.0,
+          "peak_gimbal_deg": 0.0,
+          "tvc_asymmetry_eliminated": true
+        },
+        "hypothetical_uncoupled_jam": {
+          "max_exposed_petal_step_mm": 294.1673991728067,
+          "peak_equivalent_side_force_N": 2537.4082902340097,
+          "peak_disturbance_moment_Nm": 4277.627721886856,
+          "peak_required_gimbal_deg": 10.932654870060976,
+          "within_side_force_cap": true,
+          "within_gimbal_limit": false
+        }
+      },
+      {
+        "jam_area_ratio": 30.0,
+        "jam_stroke_mm": 97.91528286873809,
+        "synchronized_belt_freeze": {
+          "impulse_Ns": 732499.9760567758,
+          "calibrated_apogee_km": 926.6211414729004,
+          "raw_1dof_apogee_km": 930.1284393848622,
+          "vs_fixed_baseline_km": -7.024057643284777,
+          "peak_side_force_N": 0.0,
+          "peak_gimbal_deg": 0.0,
+          "tvc_asymmetry_eliminated": true
+        },
+        "hypothetical_uncoupled_jam": {
+          "max_exposed_petal_step_mm": 196.25211630406864,
+          "peak_equivalent_side_force_N": 1722.4220718444478,
+          "peak_disturbance_moment_Nm": 2898.5754816961353,
+          "peak_required_gimbal_deg": 7.392247937650363,
+          "within_side_force_cap": true,
+          "within_gimbal_limit": false
+        }
+      },
+      {
+        "jam_area_ratio": 45.0,
+        "jam_stroke_mm": 173.8122189462935,
+        "synchronized_belt_freeze": {
+          "impulse_Ns": 739262.7982178524,
+          "calibrated_apogee_km": 960.6897995275832,
+          "raw_1dof_apogee_km": 964.3260486666545,
+          "vs_fixed_baseline_km": 27.04460041139805,
+          "peak_side_force_N": 0.0,
+          "peak_gimbal_deg": 0.0,
+          "tvc_asymmetry_eliminated": true
+        },
+        "hypothetical_uncoupled_jam": {
+          "max_exposed_petal_step_mm": 120.3551802265132,
+          "peak_equivalent_side_force_N": 1116.9983930352673,
+          "peak_disturbance_moment_Nm": 1878.8182625946583,
+          "peak_required_gimbal_deg": 4.7678408771326675,
+          "within_side_force_cap": true,
+          "within_gimbal_limit": true
+        }
+      },
+      {
+        "jam_area_ratio": 60.0,
+        "jam_stroke_mm": 237.79629582013672,
+        "synchronized_belt_freeze": {
+          "impulse_Ns": 743023.263420712,
+          "calibrated_apogee_km": 981.3351641167086,
+          "raw_1dof_apogee_km": 985.0495567827018,
+          "vs_fixed_baseline_km": 47.68996500052344,
+          "peak_side_force_N": 0.0,
+          "peak_gimbal_deg": 0.0,
+          "tvc_asymmetry_eliminated": true
+        },
+        "hypothetical_uncoupled_jam": {
+          "max_exposed_petal_step_mm": 56.371103352669984,
+          "peak_equivalent_side_force_N": 552.2102035116178,
+          "peak_disturbance_moment_Nm": 928.6431388685411,
+          "peak_required_gimbal_deg": 2.343984211422907,
+          "within_side_force_cap": true,
+          "within_gimbal_limit": true
+        }
+      }
+    ],
+    "architectural_finding": "RL10B-2 single-master Kevlar belt synchronization inherently forces any single-screw jam to freeze all 3 petals symmetrically (0 N side force, 0 deg TVC demand) and retains mission-safe apogee (breaking even with Fixed AR0 near AR_jam ~ 31), whereas uncoupled early single-petal jamming exceeds the 6.0 deg TVC gimbal limit."
+  },
+  "ussa76_ceiling_envelope": {
+    "model": "USSA76_CEILING_OPERATIONAL_ENVELOPE_TRADE",
+    "calibration_factor_adaptive": 0.9962668320746774,
+    "calibration_factor_fixed": 0.9964958066805361,
+    "n_samples": 48,
+    "seed": 42,
+    "armax_collar_sweep": [
+      {
+        "armax_cap": 75.0,
+        "nominal_1dof_apogee_km": 999.2111682568712,
+        "nominal_calibrated_apogee_km": 995.4809451729105,
+        "uq_p50_calibrated_km": 994.8091842074093,
+        "uq_p95_calibrated_km": 1028.564410754948,
+        "uq_p50_gain_km": 61.859570461374574,
+        "prob_below_1000km_1dof": 0.5416666666666666,
+        "prob_below_1000km_calibrated": 0.5833333333333334,
+        "prob_outperforms_fixed": 1.0
+      },
+      {
+        "armax_cap": 72.0,
+        "nominal_1dof_apogee_km": 996.8673496691563,
+        "nominal_calibrated_apogee_km": 993.14587645357,
+        "uq_p50_calibrated_km": 992.4786462272536,
+        "uq_p95_calibrated_km": 1026.1730999012182,
+        "uq_p50_gain_km": 59.532551026402245,
+        "prob_below_1000km_1dof": 0.5416666666666666,
+        "prob_below_1000km_calibrated": 0.6458333333333334,
+        "prob_outperforms_fixed": 1.0
+      },
+      {
+        "armax_cap": 70.0,
+        "nominal_1dof_apogee_km": 995.2199071745902,
+        "nominal_calibrated_apogee_km": 991.5045841384834,
+        "uq_p50_calibrated_km": 990.8405013076472,
+        "uq_p95_calibrated_km": 1024.4922557128816,
+        "uq_p50_gain_km": 57.896789386047885,
+        "prob_below_1000km_1dof": 0.5833333333333334,
+        "prob_below_1000km_calibrated": 0.6666666666666666,
+        "prob_outperforms_fixed": 1.0
+      },
+      {
+        "armax_cap": 65.0,
+        "nominal_1dof_apogee_km": 990.7666247631983,
+        "nominal_calibrated_apogee_km": 987.0679265781521,
+        "uq_p50_calibrated_km": 986.4122094445695,
+        "uq_p95_calibrated_km": 1019.9486085461243,
+        "uq_p50_gain_km": 53.474594986359534,
+        "prob_below_1000km_1dof": 0.6666666666666666,
+        "prob_below_1000km_calibrated": 0.7083333333333334,
+        "prob_outperforms_fixed": 1.0
+      },
+      {
+        "armax_cap": 60.0,
+        "nominal_1dof_apogee_km": 985.7574724579747,
+        "nominal_calibrated_apogee_km": 982.0774742796475,
+        "uq_p50_calibrated_km": 981.4309494183698,
+        "uq_p95_calibrated_km": 1014.8376735381848,
+        "uq_p50_gain_km": 48.49963539038799,
+        "prob_below_1000km_1dof": 0.7083333333333334,
+        "prob_below_1000km_calibrated": 0.75,
+        "prob_outperforms_fixed": 1.0
+      }
+    ],
+    "payload_ballast_sweep": [
+      {
+        "added_payload_ballast_kg": 0.0,
+        "nominal_calibrated_apogee_km": 995.4131267089718,
+        "uq_p50_calibrated_km": 994.8091842074093,
+        "uq_p95_calibrated_km": 1028.564410754948,
+        "uq_p50_gain_km": 61.859570461374574,
+        "prob_below_1000km_calibrated": 0.5833333333333334,
+        "prob_outperforms_fixed": 1.0
+      },
+      {
+        "added_payload_ballast_kg": 0.5,
+        "nominal_calibrated_apogee_km": 985.3461606191477,
+        "uq_p50_calibrated_km": 984.7149888591618,
+        "uq_p95_calibrated_km": 1018.1880618779903,
+        "uq_p50_gain_km": 51.78500887539218,
+        "prob_below_1000km_calibrated": 0.7291666666666666,
+        "prob_outperforms_fixed": 1.0
+      },
+      {
+        "added_payload_ballast_kg": 1.0,
+        "nominal_calibrated_apogee_km": 975.4480017986156,
+        "uq_p50_calibrated_km": 974.7913814406338,
+        "uq_p95_calibrated_km": 1007.9858863065282,
+        "uq_p50_gain_km": 41.91404687956208,
+        "prob_below_1000km_calibrated": 0.8333333333333334,
+        "prob_outperforms_fixed": 1.0
+      },
+      {
+        "added_payload_ballast_kg": 1.5,
+        "nominal_calibrated_apogee_km": 965.7154085292672,
+        "uq_p50_calibrated_km": 965.0334038923186,
+        "uq_p95_calibrated_km": 997.953949163489,
+        "uq_p50_gain_km": 32.396562554927584,
+        "prob_below_1000km_calibrated": 0.9583333333333334,
+        "prob_outperforms_fixed": 1.0
+      },
+      {
+        "added_payload_ballast_kg": 2.0,
+        "nominal_calibrated_apogee_km": 956.1432791510825,
+        "uq_p50_calibrated_km": 955.4375983114151,
+        "uq_p95_calibrated_km": 988.0871867116963,
+        "uq_p50_gain_km": 22.75084552598554,
+        "prob_below_1000km_calibrated": 0.9791666666666666,
+        "prob_outperforms_fixed": 1.0
+      }
+    ]
+  }
+}

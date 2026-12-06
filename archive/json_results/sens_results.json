@@ -1,0 +1,484 @@
+{
+ "prelude": {
+  "burnTime": 53.0737768837782,
+  "impulse": 616749.4404538547
+ },
+ "runs": [
+  {
+   "label": "baseline (regression)",
+   "kind": "baseline",
+   "over": {},
+   "fixedKm": 1184.965271742293,
+   "adaptiveKm": 1276.4324378089289,
+   "gainPct": 7.718974407760383,
+   "impulseFixed": 826960.4604809567,
+   "impulseAdaptive": 866645.6315973137,
+   "actuatorMass": 5.011457093261427,
+   "converged": true,
+   "seconds": 34.0
+  },
+  {
+   "label": "ve_eff 0.97",
+   "kind": "oat",
+   "over": {
+    "nozzleVeEfficiency": 0.97
+   },
+   "fixedKm": 1089.0239346661754,
+   "adaptiveKm": 1165.6414273007974,
+   "gainPct": 7.0354277987570715,
+   "impulseFixed": 802409.6999352261,
+   "impulseAdaptive": 839162.6441030133,
+   "actuatorMass": 5.011457093261427,
+   "converged": true,
+   "seconds": 32.9
+  },
+  {
+   "label": "ve_eff 0.94",
+   "kind": "oat",
+   "over": {
+    "nozzleVeEfficiency": 0.94
+   },
+   "fixedKm": 998.5724180743363,
+   "adaptiveKm": 1061.7914163905214,
+   "gainPct": 6.330937763942826,
+   "impulseFixed": 777838.4901348695,
+   "impulseAdaptive": 811671.547160024,
+   "actuatorMass": 5.011457093261427,
+   "converged": true,
+   "seconds": 32.2
+  },
+  {
+   "label": "cd x0.8",
+   "kind": "oat",
+   "over": {
+    "cd": 0.256
+   },
+   "fixedKm": 1243.7987593872604,
+   "adaptiveKm": 1340.0884033100874,
+   "gainPct": 7.741577421275362,
+   "impulseFixed": 827226.5282853153,
+   "impulseAdaptive": 867615.114430594,
+   "actuatorMass": 5.011457093261427,
+   "converged": true,
+   "seconds": 36.5
+  },
+  {
+   "label": "cd x1.2",
+   "kind": "oat",
+   "over": {
+    "cd": 0.384
+   },
+   "fixedKm": 1128.7389840243252,
+   "adaptiveKm": 1215.6374812306615,
+   "gainPct": 7.698723835736999,
+   "impulseFixed": 826694.3711346752,
+   "impulseAdaptive": 865676.4710898105,
+   "actuatorMass": 5.011457093261427,
+   "converged": true,
+   "seconds": 32.8
+  },
+  {
+   "label": "wall T 900 K",
+   "kind": "oat",
+   "over": {
+    "nozzleWallTempK": 900.0
+   },
+   "fixedKm": 1176.2509373816201,
+   "adaptiveKm": 1264.4729859480992,
+   "gainPct": 7.500274453584277,
+   "impulseFixed": 824790.0320030393,
+   "impulseAdaptive": 863820.9638187729,
+   "actuatorMass": 5.011457093261427,
+   "converged": true,
+   "seconds": 35.0
+  },
+  {
+   "label": "wall T 1500 K",
+   "kind": "oat",
+   "over": {
+    "nozzleWallTempK": 1500.0
+   },
+   "fixedKm": 1191.6924201700053,
+   "adaptiveKm": 1285.5733671482087,
+   "gainPct": 7.877951171730227,
+   "impulseFixed": 828629.445228721,
+   "impulseAdaptive": 868791.949482248,
+   "actuatorMass": 5.011457093261427,
+   "converged": true,
+   "seconds": 37.2
+  },
+  {
+   "label": "dryMass -3 kg",
+   "kind": "oat",
+   "over": {
+    "dryMass": 57.0
+   },
+   "fixedKm": 1264.5662424085442,
+   "adaptiveKm": 1360.1055721823159,
+   "gainPct": 7.555106768610514,
+   "impulseFixed": 827072.4236536513,
+   "impulseAdaptive": 866988.7853105626,
+   "actuatorMass": 5.011457093261427,
+   "converged": true,
+   "seconds": 36.9
+  },
+  {
+   "label": "dryMass +3 kg",
+   "kind": "oat",
+   "over": {
+    "dryMass": 63.0
+   },
+   "fixedKm": 1113.5085239440757,
+   "adaptiveKm": 1201.0168214972214,
+   "gainPct": 7.858790091986828,
+   "impulseFixed": 826848.8141788675,
+   "impulseAdaptive": 866301.5098293215,
+   "actuatorMass": 5.011457093261427,
+   "converged": true,
+   "seconds": 34.8
+  },
+  {
+   "label": "actuatorMass +2 kg",
+   "kind": "oat",
+   "over": {
+    "actuatorMass": 7.011457093261427
+   },
+   "fixedKm": 1184.965271742293,
+   "adaptiveKm": 1225.313456760104,
+   "gainPct": 3.405009917167079,
+   "impulseFixed": 826960.4604809567,
+   "impulseAdaptive": 866415.9120188332,
+   "actuatorMass": 7.011457093261427,
+   "converged": true,
+   "seconds": 41.2
+  },
+  {
+   "label": "actuatorMass +4 kg",
+   "kind": "oat",
+   "over": {
+    "actuatorMass": 9.011457093261427
+   },
+   "fixedKm": 1184.965271742293,
+   "adaptiveKm": 1177.5072587695645,
+   "gainPct": -0.6293866285011535,
+   "impulseFixed": 826960.4604809567,
+   "impulseAdaptive": 866187.0231822224,
+   "actuatorMass": 9.011457093261427,
+   "converged": true,
+   "seconds": 40.7
+  },
+  {
+   "label": "maxRate 0.00134 (servo-limited)",
+   "kind": "oat",
+   "over": {
+    "maxRate": 0.00134
+   },
+   "fixedKm": 1184.965271742293,
+   "adaptiveKm": 1244.9687599331417,
+   "gainPct": 5.063733901890962,
+   "impulseFixed": 826960.4604809567,
+   "impulseAdaptive": 860713.6884531843,
+   "actuatorMass": 5.011457093261427,
+   "converged": true,
+   "seconds": 35.5
+  },
+  {
+   "label": "ARmax 80",
+   "kind": "oat",
+   "over": {
+    "ARmax": 80.0
+   },
+   "fixedKm": 1184.965271742293,
+   "adaptiveKm": 1279.482189033488,
+   "gainPct": 7.976344922938023,
+   "impulseFixed": 826960.4604809567,
+   "impulseAdaptive": 864136.7912396503,
+   "actuatorMass": 4.282653853241843,
+   "converged": true,
+   "seconds": 34.4
+  },
+  {
+   "label": "LHS 00",
+   "kind": "lhs",
+   "over": {
+    "nozzleVeEfficiency": 0.9933948363628408,
+    "cd": 0.29142856479591556,
+    "dryMass": 57.24313546573626,
+    "actuatorMass": 5.680431336418779,
+    "nozzleWallTempK": 1368.6035672037422,
+    "maxRate": 0.01886294418692224
+   },
+   "fixedKm": 1266.0455880680913,
+   "adaptiveKm": 1341.9942654221468,
+   "gainPct": 5.998889618970872,
+   "impulseFixed": 822765.5099720702,
+   "impulseAdaptive": 862538.4909260363,
+   "actuatorMass": 5.680431336418779,
+   "converged": true,
+   "seconds": 36.5
+  },
+  {
+   "label": "LHS 01",
+   "kind": "lhs",
+   "over": {
+    "nozzleVeEfficiency": 0.9670391532985889,
+    "cd": 0.3757236247214877,
+    "dryMass": 61.598175499949235,
+    "actuatorMass": 6.568602291945568,
+    "nozzleWallTempK": 1335.8004109551175,
+    "maxRate": 0.0017146053647954555
+   },
+   "fixedKm": 1002.7007116608107,
+   "adaptiveKm": 1026.985765241911,
+   "gainPct": 2.421964330799772,
+   "impulseFixed": 800492.3215063664,
+   "impulseAdaptive": 833073.2506840652,
+   "actuatorMass": 6.568602291945568,
+   "converged": true,
+   "seconds": 31.5
+  },
+  {
+   "label": "LHS 02",
+   "kind": "lhs",
+   "over": {
+    "nozzleVeEfficiency": 0.9622877920156319,
+    "cd": 0.32635870329270594,
+    "dryMass": 59.40029575425309,
+    "actuatorMass": 5.942111251963223,
+    "nozzleWallTempK": 963.6671234707824,
+    "maxRate": 0.015477251285762062
+   },
+   "fixedKm": 1067.1767947617332,
+   "adaptiveKm": 1116.6955592208574,
+   "gainPct": 4.640165031903667,
+   "impulseFixed": 794434.8211660963,
+   "impulseAdaptive": 829823.5638051083,
+   "actuatorMass": 5.942111251963223,
+   "converged": true,
+   "seconds": 33.9
+  },
+  {
+   "label": "LHS 03",
+   "kind": "lhs",
+   "over": {
+    "nozzleVeEfficiency": 0.9406620533997451,
+    "cd": 0.30714057219345997,
+    "dryMass": 57.598116605020905,
+    "actuatorMass": 7.300035068878024,
+    "nozzleWallTempK": 1085.1924405017726,
+    "maxRate": 0.0058156367132184885
+   },
+   "fixedKm": 1060.8298433445486,
+   "adaptiveKm": 1073.9295415741287,
+   "gainPct": 1.2348538563243718,
+   "impulseFixed": 777772.2143485324,
+   "impulseAdaptive": 811507.4487231354,
+   "actuatorMass": 7.300035068878024,
+   "converged": true,
+   "seconds": 37.4
+  },
+  {
+   "label": "LHS 04",
+   "kind": "lhs",
+   "over": {
+    "nozzleVeEfficiency": 0.9882539222150607,
+    "cd": 0.3598540053612312,
+    "dryMass": 60.98312404843732,
+    "actuatorMass": 5.135502441879245,
+    "nozzleWallTempK": 1271.2835796007307,
+    "maxRate": 0.0013606148221564302
+   },
+   "fixedKm": 1091.1049809024944,
+   "adaptiveKm": 1143.2300400953127,
+   "gainPct": 4.777272591103355,
+   "impulseFixed": 817579.9898813664,
+   "impulseAdaptive": 850293.5955597535,
+   "actuatorMass": 5.135502441879245,
+   "converged": true,
+   "seconds": 33.1
+  },
+  {
+   "label": "LHS 05",
+   "kind": "lhs",
+   "over": {
+    "nozzleVeEfficiency": 0.9795219692693657,
+    "cd": 0.3133695369254405,
+    "dryMass": 58.862902931261395,
+    "actuatorMass": 6.142376351950042,
+    "nozzleWallTempK": 1136.9244983699753,
+    "maxRate": 0.005038674450716972
+   },
+   "fixedKm": 1150.4700264572623,
+   "adaptiveKm": 1204.004285433927,
+   "gainPct": 4.653251083951932,
+   "impulseFixed": 809868.7266184663,
+   "impulseAdaptive": 847402.3664693909,
+   "actuatorMass": 6.142376351950042,
+   "converged": true,
+   "seconds": 33.6
+  },
+  {
+   "label": "LHS 06",
+   "kind": "lhs",
+   "over": {
+    "nozzleVeEfficiency": 0.9527066311947201,
+    "cd": 0.26254730846062024,
+    "dryMass": 58.113061122827794,
+    "actuatorMass": 5.498766513647205,
+    "nozzleWallTempK": 1470.3842829226699,
+    "maxRate": 0.003744378356837255
+   },
+   "fixedKm": 1134.7007299929103,
+   "adaptiveKm": 1197.4752107138838,
+   "gainPct": 5.532249963509391,
+   "impulseFixed": 790091.7899646458,
+   "impulseAdaptive": 826047.6906582627,
+   "actuatorMass": 5.498766513647205,
+   "converged": true,
+   "seconds": 34.8
+  },
+  {
+   "label": "LHS 07",
+   "kind": "lhs",
+   "over": {
+    "nozzleVeEfficiency": 0.9595874826846835,
+    "cd": 0.26827176550339954,
+    "dryMass": 62.13920029946534,
+    "actuatorMass": 7.979412305512886,
+    "nozzleWallTempK": 1215.7529808603128,
+    "maxRate": 0.003125245721426468
+   },
+   "fixedKm": 1053.9004754975742,
+   "adaptiveKm": 1061.564751863686,
+   "gainPct": 0.7272296145889217,
+   "impulseFixed": 794121.2113545714,
+   "impulseAdaptive": 829395.2777304015,
+   "actuatorMass": 7.979412305512886,
+   "converged": true,
+   "seconds": 37.8
+  },
+  {
+   "label": "LHS 08",
+   "kind": "lhs",
+   "over": {
+    "nozzleVeEfficiency": 0.9726566889096718,
+    "cd": 0.2864005953369878,
+    "dryMass": 59.83798015869242,
+    "actuatorMass": 6.326135675252028,
+    "nozzleWallTempK": 1189.4926130093884,
+    "maxRate": 0.008540375197034432
+   },
+   "fixedKm": 1129.9135569612417,
+   "adaptiveKm": 1178.0915822412203,
+   "gainPct": 4.2638682386949505,
+   "impulseFixed": 804667.2855107903,
+   "impulseAdaptive": 841889.0743141563,
+   "actuatorMass": 6.326135675252028,
+   "converged": true,
+   "seconds": 39.5
+  },
+  {
+   "label": "LHS 09",
+   "kind": "lhs",
+   "over": {
+    "nozzleVeEfficiency": 0.9454404837620088,
+    "cd": 0.33247688540765546,
+    "dryMass": 60.09325376108489,
+    "actuatorMass": 6.792650972860191,
+    "nozzleWallTempK": 910.7099815577363,
+    "maxRate": 0.012512338201268866
+   },
+   "fixedKm": 995.0903466414345,
+   "adaptiveKm": 1020.071780934368,
+   "gainPct": 2.5104689616625566,
+   "impulseFixed": 780153.8773732951,
+   "impulseAdaptive": 813566.7021045409,
+   "actuatorMass": 6.792650972860191,
+   "converged": true,
+   "seconds": 38.5
+  },
+  {
+   "label": "LHS 10",
+   "kind": "lhs",
+   "over": {
+    "nozzleVeEfficiency": 0.9830773393142186,
+    "cd": 0.3639429796894965,
+    "dryMass": 62.913967636932846,
+    "actuatorMass": 7.755877666332058,
+    "nozzleWallTempK": 1445.8516762965155,
+    "maxRate": 0.0024599174154685054
+   },
+   "fixedKm": 1033.5846830236142,
+   "adaptiveKm": 1048.9983500255937,
+   "gainPct": 1.4912824517570165,
+   "impulseFixed": 814215.788509804,
+   "impulseAdaptive": 850305.819922156,
+   "actuatorMass": 7.755877666332058,
+   "converged": true,
+   "seconds": 33.9
+  },
+  {
+   "label": "LHS 11",
+   "kind": "lhs",
+   "over": {
+    "nozzleVeEfficiency": 0.9999339365315878,
+    "cd": 0.3466384619100327,
+    "dryMass": 61.460065049553144,
+    "actuatorMass": 7.202987646813508,
+    "nozzleWallTempK": 1032.98200626052,
+    "maxRate": 0.00715505040674589
+   },
+   "fixedKm": 1121.7057839174074,
+   "adaptiveKm": 1155.8718248872663,
+   "gainPct": 3.045900400953476,
+   "impulseFixed": 825611.4119345043,
+   "impulseAdaptive": 864292.5872451212,
+   "actuatorMass": 7.202987646813508,
+   "converged": true,
+   "seconds": 40.4
+  },
+  {
+   "label": "burnRateA x0.9",
+   "kind": "oat-last",
+   "over": {
+    "burnRateA": 5.220000000000001e-06
+   },
+   "fixedKm": 1187.6130363174473,
+   "adaptiveKm": 1278.8313354768645,
+   "gainPct": 7.6808098572467065,
+   "impulseFixed": 828638.1503300493,
+   "impulseAdaptive": 868218.8181789409,
+   "actuatorMass": 5.011457093261427,
+   "converged": true,
+   "seconds": 37.0
+  },
+  {
+   "label": "burnRateA x1.1",
+   "kind": "oat-last",
+   "over": {
+    "burnRateA": 6.380000000000001e-06
+   },
+   "fixedKm": 1188.1492350857263,
+   "adaptiveKm": 1278.7299660646956,
+   "gainPct": 7.623682977200586,
+   "impulseFixed": 830093.9198179665,
+   "impulseAdaptive": 869583.3604030083,
+   "actuatorMass": 5.011457093261427,
+   "converged": true,
+   "seconds": 36.8
+  },
+  {
+   "label": "baseline (post-run, state drift check)",
+   "kind": "baseline-post",
+   "over": {},
+   "fixedKm": 1188.0752441323689,
+   "adaptiveKm": 1279.0076988185972,
+   "gainPct": 7.653762262560638,
+   "impulseFixed": 829360.9239866862,
+   "impulseAdaptive": 868893.7889515178,
+   "actuatorMass": 5.011457093261427,
+   "converged": true,
+   "seconds": 36.6
+  }
+ ]
+}

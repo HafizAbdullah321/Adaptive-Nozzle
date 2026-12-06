@@ -1,0 +1,1035 @@
+{
+ "1_params_difference_vs_primary_A_B": {
+  "caseC_code_equal_mass_6dof": {
+   "AR0": [
+    15.125331569720577,
+    100.0
+   ],
+   "actuatorMass": [
+    null,
+    0.0
+   ],
+   "dryMass": [
+    60.0,
+    65.01145709326143
+   ]
+  },
+  "caseC_at_60kg_6dof(my earlier control)": {
+   "AR0": [
+    15.125331569720577,
+    100.0
+   ]
+  }
+ },
+ "1_backends_and_picard": {
+  "A_B_6dof": {
+   "backends": {
+    "fixed": "rocketpy_6dof",
+    "adaptive": "rocketpy_6dof"
+   },
+   "picard_converged": true,
+   "iterations": 3,
+   "final_residuals": {
+    "apogeeRel": 6.576571718454413e-06,
+    "areaRel": 0.0009033531460100191,
+    "thrustRel": 4.3290737443581325e-05,
+    "pressureRel": 8.41022800828121e-06
+   }
+  },
+  "A_B_1dof": {
+   "backends": {
+    "fixed": "1dof_isa_sweep",
+    "adaptive": "1dof_isa_sweep"
+   },
+   "picard_converged": true,
+   "iterations": 3,
+   "final_residuals": {
+    "apogeeRel": 2.9420320406143995e-05,
+    "areaRel": 0.0006457989552323407,
+    "thrustRel": 5.6649099072845176e-05,
+    "pressureRel": 3.152943246032304e-06
+   }
+  },
+  "C_equal_mass_6dof": {
+   "backends": {
+    "fixed": "rocketpy_6dof",
+    "adaptive": "rocketpy_6dof"
+   },
+   "picard_converged": true,
+   "iterations": 1,
+   "final_residuals": {
+    "apogeeRel": 0.0,
+    "areaRel": 0.0,
+    "thrustRel": 0.0,
+    "pressureRel": 0.0
+   }
+  },
+  "C_equal_mass_1dof": {
+   "backends": {
+    "fixed": "1dof_isa_sweep",
+    "adaptive": "1dof_isa_sweep"
+   },
+   "picard_converged": true,
+   "iterations": 1,
+   "final_residuals": {
+    "apogeeRel": 0.0,
+    "areaRel": 0.0,
+    "thrustRel": 0.0,
+    "pressureRel": 0.0
+   }
+  }
+ },
+ "1_shared_inputs_A_B_vs_C": {
+  "impulse": [
+   622406.8355569091,
+   622406.8355569091
+  ],
+  "burnTime": [
+   53.54445697234452,
+   53.54445697234452
+  ],
+  "At": [
+   0.0008,
+   0.0008
+  ],
+  "gamma": [
+   1.2,
+   1.2
+  ],
+  "isp": [
+   230.0,
+   230.0
+  ],
+  "cd": [
+   0.32,
+   0.32
+  ],
+  "diameter": [
+   0.35,
+   0.35
+  ],
+  "elevation": [
+   0.0,
+   0.0
+  ],
+  "incl": [
+   89,
+   89
+  ],
+  "motorModel": [
+   "bates",
+   "bates"
+  ],
+  "thermoModel": [
+   "cea",
+   "cea"
+  ],
+  "tau": [
+   0.005,
+   0.005
+  ],
+  "maxRate": [
+   0.02,
+   0.02
+  ],
+  "separationModel": [
+   "schmucker",
+   "schmucker"
+  ],
+  "separationThrustCap": [
+   "attached_net",
+   "attached_net"
+  ]
+ },
+ "1_motor_design": {
+  "grain_count": 7,
+  "L_m": 0.34196058239349586,
+  "propellant_kg": 275.947104906812,
+  "same_params_impulse_burnTime_in_A_B_C": true,
+  "solver": {
+   "rtol": 1e-06,
+   "atol": 1e-06
+  },
+  "nozzle_model": {
+   "separation": "schmucker",
+   "separation_thrust_cap": "attached_net",
+   "cf": 0.003,
+   "half_angle_deg": 15.0,
+   "friction_cap": 0.05,
+   "control_law": "net_thrust",
+   "control_margin_pa": 0.0,
+   "cf_model": "van_driest2",
+   "wall_temp_k": 1200.0,
+   "roughness_m": 1e-05,
+   "bl_runup_radii": 4.0,
+   "recovery": 0.9,
+   "visc_exp": 0.7,
+   "lookahead": false,
+   "skirt_areal_density": 8.5
+  }
+ },
+ "2_mass_accounting": {
+  "cases": {
+   "A fixed": {
+    "configured_dry_kg": 60.0,
+    "RocketPy_dry_mass_kg": 60.0,
+    "RocketPy_total_mass_t0_kg": 335.94710490681143,
+    "RocketPy_total_mass_burnout_kg": 60.00000000000001
+   },
+   "B adaptive": {
+    "configured_dry_kg": 65.01145709326143,
+    "RocketPy_dry_mass_kg": 65.01145709326143,
+    "RocketPy_total_mass_t0_kg": 340.95856200007285,
+    "RocketPy_total_mass_burnout_kg": 65.01145709326143
+   },
+   "C code equal mass": {
+    "configured_dry_kg": 65.01145709326143,
+    "RocketPy_dry_mass_kg": 65.01145709326143,
+    "RocketPy_total_mass_t0_kg": 340.95856200007285,
+    "RocketPy_total_mass_burnout_kg": 65.01145709326143
+   }
+  },
+  "adaptive_hardware_total_kg": 5.011457093261427,
+  "hardware_mass_model_massKg": 5.011457093261427,
+  "mechanism_only_floor_kg(compute_actuator_mass at AR0)": 1.9139068968590323,
+  "skirt_shell_kg_at_ARmax": 3.097550196402395,
+  "fixed_gets_no_hardware_mass": true,
+  "hypothetical_fixed_ARmax_bell_mass_in_model": "NOT MODELLED (code assigns the adaptive hardware mass 'equal vehicle mass'); my bracket: 0 / shell-only (model skirt shell at that AR) / full 5.011 kg"
+ },
+ "3_gain_recalculation": {
+  "from_saved_CSV_max_altitude_pct": 7.770487097252188,
+  "from_saved_CSV_parabola_pct": 7.770487097252188,
+  "csv": {
+   "fixed": {
+    "csv_rows": 260,
+    "csv_max_altitude_km": 1199.3799488878878,
+    "csv_apogee_parabola_km": 1199.3799488878878,
+    "csv_time_of_max_s": 603.1866044712013
+   },
+   "adaptive": {
+    "csv_rows": 260,
+    "csv_max_altitude_km": 1292.577613063251,
+    "csv_apogee_parabola_km": 1292.577613063251,
+    "csv_time_of_max_s": 631.2459555265928
+   }
+  },
+  "from_result_objects_6dof_pct": 7.770487097252166,
+  "from_result_objects_1dof_pct": 7.770426286882692,
+  "fixed_6dof_km": 1199.3799488878878,
+  "adaptive_6dof_km": 1292.577613063251,
+  "reported": {
+   "fixed_km": 1194,
+   "adaptive_km": 1287,
+   "gain_pct": 7.83,
+   "hypothetical_fixed_ARmax_km": 1063
+  },
+  "gain_from_reported_rounded_apogees_pct": 7.788944723618085,
+  "reproduced_gain_minus_reported_pp": -0.059512902747834495,
+  "reproduced_fixed_minus_reported_km": 5.379948887887849,
+  "reproduced_adaptive_minus_reported_km": 5.577613063250965,
+  "reproduced_caseC_minus_reported_km": 18.41079574700234
+ },
+ "4_gain_sensitivity_compare_nozzles": [
+  {
+   "label": "base, 6-DOF",
+   "fixed_km": 1199.3799488878878,
+   "adaptive_km": 1292.577613063251,
+   "gain_pct": 7.770487097252166,
+   "note": "compare_nozzles, fully re-converged"
+  },
+  {
+   "label": "base, 1-DOF",
+   "fixed_km": 1204.7230345604914,
+   "adaptive_km": 1298.3351499221105,
+   "gain_pct": 7.770426286882692,
+   "note": "compare_nozzles"
+  },
+  {
+   "label": "adaptive hardware mass 0.0 kg (base 5.011)",
+   "fixed_km": 1204.7230345604914,
+   "adaptive_km": 1444.7438221675607,
+   "gain_pct": 19.923316872133533,
+   "note": "1-DOF compare_nozzles; fixed baseline unchanged"
+  },
+  {
+   "label": "adaptive hardware mass 7.5 kg (base 5.011)",
+   "fixed_km": 1204.7230345604914,
+   "adaptive_km": 1234.6451858522764,
+   "gain_pct": 2.4837369613922355,
+   "note": "1-DOF compare_nozzles; fixed baseline unchanged"
+  },
+  {
+   "label": "adaptive hardware mass 10.0 kg (base 5.011)",
+   "fixed_km": 1204.7230345604914,
+   "adaptive_km": 1175.7478908113026,
+   "gain_pct": -2.405129056053923,
+   "note": "1-DOF compare_nozzles; fixed baseline unchanged"
+  },
+  {
+   "label": "adaptive hardware mass 15.0 kg (base 5.011)",
+   "fixed_km": 1204.7230345604914,
+   "adaptive_km": 1071.0504471629415,
+   "gain_pct": -11.09571109398737,
+   "note": "1-DOF compare_nozzles; fixed baseline unchanged"
+  },
+  {
+   "label": "maxRate capped at static servo limit 0.001339 m^2/s",
+   "fixed_km": 1204.7230345604914,
+   "adaptive_km": 1269.1107007692835,
+   "gain_pct": 5.3446032292627565,
+   "note": "1-DOF compare_nozzles"
+  }
+ ],
+ "4_hardware_mass_breakeven": {
+  "breakeven_hardware_mass_kg_vs_fixed_AR0_at_60kg": 8.77009870618713,
+  "adaptive_apogee_slope_km_per_kg": -24.87983152346403,
+  "points_gain_pct": [
+   [
+    0.0,
+    19.923316872133533
+   ],
+   [
+    5.011457093261427,
+    7.770426286882692
+   ],
+   [
+    7.5,
+    2.4837369613922355
+   ],
+   [
+    10.0,
+    -2.405129056053923
+   ],
+   [
+    15.0,
+    -11.09571109398737
+   ]
+  ]
+ },
+ "4_caseC_separation_assumption_sensitivity_1dof_equal_mass": {
+  "v3 net cap (reference)": 1086.7421708647066,
+  "legacy friction-free cap": 1133.3036310049927,
+  "separation off (attached equations)": 1086.7421708647066,
+  "zero_pressure_thrust": 1086.7421708647066,
+  "no cap (ideal truncated bell, upper bound)": 1217.483275416845,
+  "impulse_Ns": {
+   "v3": 797698.8951057858,
+   "legacy": 815561.6851079742,
+   "off": 797698.8951057858,
+   "zpt": 797698.8951057858,
+   "nocap": 848047.7568720505
+  }
+ },
+ "5_sweeps_present": {
+  "fixed": [
+   "mode",
+   "AR0",
+   "dry_fixed_baseline_kg",
+   "dry_with_hardware_kg",
+   "maxRate_used_for_step_ramp_m2s",
+   "fixed_AR_sweep",
+   "shell_mass_model_kg",
+   "mechanism_only_kg"
+  ],
+  "fixed63": [
+   "mode",
+   "AR0",
+   "dry_fixed_baseline_kg",
+   "dry_with_hardware_kg",
+   "maxRate_used_for_step_ramp_m2s",
+   "fixed_AR_sweep",
+   "shell_mass_model_kg",
+   "mechanism_only_kg"
+  ],
+  "fixedshell": [
+   "mode",
+   "AR0",
+   "dry_fixed_baseline_kg",
+   "dry_with_hardware_kg",
+   "maxRate_used_for_step_ramp_m2s",
+   "shell_mass_model_kg",
+   "mechanism_only_kg",
+   "fixed_AR_sweep"
+  ],
+  "mass": [
+   "mode",
+   "AR0",
+   "dry_fixed_baseline_kg",
+   "dry_with_hardware_kg",
+   "maxRate_used_for_step_ramp_m2s",
+   "dry_mass_sensitivity",
+   "shell_mass_model_kg",
+   "mechanism_only_kg"
+  ],
+  "step": [
+   "mode",
+   "AR0",
+   "dry_fixed_baseline_kg",
+   "dry_with_hardware_kg",
+   "maxRate_used_for_step_ramp_m2s",
+   "step_deployment",
+   "shell_mass_model_kg",
+   "mechanism_only_kg"
+  ]
+ },
+ "5_fixed_AR_curves": {
+  "dry 60.000 kg (no mass penalty)": [
+   {
+    "AR": 15.125331569720577,
+    "apogee_km": 1204.7235063862647,
+    "dry_kg": 60.0,
+    "pct_burn_separated": 0.07471823244730713,
+    "impulse_Ns": 837062.8806713561,
+    "v_burnout": 4253.307400088344
+   },
+   {
+    "AR": 20.0,
+    "apogee_km": 1251.9365513341756,
+    "dry_kg": 60.0,
+    "pct_burn_separated": 0.11207734867096071,
+    "impulse_Ns": 846365.1074028527,
+    "v_burnout": 4326.374334590444
+   },
+   {
+    "AR": 30.0,
+    "apogee_km": 1307.000823498578,
+    "dry_kg": 60.0,
+    "pct_burn_separated": 0.261513813565575,
+    "impulse_Ns": 854862.0858389601,
+    "v_burnout": 4409.754048473773
+   },
+   {
+    "AR": 40.0,
+    "apogee_km": 1328.513252157215,
+    "dry_kg": 60.0,
+    "pct_burn_separated": 0.4856685109074964,
+    "impulse_Ns": 855267.2110417099,
+    "v_burnout": 4442.631883322366
+   },
+   {
+    "AR": 50.0,
+    "apogee_km": 1331.3273301375739,
+    "dry_kg": 60.0,
+    "pct_burn_separated": 5.809342572778133,
+    "impulse_Ns": 851277.9022960274,
+    "v_burnout": 4448.383641542099
+   },
+   {
+    "AR": 60.0,
+    "apogee_km": 1322.070680824315,
+    "dry_kg": 60.0,
+    "pct_burn_separated": 18.362005623925743,
+    "impulse_Ns": 844437.4505103987,
+    "v_burnout": 4436.765631078164
+   },
+   {
+    "AR": 70.0,
+    "apogee_km": 1304.111479395168,
+    "dry_kg": 60.0,
+    "pct_burn_separated": 24.86249184684147,
+    "impulse_Ns": 835499.2487516203,
+    "v_burnout": 4412.447228890606
+   },
+   {
+    "AR": 85.0,
+    "apogee_km": 1264.7212706184573,
+    "dry_kg": 60.0,
+    "pct_burn_separated": 31.58713276709912,
+    "impulse_Ns": 818928.4494772222,
+    "v_burnout": 4357.041913090471
+   },
+   {
+    "AR": 100.0,
+    "apogee_km": 1213.1883735059484,
+    "dry_kg": 60.0,
+    "pct_burn_separated": 36.96684550330524,
+    "impulse_Ns": 799036.0405185188,
+    "v_burnout": 4281.810524725191
+   }
+  ],
+  "dry 65.011 kg (code's equal-mass convention)": [
+   {
+    "AR": 15.125331569720577,
+    "apogee_km": 1088.281741889294,
+    "dry_kg": 65.01145709326143,
+    "pct_burn_separated": 0.07471823244730713,
+    "impulse_Ns": 836895.9894528559,
+    "v_burnout": 4062.86930899518
+   },
+   {
+    "AR": 20.0,
+    "apogee_km": 1129.9872063458026,
+    "dry_kg": 65.01145709326143,
+    "pct_burn_separated": 0.11207734867096071,
+    "impulse_Ns": 846144.4873869725,
+    "v_burnout": 4132.467417026176
+   },
+   {
+    "AR": 30.0,
+    "apogee_km": 1178.1031532155641,
+    "dry_kg": 65.01145709326143,
+    "pct_burn_separated": 0.261513813565575,
+    "impulse_Ns": 854528.1107383996,
+    "v_burnout": 4211.221123383053
+   },
+   {
+    "AR": 40.0,
+    "apogee_km": 1196.2400233698731,
+    "dry_kg": 65.01145709326143,
+    "pct_burn_separated": 0.4856685109074964,
+    "impulse_Ns": 854814.631344435,
+    "v_burnout": 4241.359178311323
+   },
+   {
+    "AR": 50.0,
+    "apogee_km": 1197.6942827603693,
+    "dry_kg": 65.01145709326143,
+    "pct_burn_separated": 5.809342572778133,
+    "impulse_Ns": 850700.9572567596,
+    "v_burnout": 4245.346965623083
+   },
+   {
+    "AR": 60.0,
+    "apogee_km": 1188.364552313906,
+    "dry_kg": 65.01145709326143,
+    "pct_burn_separated": 18.586160321267663,
+    "impulse_Ns": 843728.8115319012,
+    "v_burnout": 4232.540611847632
+   },
+   {
+    "AR": 70.0,
+    "apogee_km": 1171.265185749297,
+    "dry_kg": 65.01145709326143,
+    "pct_burn_separated": 25.08664654418339,
+    "impulse_Ns": 834650.4676367814,
+    "v_burnout": 4207.439368238005
+   },
+   {
+    "AR": 85.0,
+    "apogee_km": 1134.4538227953792,
+    "dry_kg": 65.01145709326143,
+    "pct_burn_separated": 31.811287464441044,
+    "impulse_Ns": 817848.213810652,
+    "v_burnout": 4151.364024330343
+   },
+   {
+    "AR": 100.0,
+    "apogee_km": 1086.7331851219058,
+    "dry_kg": 65.01145709326143,
+    "pct_burn_separated": 37.19100020064717,
+    "impulse_Ns": 797698.8951057858,
+    "v_burnout": 4075.9306608049847
+   }
+  ],
+  "dry 63.1 kg (shell-only, ARmax-sized)": [
+   {
+    "AR": 15.125331569720577,
+    "apogee_km": 1130.3186828386467,
+    "dry_kg": 63.10145709326143,
+    "pct_burn_separated": 0.07471823244730713,
+    "impulse_Ns": 836959.644641652,
+    "v_burnout": 4133.260672411666
+   },
+   {
+    "AR": 20.0,
+    "apogee_km": 1173.9852209985315,
+    "dry_kg": 63.10145709326143,
+    "pct_burn_separated": 0.11207734867096071,
+    "impulse_Ns": 846228.2704519946,
+    "v_burnout": 4204.130591555443
+   },
+   {
+    "AR": 30.0,
+    "apogee_km": 1224.5822860395024,
+    "dry_kg": 63.10145709326143,
+    "pct_burn_separated": 0.261513813565575,
+    "impulse_Ns": 854655.201315823,
+    "v_burnout": 4284.5947042499365
+   },
+   {
+    "AR": 40.0,
+    "apogee_km": 1243.9180078762986,
+    "dry_kg": 63.10145709326143,
+    "pct_burn_separated": 0.4856685109074964,
+    "impulse_Ns": 854986.8155005287,
+    "v_burnout": 4315.744702027135
+   },
+   {
+    "AR": 50.0,
+    "apogee_km": 1245.8490115474212,
+    "dry_kg": 63.10145709326143,
+    "pct_burn_separated": 5.809342572778133,
+    "impulse_Ns": 850920.1300620846,
+    "v_burnout": 4320.378952005573
+   },
+   {
+    "AR": 60.0,
+    "apogee_km": 1236.5310871999911,
+    "dry_kg": 63.10145709326143,
+    "pct_burn_separated": 18.586160321267663,
+    "impulse_Ns": 843998.237660461,
+    "v_burnout": 4308.001807454213
+   },
+   {
+    "AR": 70.0,
+    "apogee_km": 1219.1266360560098,
+    "dry_kg": 63.10145709326143,
+    "pct_burn_separated": 24.86249184684147,
+    "impulse_Ns": 834974.3803485146,
+    "v_burnout": 4283.202543865446
+   },
+   {
+    "AR": 85.0,
+    "apogee_km": 1181.377252304652,
+    "dry_kg": 63.10145709326143,
+    "pct_burn_separated": 31.811287464441044,
+    "impulse_Ns": 818259.34613765,
+    "v_burnout": 4227.368203617139
+   },
+   {
+    "AR": 100.0,
+    "apogee_km": 1132.277075490361,
+    "dry_kg": 63.10145709326143,
+    "pct_burn_separated": 37.19100020064717,
+    "impulse_Ns": 798208.737005631,
+    "v_burnout": 4151.999320307756
+   }
+  ],
+  "dry = 60 + shell(AR) (model-consistent, per-AR)": [
+   {
+    "AR": 15.125331569720577,
+    "apogee_km": 1204.7235063862647,
+    "dry_kg": 60.0,
+    "pct_burn_separated": 0.07471823244730713,
+    "impulse_Ns": 837062.8806713561,
+    "v_burnout": 4253.307400088344
+   },
+   {
+    "AR": 20.0,
+    "apogee_km": 1247.2115926718225,
+    "dry_kg": 60.17857314830094,
+    "pct_burn_separated": 0.11207734867096071,
+    "impulse_Ns": 846357.1415261115,
+    "v_burnout": 4319.128164067949
+   },
+   {
+    "AR": 30.0,
+    "apogee_km": 1291.864137068337,
+    "dry_kg": 60.544351308984254,
+    "pct_burn_separated": 0.261513813565575,
+    "impulse_Ns": 854825.740208422,
+    "v_burnout": 4387.220925524268
+   },
+   {
+    "AR": 40.0,
+    "apogee_km": 1302.7128702660111,
+    "dry_kg": 60.90967441676257,
+    "pct_burn_separated": 0.4856685109074964,
+    "impulse_Ns": 855184.8419389873,
+    "v_burnout": 4404.596646716255
+   },
+   {
+    "AR": 45.0,
+    "apogee_km": 1300.6453484046115,
+    "dry_kg": 61.09222054513174,
+    "pct_burn_separated": 0.7098232082494181,
+    "impulse_Ns": 853584.13526709,
+    "v_burnout": 4402.301789960586
+   },
+   {
+    "AR": 50.0,
+    "apogee_km": 1295.035373025618,
+    "dry_kg": 61.27470672065768,
+    "pct_burn_separated": 5.809342572778133,
+    "impulse_Ns": 851130.8860724722,
+    "v_burnout": 4394.815521135174
+   },
+   {
+    "AR": 55.0,
+    "apogee_km": 1286.5409477329981,
+    "dry_kg": 61.457141745369334,
+    "pct_burn_separated": 13.87891167708731,
+    "impulse_Ns": 847969.7583979979,
+    "v_burnout": 4383.057344792471
+   },
+   {
+    "AR": 60.0,
+    "apogee_km": 1275.653698819991,
+    "dry_kg": 61.63953245756761,
+    "pct_burn_separated": 18.362005623925743,
+    "impulse_Ns": 844204.7617819546,
+    "v_burnout": 4367.698136830619
+   },
+   {
+    "AR": 70.0,
+    "apogee_km": 1248.111957820992,
+    "dry_kg": 62.004201668073655,
+    "pct_burn_separated": 24.86249184684147,
+    "impulse_Ns": 835160.2190498468,
+    "v_burnout": 4328.019479004977
+   },
+   {
+    "AR": 85.0,
+    "apogee_km": 1195.4994908097847,
+    "dry_kg": 62.55098047773943,
+    "pct_burn_separated": 31.811287464441044,
+    "impulse_Ns": 818378.1151726284,
+    "v_burnout": 4249.80769212458
+   },
+   {
+    "AR": 100.0,
+    "apogee_km": 1132.3729557313516,
+    "dry_kg": 63.097550196402395,
+    "pct_burn_separated": 37.19100020064717,
+    "impulse_Ns": 798209.7957446392,
+    "v_burnout": 4152.159583352302
+   }
+  ]
+ },
+ "5_best_fixed": {
+  "dry 60.000 kg (no mass penalty)": {
+   "best_AR": 50.0,
+   "best_apogee_km": 1331.3273301375739,
+   "dry_kg_at_best": 60.0,
+   "pct_burn_separated_at_best": 5.809342572778133,
+   "fixed_at_AR0_km": 1204.7235063862647,
+   "fixed_at_AR100_km": 1213.1883735059484
+  },
+  "dry 65.011 kg (code's equal-mass convention)": {
+   "best_AR": 50.0,
+   "best_apogee_km": 1197.6942827603693,
+   "dry_kg_at_best": 65.01145709326143,
+   "pct_burn_separated_at_best": 5.809342572778133,
+   "fixed_at_AR0_km": 1088.281741889294,
+   "fixed_at_AR100_km": 1086.7331851219058
+  },
+  "dry 63.1 kg (shell-only, ARmax-sized)": {
+   "best_AR": 50.0,
+   "best_apogee_km": 1245.8490115474212,
+   "dry_kg_at_best": 63.10145709326143,
+   "pct_burn_separated_at_best": 5.809342572778133,
+   "fixed_at_AR0_km": 1130.3186828386467,
+   "fixed_at_AR100_km": 1132.277075490361
+  },
+  "dry = 60 + shell(AR) (model-consistent, per-AR)": {
+   "best_AR": 40.0,
+   "best_apogee_km": 1302.7128702660111,
+   "dry_kg_at_best": 60.90967441676257,
+   "pct_burn_separated_at_best": 0.4856685109074964,
+   "fixed_at_AR0_km": 1204.7235063862647,
+   "fixed_at_AR100_km": 1132.3729557313516
+  }
+ },
+ "5_adaptive_vs_best_fixed_1dof": {
+  "dry 60.000 kg (no mass penalty)": {
+   "best_fixed_km": 1331.3273301375739,
+   "adaptive_km": 1298.3351499221105,
+   "adaptive_minus_best_fixed_km": -32.99218021546335,
+   "adaptive_gain_over_best_fixed_pct": -2.478141886567753,
+   "best_fixed_vs_A_pct": 10.508996005315897
+  },
+  "dry 65.011 kg (code's equal-mass convention)": {
+   "best_fixed_km": 1197.6942827603693,
+   "adaptive_km": 1298.3351499221105,
+   "adaptive_minus_best_fixed_km": 100.6408671617412,
+   "adaptive_gain_over_best_fixed_pct": 8.40288449317721,
+   "best_fixed_vs_A_pct": -0.5834330048056557
+  },
+  "dry 63.1 kg (shell-only, ARmax-sized)": {
+   "best_fixed_km": 1245.8490115474212,
+   "adaptive_km": 1298.3351499221105,
+   "adaptive_minus_best_fixed_km": 52.48613837468929,
+   "adaptive_gain_over_best_fixed_pct": 4.212881166835647,
+   "best_fixed_vs_A_pct": 3.4137287830587004
+  },
+  "dry = 60 + shell(AR) (model-consistent, per-AR)": {
+   "best_fixed_km": 1302.7128702660111,
+   "adaptive_km": 1298.3351499221105,
+   "adaptive_minus_best_fixed_km": -4.377720343900592,
+   "adaptive_gain_over_best_fixed_pct": -0.3360464492076942,
+   "best_fixed_vs_A_pct": 8.133806102683883
+  }
+ },
+ "5_step_deployment": {
+  "all": {
+   "ARhi60|ts0": {
+    "AR_hi": 60.0,
+    "t_switch_s": 0.0,
+    "dry_kg": 65.01145709326143,
+    "apogee_km": 1196.3442811822918,
+    "impulse_Ns": 846761.7683236883,
+    "pct_burn_separated": 15.971022185611917
+   },
+   "ARhi60|ts10": {
+    "AR_hi": 60.0,
+    "t_switch_s": 10.0,
+    "dry_kg": 65.01145709326143,
+    "apogee_km": 1244.062820514406,
+    "impulse_Ns": 865634.5018044249,
+    "pct_burn_separated": 0.07471823244730713
+   },
+   "ARhi60|ts20": {
+    "AR_hi": 60.0,
+    "t_switch_s": 20.0,
+    "dry_kg": 65.01145709326143,
+    "apogee_km": 1249.605982236821,
+    "impulse_Ns": 867700.3577791613,
+    "pct_burn_separated": 0.07471823244730713
+   },
+   "ARhi60|ts30": {
+    "AR_hi": 60.0,
+    "t_switch_s": 30.0,
+    "dry_kg": 65.01145709326143,
+    "apogee_km": 1213.958594327409,
+    "impulse_Ns": 858048.3612915241,
+    "pct_burn_separated": 0.07471823244730713
+   },
+   "ARhi60|ts40": {
+    "AR_hi": 60.0,
+    "t_switch_s": 40.0,
+    "dry_kg": 65.01145709326143,
+    "apogee_km": 1158.6096796872114,
+    "impulse_Ns": 846850.4466817768,
+    "pct_burn_separated": 0.07471823244730713
+   },
+   "ARhi100|ts0": {
+    "AR_hi": 100.0,
+    "t_switch_s": 0.0,
+    "dry_kg": 65.01145709326143,
+    "apogee_km": 1125.0865139471812,
+    "impulse_Ns": 812271.8424043506,
+    "pct_burn_separated": 33.45508857828181
+   },
+   "ARhi100|ts10": {
+    "AR_hi": 100.0,
+    "t_switch_s": 10.0,
+    "dry_kg": 65.01145709326143,
+    "apogee_km": 1253.7324900634342,
+    "impulse_Ns": 862099.8133942474,
+    "pct_burn_separated": 9.937524915491858
+   },
+   "ARhi100|ts20": {
+    "AR_hi": 100.0,
+    "t_switch_s": 20.0,
+    "dry_kg": 65.01145709326143,
+    "apogee_km": 1288.1060354818067,
+    "impulse_Ns": 873819.609612486,
+    "pct_burn_separated": 0.07471823244730713
+   },
+   "ARhi100|ts30": {
+    "AR_hi": 100.0,
+    "t_switch_s": 30.0,
+    "dry_kg": 65.01145709326143,
+    "apogee_km": 1247.1022800191377,
+    "impulse_Ns": 863145.0130290285,
+    "pct_burn_separated": 0.07471823244730713
+   },
+   "ARhi100|ts40": {
+    "AR_hi": 100.0,
+    "t_switch_s": 40.0,
+    "dry_kg": 65.01145709326143,
+    "apogee_km": 1175.4752101507072,
+    "impulse_Ns": 849082.8097344398,
+    "pct_burn_separated": 0.07471823244730713
+   }
+  },
+  "best": {
+   "key": "ARhi100|ts20",
+   "AR_hi": 100.0,
+   "t_switch_s": 20.0,
+   "dry_kg": 65.01145709326143,
+   "apogee_km": 1288.1060354818067,
+   "impulse_Ns": 873819.609612486,
+   "isp_s": 322.90537110030743,
+   "vmax": 4382.31988377747,
+   "v_burnout": 4382.31988377747,
+   "h_burnout_km": 93.66324078683843,
+   "picard_passes": 4,
+   "final_rel_residual": 2.1165808913741344e-05,
+   "pct_burn_separated": 0.07471823244730713,
+   "backend": "1dof_isa_sweep"
+  },
+  "best_vs_adaptive_km": -10.229114440303874,
+  "best_vs_A_pct": 6.921341962365246
+ },
+ "5_dry_mass_sensitivity_fixed_nozzles": {
+  "AR15.13": {
+   "slope_km_per_kg": -21.442661000808652,
+   "points": [
+    [
+     60.0,
+     1204.7235063862647
+    ],
+    [
+     62.5,
+     1144.1214790272752
+    ],
+    [
+     65.01145709326143,
+     1088.281741889294
+    ],
+    [
+     67.5,
+     1037.3473408469542
+    ],
+    [
+     70.0,
+     990.0874731851898
+    ]
+   ]
+  },
+  "AR100.00": {
+   "slope_km_per_kg": -23.212420379235027,
+   "points": [
+    [
+     60.0,
+     1213.1883735059484
+    ],
+    [
+     62.5,
+     1147.2645858406277
+    ],
+    [
+     65.01145709326143,
+     1086.7331851219058
+    ],
+    [
+     67.5,
+     1031.708027230249
+    ],
+    [
+     70.0,
+     980.8228493474131
+    ]
+   ]
+  }
+ },
+ "5_step_refined": {
+  "best": {
+   "label": "step hi100.0 ts20.0",
+   "spec": {
+    "label": "step hi100.0 ts20.0",
+    "kind": "step",
+    "hi": 100.0,
+    "ts": 20.0,
+    "dry": 65.01145709326143
+   },
+   "dry_used_kg": 65.01145709326143,
+   "apogee_km": 1288.1060354818067,
+   "impulse_Ns": 873819.609612486,
+   "isp_s": 322.90537110030743,
+   "vmax": 4382.31988377747,
+   "v_burnout": 4382.31988377747,
+   "h_burnout_km": 93.66324078683843,
+   "picard_passes": 4,
+   "final_rel_residual": 2.1165808913741344e-05,
+   "pct_burn_separated": 0.07471823244730713,
+   "backend": "1dof_isa_sweep"
+  },
+  "best_vs_adaptive_km": -10.229114440303874,
+  "best_vs_adaptive_pct": -0.7878639379760743,
+  "best_vs_A_pct": 6.921341962365246,
+  "share_of_adaptive_gain_over_A_pct": 89.07287331261632,
+  "all": {
+   "step hi70.0 ts15.0": {
+    "apogee_km": 1263.7194439091932,
+    "impulse_Ns": 870245.6473528108
+   },
+   "step hi70.0 ts17.5": {
+    "apogee_km": 1264.8655396170484,
+    "impulse_Ns": 870614.0160547841
+   },
+   "step hi70.0 ts20.0": {
+    "apogee_km": 1262.493407850079,
+    "impulse_Ns": 869831.0869851343
+   },
+   "step hi70.0 ts22.5": {
+    "apogee_km": 1256.834862589496,
+    "impulse_Ns": 868101.6962403018
+   },
+   "step hi70.0 ts25.0": {
+    "apogee_km": 1248.3045499328289,
+    "impulse_Ns": 865683.8342296442
+   },
+   "step hi85.0 ts15.0": {
+    "apogee_km": 1275.1218414338957,
+    "impulse_Ns": 871530.4630753268
+   },
+   "step hi85.0 ts17.5": {
+    "apogee_km": 1278.3773769047841,
+    "impulse_Ns": 872581.5024545843
+   },
+   "step hi85.0 ts20.0": {
+    "apogee_km": 1277.1486945047964,
+    "impulse_Ns": 872156.3797531736
+   },
+   "step hi85.0 ts22.5": {
+    "apogee_km": 1271.804353432417,
+    "impulse_Ns": 870534.4170203162
+   },
+   "step hi85.0 ts25.0": {
+    "apogee_km": 1262.926562136089,
+    "impulse_Ns": 868048.2686345099
+   },
+   "step hi100.0 ts15.0": {
+    "apogee_km": 1282.6245100304245,
+    "impulse_Ns": 872119.1564738259
+   },
+   "step hi100.0 ts17.5": {
+    "apogee_km": 1288.0789391342216,
+    "impulse_Ns": 873867.124253078
+   },
+   "step hi100.0 ts20.0": {
+    "apogee_km": 1288.1060354818067,
+    "impulse_Ns": 873819.609612486
+   },
+   "step hi100.0 ts22.5": {
+    "apogee_km": 1283.2104687368883,
+    "impulse_Ns": 872336.2896627487
+   },
+   "step hi100.0 ts25.0": {
+    "apogee_km": 1274.179351618289,
+    "impulse_Ns": 869825.8242309184
+   }
+  }
+ },
+ "5_verification_6dof": {
+  "fixed AR0 dry60": {
+   "dry_kg": 60.0,
+   "apogee_km": 1199.3799488878878,
+   "pct_burn_separated": 0.07471823244730713
+  },
+  "fixed AR40 shell": {
+   "dry_kg": 60.90967441676257,
+   "apogee_km": 1296.6085118416052,
+   "pct_burn_separated": 0.4856685109074964
+  },
+  "fixed AR50 shell": {
+   "dry_kg": 61.27470672065768,
+   "apogee_km": 1288.954121000743,
+   "pct_burn_separated": 6.257651967461976
+  },
+  "fixed AR50 dry60": {
+   "dry_kg": 60.0,
+   "apogee_km": 1324.932024400743,
+   "pct_burn_separated": 6.257651967461976
+  },
+  "fixed AR50 dry65.011": {
+   "dry_kg": 65.01145709326143,
+   "apogee_km": 1192.3075534451564,
+   "pct_burn_separated": 6.257651967461976
+  },
+  "fixed AR100 dry65.011 (code Case C)": {
+   "dry_kg": 65.01145709326143,
+   "apogee_km": 1081.3939886402966,
+   "pct_burn_separated": 37.19100020064717
+  },
+  "step hi100 ts20 dry65.011": {
+   "dry_kg": 65.01145709326143,
+   "apogee_km": 1282.4932795426273,
+   "pct_burn_separated": 0.07471823244730713
+  },
+  "adaptive_B_6dof_km": 1292.577613063251,
+  "fixed_A_6dof_km": 1199.3799488878878
+ }
+}

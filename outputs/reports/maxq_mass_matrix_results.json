@@ -1,0 +1,206 @@
+{
+  "Optimistic": {
+    "tier_name": "Optimistic",
+    "mechanism_mass_kg": 9.983,
+    "vehicle_dry_mass_kg": 69.983,
+    "liftoff_mass_kg": 313.1317,
+    "maxq_scenarios": {
+      "Disabled": {
+        "name": "Disabled",
+        "apogee_km": 934.0372118201047,
+        "burnout_velocity_m_s": 3802.610766551789,
+        "burnout_altitude_km": 78.3346001732849,
+        "total_impulse_Ns": 766596.2376807119,
+        "effective_isp_s": 321.4948763332493,
+        "peak_dynamic_pressure_kpa": 237.99998990142018,
+        "t_engage_s": null,
+        "t_recover_s": null,
+        "protection_duration_s": 0.0,
+        "ar_at_hold": null,
+        "speed_saturated_pct": 10.72,
+        "accel_saturated_pct": 10.88
+      },
+      "Nominal": {
+        "name": "Nominal",
+        "apogee_km": 925.778598978614,
+        "burnout_velocity_m_s": 3787.3291649482812,
+        "burnout_altitude_km": 77.95197622023325,
+        "total_impulse_Ns": 763945.5395197223,
+        "effective_isp_s": 320.38322741615787,
+        "peak_dynamic_pressure_kpa": 237.36075879067823,
+        "t_engage_s": 12.06000000000001,
+        "t_recover_s": 24.18000000000002,
+        "protection_duration_s": 12.120000000000012,
+        "ar_at_hold": 25.72188990812461,
+        "speed_saturated_pct": 10.56,
+        "accel_saturated_pct": 26.88
+      },
+      "Conservative": {
+        "name": "Conservative",
+        "apogee_km": 914.6938889764843,
+        "burnout_velocity_m_s": 3766.5356139313453,
+        "burnout_altitude_km": 77.48654673408166,
+        "total_impulse_Ns": 760691.853075821,
+        "effective_isp_s": 319.0186974726325,
+        "peak_dynamic_pressure_kpa": 236.87835504526902,
+        "t_engage_s": 9.300000000000008,
+        "t_recover_s": 27.060000000000024,
+        "protection_duration_s": 17.760000000000016,
+        "ar_at_hold": 22.42407712960475,
+        "speed_saturated_pct": 11.84,
+        "accel_saturated_pct": 30.72
+      }
+    },
+    "equal_mass_baselines": {
+      "fixed_ar0": {
+        "AR": 15.125,
+        "apogee_km": 800.3664719907857,
+        "total_impulse_Ns": 736835.2719289316,
+        "effective_isp_s": 309.01373237032817
+      },
+      "fixed_ar75": {
+        "AR": 75.0,
+        "apogee_km": 817.569984065543,
+        "total_impulse_Ns": 728254.2246040951,
+        "effective_isp_s": 305.41501558448203,
+        "separation_pct": 27.09449699453604
+      }
+    }
+  },
+  "Nominal": {
+    "tier_name": "Nominal",
+    "mechanism_mass_kg": 13.392,
+    "vehicle_dry_mass_kg": 73.392,
+    "liftoff_mass_kg": 316.5407,
+    "maxq_scenarios": {
+      "Disabled": {
+        "name": "Disabled",
+        "apogee_km": 875.8717020383858,
+        "burnout_velocity_m_s": 3690.3278813293487,
+        "burnout_altitude_km": 76.59619912449315,
+        "total_impulse_Ns": 766267.2733271115,
+        "effective_isp_s": 321.3569153715587,
+        "peak_dynamic_pressure_kpa": 235.02575552345579,
+        "t_engage_s": null,
+        "t_recover_s": null,
+        "protection_duration_s": 0.0,
+        "ar_at_hold": null,
+        "speed_saturated_pct": 10.56,
+        "accel_saturated_pct": 10.4
+      },
+      "Nominal": {
+        "name": "Nominal",
+        "apogee_km": 868.5470884599822,
+        "burnout_velocity_m_s": 3676.162994333291,
+        "burnout_altitude_km": 76.24233799372134,
+        "total_impulse_Ns": 763765.0572087864,
+        "effective_isp_s": 320.3075368043565,
+        "peak_dynamic_pressure_kpa": 234.42535095884244,
+        "t_engage_s": 12.18000000000001,
+        "t_recover_s": 24.18000000000002,
+        "protection_duration_s": 12.00000000000001,
+        "ar_at_hold": 25.77864629939562,
+        "speed_saturated_pct": 11.84,
+        "accel_saturated_pct": 25.12
+      },
+      "Conservative": {
+        "name": "Conservative",
+        "apogee_km": 858.1957661357075,
+        "burnout_velocity_m_s": 3655.880796958478,
+        "burnout_altitude_km": 75.78769815000351,
+        "total_impulse_Ns": 760515.1438925222,
+        "effective_isp_s": 318.9445892338503,
+        "peak_dynamic_pressure_kpa": 233.7979836094558,
+        "t_engage_s": 9.420000000000007,
+        "t_recover_s": 27.060000000000024,
+        "protection_duration_s": 17.640000000000015,
+        "ar_at_hold": 22.46199738956777,
+        "speed_saturated_pct": 9.76,
+        "accel_saturated_pct": 30.72
+      }
+    },
+    "equal_mass_baselines": {
+      "fixed_ar0": {
+        "AR": 15.125,
+        "apogee_km": 752.2191944475064,
+        "total_impulse_Ns": 736723.0132088365,
+        "effective_isp_s": 308.96665334546435
+      },
+      "fixed_ar75": {
+        "AR": 75.0,
+        "apogee_km": 765.2473174341603,
+        "total_impulse_Ns": 727640.1383646249,
+        "effective_isp_s": 305.1574803007012,
+        "separation_pct": 27.34771659261581
+      }
+    }
+  },
+  "Conservative": {
+    "tier_name": "Conservative",
+    "mechanism_mass_kg": 18.799,
+    "vehicle_dry_mass_kg": 78.799,
+    "liftoff_mass_kg": 321.9477,
+    "maxq_scenarios": {
+      "Disabled": {
+        "name": "Disabled",
+        "apogee_km": 794.9806400783199,
+        "burnout_velocity_m_s": 3525.39048226857,
+        "burnout_altitude_km": 73.99881480056996,
+        "total_impulse_Ns": 765746.0199497751,
+        "effective_isp_s": 321.13831230276196,
+        "peak_dynamic_pressure_kpa": 229.56842670410543,
+        "t_engage_s": null,
+        "t_recover_s": null,
+        "protection_duration_s": 0.0,
+        "ar_at_hold": null,
+        "speed_saturated_pct": 11.04,
+        "accel_saturated_pct": 11.04
+      },
+      "Nominal": {
+        "name": "Nominal",
+        "apogee_km": 788.892016691274,
+        "burnout_velocity_m_s": 3512.824714355293,
+        "burnout_altitude_km": 73.68590079706854,
+        "total_impulse_Ns": 763461.2890954921,
+        "effective_isp_s": 320.1801426335829,
+        "peak_dynamic_pressure_kpa": 229.04817109015175,
+        "t_engage_s": 12.54000000000001,
+        "t_recover_s": 24.18000000000002,
+        "protection_duration_s": 11.640000000000011,
+        "ar_at_hold": 26.111910257175296,
+        "speed_saturated_pct": 11.52,
+        "accel_saturated_pct": 25.92
+      },
+      "Conservative": {
+        "name": "Conservative",
+        "apogee_km": 779.6922899414452,
+        "burnout_velocity_m_s": 3493.593203312525,
+        "burnout_altitude_km": 73.25428604617724,
+        "total_impulse_Ns": 760267.9302359591,
+        "effective_isp_s": 318.840912852415,
+        "peak_dynamic_pressure_kpa": 228.56241177663352,
+        "t_engage_s": 9.660000000000007,
+        "t_recover_s": 27.060000000000024,
+        "protection_duration_s": 17.400000000000016,
+        "ar_at_hold": 22.598805045732846,
+        "speed_saturated_pct": 9.76,
+        "accel_saturated_pct": 31.04
+      }
+    },
+    "equal_mass_baselines": {
+      "fixed_ar0": {
+        "AR": 15.125,
+        "apogee_km": 685.0121423024945,
+        "total_impulse_Ns": 736545.4606741618,
+        "effective_isp_s": 308.8921914222613
+      },
+      "fixed_ar75": {
+        "AR": 75.0,
+        "apogee_km": 692.5241825921577,
+        "total_impulse_Ns": 726667.5729195472,
+        "effective_isp_s": 304.7496061263676,
+        "separation_pct": 27.60093619069559
+      }
+    }
+  }
+}

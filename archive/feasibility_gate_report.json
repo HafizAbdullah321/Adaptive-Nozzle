@@ -1,0 +1,196 @@
+{
+ "overall": "FAIL",
+ "stage1Checks": [
+  {
+   "id": "G1.1",
+   "name": "Actuator data present and finite",
+   "status": "COMPUTED_CONSISTENT",
+   "detail": "all required arrays present and finite",
+   "verifiedBy": "existing code"
+  },
+  {
+   "id": "G1.2",
+   "name": "Load is non-vacuous (a zero load cannot pass)",
+   "status": "COMPUTED_CONSISTENT",
+   "detail": "peak raw insert torque 67.174 N*m",
+   "verifiedBy": "existing code"
+  },
+  {
+   "id": "G1.3",
+   "name": "Schedule stays inside the travel envelope",
+   "status": "COMPUTED_CONSISTENT",
+   "detail": "AR in [15.125, 100.000] vs [15.125, 100.000]; slant stroke at ARmax 0.3768 m; 53.8% of samples at ARmax (hardware limit then governs, not the law)",
+   "verifiedBy": "existing code"
+  },
+  {
+   "id": "G1.4",
+   "name": "Three inserts follow one schedule simultaneously",
+   "status": "FINDING",
+   "detail": "the three torque columns are identical: simultaneity and equal loading hold BY CONSTRUCTION (one schedule, one load, identical panels). Mismatch, backlash, unequal loads and a stuck insert are not modelled",
+   "verifiedBy": "existing code"
+  },
+  {
+   "id": "G1.5",
+   "name": "Required per-insert stroke rate (requirement, from the model's own geometry)",
+   "status": "COMPUTED_CONSISTENT",
+   "detail": "peak 51.0 mm/s at AR 91.5 for an exit-area rate of 0.01265 m^2/s; drivetrain capability is NOT assessed unless supplied (S2/S7)",
+   "verifiedBy": "existing code"
+  },
+  {
+   "id": "G1.8",
+   "name": "Flight-actuator area-rate to stroke-rate conversion matches the geometry",
+   "status": "FAIL",
+   "detail": "the flight actuator divides by totalPanelArea/stroke; over the deployed samples (AR >= 1.3 AR0) the model's own dAe/ds is smaller by a factor 2.75 to 4.06, so coded stroke rate, shaft speed and power are too small by that factor. Verified defect (not applied to the flight model here)",
+   "verifiedBy": "existing code"
+  },
+  {
+   "id": "G1.6",
+   "name": "Flight-model torque margin",
+   "status": "FAIL",
+   "detail": "margin 0.595 < 1 (usable 80.0 N*m vs peak raw 67.17 N*m x SF 2)",
+   "verifiedBy": "existing code"
+  },
+  {
+   "id": "G1.7",
+   "name": "Static screening and flight models agree",
+   "status": "INCONSISTENT",
+   "detail": "static margin 1.904 (PASS) vs flight margin 0.595 (FAIL); they use different load cases (uniform design pressure vs time-resolved gas load), linkage formulas and capacities; neither is a measured mechanism. The unfavourable result is not overridden",
+   "verifiedBy": "existing code"
+  },
+  {
+   "id": "G1.9",
+   "name": "Insert load uses the same gas state as the thrust model",
+   "status": "FINDING",
+   "detail": "actuator load model uses a fixed gamma 1.200; the thrust model's CEA-derived effective gamma is 1.131-1.139 (6.1% apart). A lower gamma raises insert pressure, so the coded loads are low",
+   "verifiedBy": "existing code"
+  },
+  {
+   "id": "G1.10",
+   "name": "Hinge position is an optimum",
+   "status": "FINDING",
+   "detail": "the stored optimisation was evaluated at zero load (force per insert 0 N), so 'selected hinge position 0.0 m' is a tie-break, not an optimum, and no physical hinge location was specified",
+   "verifiedBy": "existing code"
+  }
+ ],
+ "stages": {
+  "S2": {
+   "name": "Mechanism geometry and kinematics",
+   "resolvedBy": "CAD / kinematic layout",
+   "codeCanVerify": false,
+   "acceptance": "Closed kinematic chain with measured pivot and link dimensions reproduces the commanded exit-area schedule over the full stroke with no singularity, interference or lost motion; stroke per insert and transmission ratio computed from the geometry, not assumed",
+   "inputsProvidedWithSource": [],
+   "inputsMissing": [
+    "mechanism_type",
+    "pivot_coordinates",
+    "link_lengths",
+    "insert_planform",
+    "insert_thickness",
+    "clearances_and_backlash",
+    "drivetrain_lead_or_gear_ratio"
+   ],
+   "status": "NOT_ASSESSED"
+  },
+  "S3": {
+   "name": "Load cases",
+   "resolvedBy": "CFD or cold-flow / hot-fire pressure data; load definition",
+   "codeCanVerify": false,
+   "acceptance": "Pressure distribution on the insert (measured or CFD) for steady, ignition, transient, asymmetric and stuck-insert cases; every load case has a source; side force and its arm to the centre of gravity defined",
+   "inputsProvidedWithSource": [],
+   "inputsMissing": [
+    "insert_pressure_distribution_source",
+    "ignition_transient_load",
+    "asymmetric_and_stuck_insert_cases",
+    "side_force_arm_to_cg",
+    "required_safety_factors"
+   ],
+   "status": "NOT_ASSESSED"
+  },
+  "S4": {
+   "name": "Structure",
+   "resolvedBy": "FEA / hand stress analysis with material data",
+   "codeCanVerify": false,
+   "acceptance": "Peak stress and deflection under every S3 load case, with temperature-dependent allowables, are below the allowables at the program's required safety factors; fatigue and buckling checked",
+   "inputsProvidedWithSource": [],
+   "inputsMissing": [
+    "insert_material",
+    "allowables_at_temperature",
+    "insert_stiffening_design",
+    "mount_and_case_load_path",
+    "fatigue_spectrum"
+   ],
+   "status": "NOT_ASSESSED"
+  },
+  "S5": {
+   "name": "Thermal protection",
+   "resolvedBy": "Aerothermal analysis with material data; thermal test",
+   "codeCanVerify": false,
+   "acceptance": "Surface and back-face temperatures over the full exposure history stay below the material limits (or ablation/recession stays within the allowance and its area-ratio drift is modelled), with the heat-transfer method itself checked against data",
+   "inputsProvidedWithSource": [],
+   "inputsMissing": [
+    "wall_heat_flux_method",
+    "thermal_protection_design",
+    "material_thermal_properties",
+    "temperature_limits",
+    "recession_model"
+   ],
+   "status": "NOT_ASSESSED"
+  },
+  "S6": {
+   "name": "Seals and leakage",
+   "resolvedBy": "Seal design, tolerance stack, leak test",
+   "codeCanVerify": false,
+   "acceptance": "Leak path area over the stroke, temperature and tolerance range gives mass-flow loss below the stated limit, with hot-gas ingestion heating assessed",
+   "inputsProvidedWithSource": [],
+   "inputsMissing": [
+    "gap_tolerance_and_thermal_growth",
+    "seal_material_and_design",
+    "leakage_acceptance_limit",
+    "hot_gas_ingestion_assessment"
+   ],
+   "status": "NOT_ASSESSED"
+  },
+  "S7": {
+   "name": "Actuator and drivetrain",
+   "resolvedBy": "Component datasheet; bench test",
+   "codeCanVerify": false,
+   "acceptance": "Datasheet torque-speed-temperature envelope at duty cycle covers the S3 loads (with the S2 transmission) and the required stroke rate, including back-driving, stall and single-failure behaviour",
+   "inputsProvidedWithSource": [],
+   "inputsMissing": [
+    "actuator_datasheet_torque_speed_curve",
+    "duty_cycle_and_thermal_derating",
+    "backdrive_and_holding_load",
+    "failure_mode_behaviour"
+   ],
+   "status": "NOT_ASSESSED"
+  },
+  "S8": {
+   "name": "Dynamics and vibration",
+   "resolvedBy": "Modal analysis; vibration and combustion-instability data",
+   "codeCanVerify": false,
+   "acceptance": "Insert, mount and drivetrain modes are separated from the excitation spectrum, and the control loop is stable with the real actuator response",
+   "inputsProvidedWithSource": [],
+   "inputsMissing": [
+    "structural_modes",
+    "excitation_spectrum",
+    "actuator_structure_interaction",
+    "closed_loop_stability_analysis"
+   ],
+   "status": "NOT_ASSESSED"
+  },
+  "S9": {
+   "name": "Test evidence",
+   "resolvedBy": "Physical test",
+   "codeCanVerify": false,
+   "acceptance": "Cold-flow then hot-fire (sub-scale first) tests with measured loads, temperatures, leakage and actuation response agree with S3-S8 predictions within stated bounds; lifecycle and failure tests passed",
+   "inputsProvidedWithSource": [],
+   "inputsMissing": [
+    "cold_flow_results",
+    "hot_fire_results",
+    "thermal_cycle_results",
+    "lifecycle_and_failure_test_results"
+   ],
+   "status": "NOT_ASSESSED"
+  }
+ },
+ "statement": "The code can show internal computational consistency only. It cannot show mechanical feasibility: stages S2-S9 need CAD, analysis, component data or test and none is performed here."
+}

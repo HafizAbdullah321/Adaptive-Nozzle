@@ -1,0 +1,284 @@
+{
+ "A_loads": {
+  "gas_model_as_used_by_flight_actuator(frozen gamma)": {
+   "peak_force_per_insert_N": 3605.8651265764333,
+   "peak_hinge_moment_Nm(hinge at root)": 478.5085219367271,
+   "time_of_peak_moment_s": 32.22000000000003,
+   "link_force_at_peak_N": 2540.0530995004337,
+   "hinge_pin_reaction_N(collinear statics)": 1051.483892036068,
+   "peak_dF_dt_N_per_s": 5388.905510854827
+  },
+  "gas_model_consistent_with_thrust_model(CEA)": {
+   "peak_force_per_insert_N": 4473.1449555947665,
+   "peak_hinge_moment_Nm(hinge at root)": 598.1284479221779,
+   "time_of_peak_moment_s": 31.50000000000003,
+   "link_force_at_peak_N": 3175.0281309410097,
+   "hinge_pin_reaction_N(collinear statics)": 1281.3308752055732,
+   "peak_dF_dt_N_per_s": 6535.22891192924
+  },
+  "tip_below_ambient_frac_of_deployed_time": 0.0,
+  "min_tip_minus_ambient_kPa_deployed": 0.10493845409336885,
+  "max_root_minus_ambient_kPa": 97.2534499512135,
+  "max_tip_minus_ambient_kPa": 12.458488905432372,
+  "tip_sign_changes_during_burn": 0,
+  "signed_moment_vs_clipped_moment_max_diff_Nm": 0.0,
+  "inertial_load_per_panel_at_peak_vehicle_acceleration_N": 40.64264845921229,
+  "peak_vehicle_acceleration_g": 14.265944064908485,
+  "panel_mass_kg(model allowance)": 0.2905098140274185
+ },
+ "A_side_load_if_one_insert_stuck_retracted": {
+  "peak_lateral_force_N": 4320.726237343652,
+  "time_s": 30.180000000000025,
+  "vehicle_mass_kg": 154.84228900090866,
+  "lateral_acceleration_m_s2": 27.904045239981546,
+  "lateral_acceleration_g": 2.845420733887877,
+  "moment_arm_needed": "nozzle-to-CG distance (not in the model)",
+  "modelled_in_simulation": false
+ },
+ "A_asymmetric_load_margin": {
+  "one insert carries 1.0x the load": 0.6269450185630632,
+  "one insert carries 1.25x the load": 0.5015560148504505,
+  "one insert carries 1.5x the load": 0.4179633457087088,
+  "one insert carries 2.0x the load": 0.3134725092815316
+ },
+ "B_hinge_kinematics": {
+  "peak_hinge_moment_Nm": 478.5085219367271,
+  "actuator_torque = M * g /(eta*reduction), g=(horn/lever)*(sin phi_a/sin phi_i)": true,
+  "maximum_geometry_factor_g_for_margin_1": 0.6269480818978368,
+  "margin_vs_g": {
+   "0.05": 12.538961637956735,
+   "0.1": 6.2694808189783675,
+   "0.106": 5.914604546206007,
+   "0.25": 2.507792327591347,
+   "0.5": 1.2538961637956736,
+   "1.0": 0.6269480818978368,
+   "2.0": 0.3134740409489184
+  },
+  "note": "g = 1.0 is what the flight model implicitly uses; g = horn/lever = 0.106 is what the static model uses; neither is tied to a mechanism"
+ },
+ "B_sliding_kinematics": {
+  "pressure_normal_force_per_insert_N(carried by guides, perpendicular to travel)": 4473.1449555947665,
+  "peak_stroke_rate_m_s": 0.06482436661991135,
+  "friction_actuation_force_vs_mu": {
+   "0.05": {
+    "actuation_force_N": 223.65724777973833,
+    "mechanical_power_W_per_insert": 14.498439427274112
+   },
+   "0.1": {
+    "actuation_force_N": 447.31449555947665,
+    "mechanical_power_W_per_insert": 28.996878854548225
+   },
+   "0.2": {
+    "actuation_force_N": 894.6289911189533,
+    "mechanical_power_W_per_insert": 57.99375770909645
+   },
+   "0.3": {
+    "actuation_force_N": 1341.94348667843,
+    "mechanical_power_W_per_insert": 86.99063656364467
+   },
+   "0.5": {
+    "actuation_force_N": 2236.5724777973833,
+    "mechanical_power_W_per_insert": 144.98439427274113
+   },
+   "1.0": {
+    "actuation_force_N": 4473.1449555947665,
+    "mechanical_power_W_per_insert": 289.96878854548225
+   }
+  },
+  "minimum_direct_drive_lead_mm_per_rev_for_servo_speed": 12.964873323982271,
+  "drive_options": {
+   "lead 5.0 mm/rev, screw eff 0.3": {
+    "max_axial_force_at_SF_N": 15079.644737231007,
+    "motor_rpm_at_peak_speed": 777.8923994389363,
+    "speed_ok(<=servo rpm)": false
+   },
+   "lead 5.0 mm/rev, screw eff 0.5": {
+    "max_axial_force_at_SF_N": 25132.741228718343,
+    "motor_rpm_at_peak_speed": 777.8923994389363,
+    "speed_ok(<=servo rpm)": false
+   },
+   "lead 5.0 mm/rev, screw eff 0.8": {
+    "max_axial_force_at_SF_N": 40212.385965949354,
+    "motor_rpm_at_peak_speed": 777.8923994389363,
+    "speed_ok(<=servo rpm)": false
+   },
+   "lead 10.0 mm/rev, screw eff 0.3": {
+    "max_axial_force_at_SF_N": 7539.822368615503,
+    "motor_rpm_at_peak_speed": 388.94619971946815,
+    "speed_ok(<=servo rpm)": false
+   },
+   "lead 10.0 mm/rev, screw eff 0.5": {
+    "max_axial_force_at_SF_N": 12566.370614359172,
+    "motor_rpm_at_peak_speed": 388.94619971946815,
+    "speed_ok(<=servo rpm)": false
+   },
+   "lead 10.0 mm/rev, screw eff 0.8": {
+    "max_axial_force_at_SF_N": 20106.192982974677,
+    "motor_rpm_at_peak_speed": 388.94619971946815,
+    "speed_ok(<=servo rpm)": false
+   },
+   "lead 13.0 mm/rev, screw eff 0.3": {
+    "max_axial_force_at_SF_N": 5815.57735289895,
+    "motor_rpm_at_peak_speed": 300.0,
+    "speed_ok(<=servo rpm)": true
+   },
+   "lead 13.0 mm/rev, screw eff 0.5": {
+    "max_axial_force_at_SF_N": 9692.62892149825,
+    "motor_rpm_at_peak_speed": 300.0,
+    "speed_ok(<=servo rpm)": true
+   },
+   "lead 13.0 mm/rev, screw eff 0.8": {
+    "max_axial_force_at_SF_N": 15508.2062743972,
+    "motor_rpm_at_peak_speed": 300.0,
+    "speed_ok(<=servo rpm)": true
+   },
+   "lead 20.0 mm/rev, screw eff 0.3": {
+    "max_axial_force_at_SF_N": 3769.9111843077517,
+    "motor_rpm_at_peak_speed": 194.47309985973408,
+    "speed_ok(<=servo rpm)": true
+   },
+   "lead 20.0 mm/rev, screw eff 0.5": {
+    "max_axial_force_at_SF_N": 6283.185307179586,
+    "motor_rpm_at_peak_speed": 194.47309985973408,
+    "speed_ok(<=servo rpm)": true
+   },
+   "lead 20.0 mm/rev, screw eff 0.8": {
+    "max_axial_force_at_SF_N": 10053.096491487338,
+    "motor_rpm_at_peak_speed": 194.47309985973408,
+    "speed_ok(<=servo rpm)": true
+   },
+   "lead 40.0 mm/rev, screw eff 0.3": {
+    "max_axial_force_at_SF_N": 1884.9555921538758,
+    "motor_rpm_at_peak_speed": 97.23654992986704,
+    "speed_ok(<=servo rpm)": true
+   },
+   "lead 40.0 mm/rev, screw eff 0.5": {
+    "max_axial_force_at_SF_N": 3141.592653589793,
+    "motor_rpm_at_peak_speed": 97.23654992986704,
+    "speed_ok(<=servo rpm)": true
+   },
+   "lead 40.0 mm/rev, screw eff 0.8": {
+    "max_axial_force_at_SF_N": 5026.548245743669,
+    "motor_rpm_at_peak_speed": 97.23654992986704,
+    "speed_ok(<=servo rpm)": true
+   }
+  },
+  "note": "for a sliding insert the pressure load is normal to the travel direction; the actuator only overcomes friction (mu unknown) plus inertia, so the hinge-moment model does not apply"
+ },
+ "B_pin_link_sizing_requirements": {
+  "pin_load_N": 1051.483892036068,
+  "link_load_N": 2540.0530995004337,
+  "min_pin_diameter_mm_double_shear_SF2": {
+   "tau_allow 100 MPa": 3.6589491278130124,
+   "tau_allow 200 MPa": 2.5872677402931847,
+   "tau_allow 400 MPa": 1.8294745639065062
+  },
+  "min_round_link_diameter_mm_euler_pinned_SF2": {
+   "E=70 GPa, L=0.1 m": 6.221230275033688,
+   "E=70 GPa, L=0.2 m": 8.798148229598741,
+   "E=70 GPa, L=0.4 m": 12.442460550067375,
+   "E=200 GPa, L=0.1 m": 4.785125007732576,
+   "E=200 GPa, L=0.2 m": 6.767188683586071,
+   "E=200 GPa, L=0.4 m": 9.570250015465152
+  },
+  "note": "sizing requirements for generic allowables/length; not a design"
+ },
+ "C_structure": {
+  "plate_a_x_b_m": [
+   0.37677048722393874,
+   0.23209923852533837
+  ],
+  "a_over_b": 1.623316343551065,
+  "coefficients(handbook, GENERAL)": {
+   "beta_simply_supported": 0.5232156166361747,
+   "beta_clamped": 0.47023836898090227,
+   "alpha_deflection": 0.008417747534932877
+  },
+  "peak_outward_pressure_differential_kPa": 97.2534499512135,
+  "peak_inward_pressure_differential_kPa": 0.0,
+  "required_thickness_mm": {
+   "allow 100 MPa": {
+    "simply_supported_mm": 5.235601371917652,
+    "clamped_mm": 4.963468328062952
+   },
+   "allow 200 MPa": {
+    "simply_supported_mm": 3.7021292336725637,
+    "clamped_mm": 3.5097021129779686
+   },
+   "allow 400 MPa": {
+    "simply_supported_mm": 2.617800685958826,
+    "clamped_mm": 2.481734164031476
+   }
+  },
+  "plate_response_by_material_and_thickness": {
+   "aluminium-class t=1.2 mm": {
+    "fundamental_frequency_Hz_simply_supported_plate": 75.15947014938611,
+    "max_deflection_mm": 210.0204993018045,
+    "stress_MPa_simply_supported": 1903.5778976129175,
+    "mass_per_panel_kg": 0.28333198391453
+   },
+   "aluminium-class t=2.0 mm": {
+    "fundamental_frequency_Hz_simply_supported_plate": 125.26578358231018,
+    "max_deflection_mm": 45.36442784918977,
+    "stress_MPa_simply_supported": 685.2880431406503,
+    "mass_per_panel_kg": 0.4722199731908834
+   },
+   "aluminium-class t=3.0 mm": {
+    "fundamental_frequency_Hz_simply_supported_plate": 187.8986753734653,
+    "max_deflection_mm": 13.441311955315488,
+    "stress_MPa_simply_supported": 304.5724636180667,
+    "mass_per_panel_kg": 0.708329959786325
+   },
+   "aluminium-class t=5.0 mm": {
+    "fundamental_frequency_Hz_simply_supported_plate": 313.1644589557755,
+    "max_deflection_mm": 2.903323382348144,
+    "stress_MPa_simply_supported": 109.64608690250402,
+    "mass_per_panel_kg": 1.1805499329772084
+   },
+   "steel-class t=1.2 mm": {
+    "fundamental_frequency_Hz_simply_supported_plate": 73.96509068123318,
+    "max_deflection_mm": 75.06624287692148,
+    "stress_MPa_simply_supported": 1903.5778976129175,
+    "mass_per_panel_kg": 0.8185146201975311
+   },
+   "steel-class t=2.0 mm": {
+    "fundamental_frequency_Hz_simply_supported_plate": 123.27515113538864,
+    "max_deflection_mm": 16.214308461415037,
+    "stress_MPa_simply_supported": 685.2880431406503,
+    "mass_per_panel_kg": 1.3641910336625518
+   },
+   "steel-class t=3.0 mm": {
+    "fundamental_frequency_Hz_simply_supported_plate": 184.91272670308294,
+    "max_deflection_mm": 4.804239544122974,
+    "stress_MPa_simply_supported": 304.5724636180667,
+    "mass_per_panel_kg": 2.046286550493828
+   },
+   "steel-class t=5.0 mm": {
+    "fundamental_frequency_Hz_simply_supported_plate": 308.18787783847165,
+    "max_deflection_mm": 1.0377157415305622,
+    "stress_MPa_simply_supported": 109.64608690250402,
+    "mass_per_panel_kg": 3.41047758415638
+   }
+  },
+  "code_default_thickness_m": 0.0012,
+  "thickness_equivalent_of_model_panel_mass_allowance_aluminium_mm": 1.2304003664410317,
+  "hardware_mass_increase_if_thickness_set_by_bending": {
+   "allow 100 MPa (aluminium-class)": {
+    "required_thickness_mm": 5.235601371917652,
+    "panel_mass_increase_total_kg(3 panels)": 2.837003867145403
+   },
+   "allow 200 MPa (aluminium-class)": {
+    "required_thickness_mm": 3.7021292336725637,
+    "panel_mass_increase_total_kg(3 panels)": 1.7507996091288096
+   },
+   "allow 400 MPa (aluminium-class)": {
+    "required_thickness_mm": 2.617800685958826,
+    "panel_mass_increase_total_kg(3 panels)": 0.9827372125315739
+   }
+  },
+  "chamber_pressure_peak_rate_bar_per_s": 1090.5575948030767,
+  "time_of_peak_rate_s": 0.0,
+  "vibration_spectrum_available": false,
+  "combustion_instability_model_available": false
+ }
+}

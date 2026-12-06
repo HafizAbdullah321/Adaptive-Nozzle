@@ -1,0 +1,62 @@
+{
+ "vehicle_dry_mass_kg": 65.01145709326143,
+ "method": "1-DOF, schedule replayed through the same Picard thrust/pressure loop; adaptive actual exit-area history from the converged run",
+ "replay_of_adaptive_schedule_apogee_km": 1298.338170744696,
+ "adaptive_converged_run_apogee_km": 1292.577613063251,
+ "cases": {
+  "all three actuators freeze at t=2 s (AR at that time: 16.9)": {
+   "apogee_km": 1105.1181490320585,
+   "loss_km": 193.22002171263762,
+   "loss_pct": 14.882102834719184,
+   "impulse_Ns": 840774.4707450849
+  },
+  "all three actuators freeze at t=5 s (AR at that time: 17.8)": {
+   "apogee_km": 1113.4708035060007,
+   "loss_km": 184.86736723869535,
+   "loss_pct": 14.23876855847655,
+   "impulse_Ns": 842642.8313651575
+  },
+  "all three actuators freeze at t=15 s (AR at that time: 28.0)": {
+   "apogee_km": 1176.7421869651469,
+   "loss_km": 121.59598377954921,
+   "loss_pct": 9.36550942731697,
+   "impulse_Ns": 855861.9055804498
+  },
+  "all three actuators freeze at t=30 s (AR at that time: 100.0)": {
+   "apogee_km": 1298.338170744696,
+   "loss_km": 0.0,
+   "loss_pct": 0.0,
+   "impulse_Ns": 877186.5911335447
+  },
+  "all three actuators freeze at t=45 s (AR at that time: 100.0)": {
+   "apogee_km": 1298.338170744696,
+   "loss_km": 0.0,
+   "loss_pct": 0.0,
+   "impulse_Ns": 877186.5911335447
+  },
+  "one insert stuck retracted, two follow (area-only approximation)": {
+   "apogee_km": 1271.9355154289556,
+   "loss_km": 26.402655315740503,
+   "loss_pct": 2.033573063680055,
+   "impulse_Ns": 872739.321655281
+  },
+  "two inserts stuck retracted, one follows (area-only approximation)": {
+   "apogee_km": 1221.1053657855393,
+   "loss_km": 77.23280495915674,
+   "loss_pct": 5.948589258132789,
+   "impulse_Ns": 863293.9253854122
+  },
+  "no insert deploys (all stuck retracted)": {
+   "apogee_km": 1088.281741889294,
+   "loss_km": 210.05642885540215,
+   "loss_pct": 16.178868771524968,
+   "impulse_Ns": 836895.9894528559
+  }
+ },
+ "not_modelled_in_these_cases": [
+  "side force and thrust-vector offset from an asymmetric exit (peak lateral force 4.3 kN if one insert is retracted, vs axial thrust of ~15-19 kN)",
+  "attitude response / loss of control",
+  "structural overload or jamming",
+  "hot-gas ingestion after seal or insert failure"
+ ]
+}

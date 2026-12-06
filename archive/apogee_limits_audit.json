@@ -1,0 +1,146 @@
+{
+ "1dof": {
+  "inclination_deg": 89,
+  "elevation_m": 0.0,
+  "burn_time_s": 53.54445697234452,
+  "fixed": {
+   "apogee_km": 1204.7318951847074,
+   "burnout_altitude_km": 92.09367591111679,
+   "burnout_speed_mps": 4253.3202506227535,
+   "burnout_mach": 15.486295578645594,
+   "max_mach": 15.486295578645594,
+   "cd_table_max_mach": 30.0,
+   "vacuum_ballistic_apogee_from_burnout_km": 1204.7359778875168,
+   "sim_minus_vacuum_km": -0.004082702809479088,
+   "time_above_85km_s": 553.2888811540575,
+   "time_above_1000km_s": 242.08195503130557,
+   "total_flight_time_s": 605.7896266000787,
+   "apogee_above_1000km_by_km": 204.73189518470735,
+   "pct_of_apogee_altitude_above_1000km": 16.993979822649106,
+   "pct_of_apogee_altitude_above_85km": 92.94448828492517,
+   "gravity_at_apogee_over_g0": 0.707238699621743,
+   "rho_at_85km": 8.219419199999995e-06,
+   "rho_at_1000km": 3.571861639999989e-15,
+   "rho_at_apogee": 1.4901489802260798e-15,
+   "dyn_pressure_at_burnout_Pa": 21.284726853590772
+  },
+  "adaptive": {
+   "apogee_km": 1298.34360739167,
+   "burnout_altitude_km": 94.16540112875208,
+   "burnout_speed_mps": 4397.034135263223,
+   "burnout_mach": 15.949536510518744,
+   "max_mach": 15.949536510518744,
+   "cd_table_max_mach": 30.0,
+   "vacuum_ballistic_apogee_from_burnout_km": 1298.3464555335258,
+   "sim_minus_vacuum_km": -0.0028481418557930738,
+   "time_above_85km_s": 581.6196624240761,
+   "time_above_1000km_s": 295.0149813065792,
+   "total_flight_time_s": 634.0985905261743,
+   "apogee_above_1000km_by_km": 298.3436073916701,
+   "pct_of_apogee_altitude_above_1000km": 22.978786639619436,
+   "pct_of_apogee_altitude_above_85km": 93.45319686436764,
+   "gravity_at_apogee_over_g0": 0.6900790113609307,
+   "rho_at_85km": 8.219419199999995e-06,
+   "rho_at_1000km": 3.571861639999989e-15,
+   "rho_at_apogee": 9.99151874545804e-16,
+   "dyn_pressure_at_burnout_Pa": 15.672228490059704
+  },
+  "relative_gain_metrics_pct": {
+   "apogee": 7.770335672287509,
+   "burnout_speed": 3.3788634801112716,
+   "burnout_altitude": 2.2495846724967183,
+   "vacuum_ballistic_apogee_from_burnout": 7.770206863926599
+  }
+ },
+ "6dof": {
+  "inclination_deg": 89,
+  "elevation_m": 0.0,
+  "burn_time_s": 53.54445697234452,
+  "fixed": {
+   "apogee_km": 1199.329490609948,
+   "burnout_altitude_km": 92.01488460259536,
+   "burnout_speed_mps": 4252.618931728143,
+   "burnout_mach": 15.485119629171662,
+   "max_mach": 15.48710743507909,
+   "cd_table_max_mach": 30.0,
+   "vacuum_ballistic_apogee_from_burnout_km": 1204.1977074228935,
+   "sim_minus_vacuum_km": -4.868216812945669,
+   "time_above_85km_s": 550.7719451853536,
+   "time_above_1000km_s": 238.70665700422302,
+   "total_flight_time_s": 603.1709674545733,
+   "apogee_above_1000km_by_km": 199.3294906099478,
+   "pct_of_apogee_altitude_above_1000km": 16.6200774825085,
+   "pct_of_apogee_altitude_above_85km": 92.91270658601323,
+   "gravity_at_apogee_over_g0": 0.7082484714959059,
+   "rho_at_85km": 8.219419199999995e-06,
+   "rho_at_1000km": 3.571861639999989e-15,
+   "rho_at_apogee": 1.5249239163217306e-15,
+   "dyn_pressure_at_burnout_Pa": 21.579704319295583
+  },
+  "adaptive": {
+   "apogee_km": 1292.5395722252372,
+   "burnout_altitude_km": 94.09930705231369,
+   "burnout_speed_mps": 4393.5859830599,
+   "burnout_mach": 15.939611102963095,
+   "max_mach": 15.940169286827068,
+   "cd_table_max_mach": 30.0,
+   "vacuum_ballistic_apogee_from_burnout_km": 1296.0146264266232,
+   "sim_minus_vacuum_km": -3.475054201385938,
+   "time_above_85km_s": 578.8345981304203,
+   "time_above_1000km_s": 291.2451977961483,
+   "total_flight_time_s": 631.2343617506478,
+   "apogee_above_1000km_by_km": 292.5395722252373,
+   "pct_of_apogee_altitude_above_1000km": 22.632929661225063,
+   "pct_of_apogee_altitude_above_85km": 93.42379902120412,
+   "gravity_at_apogee_over_g0": 0.6911246794914607,
+   "rho_at_85km": 8.219419199999995e-06,
+   "rho_at_1000km": 3.571861639999989e-15,
+   "rho_at_apogee": 1.024223643423798e-15,
+   "dyn_pressure_at_burnout_Pa": 15.835589184972852
+  },
+  "relative_gain_metrics_pct": {
+   "apogee": 7.771849382931872,
+   "burnout_speed": 3.314829134583941,
+   "burnout_altitude": 2.2653100731699904,
+   "vacuum_ballistic_apogee_from_burnout": 7.624737901239431
+  }
+ },
+ "diagnostics_relative_gain": {
+  "baseline_1dof": {
+   "description": "as configured",
+   "fixed_apogee_km": 1204.7318951847074,
+   "adaptive_apogee_km": 1298.34360739167,
+   "gain_pct": 7.770335672287514,
+   "gain_km": 93.61171220696275,
+   "impulse_adaptive_Ns": 877190.5140689829,
+   "impulse_fixed_Ns": 837066.9027439707
+  },
+  "separation_off_1dof": {
+   "description": "separationModel='off' (attached-flow equations)",
+   "fixed_apogee_km": 1204.7230345604914,
+   "adaptive_apogee_km": 1298.3351499221105,
+   "gain_pct": 7.770426286882691,
+   "gain_km": 93.61211536161927,
+   "impulse_adaptive_Ns": 877186.120537816,
+   "impulse_fixed_Ns": 837062.8806713561
+  },
+  "separation_zero_pressure_thrust_1dof": {
+   "description": "separationModel='zero_pressure_thrust'",
+   "fixed_apogee_km": 1204.7318951847074,
+   "adaptive_apogee_km": 1298.34360739167,
+   "gain_pct": 7.770335672287514,
+   "gain_km": 93.61171220696275,
+   "impulse_adaptive_Ns": 877190.5140689829,
+   "impulse_fixed_Ns": 837066.9027439707
+  },
+  "maxRate_static_servo_limit_1dof": {
+   "description": "maxRate=0.0013386 m^2/s (the static screening model's servo-limited rate)",
+   "fixed_apogee_km": 1204.7318951847074,
+   "adaptive_apogee_km": 1269.123047516818,
+   "gain_pct": 5.344853289722044,
+   "gain_km": 64.39115233211056,
+   "impulse_adaptive_Ns": 871668.8085666061,
+   "impulse_fixed_Ns": 837066.9027439707
+  }
+ }
+}

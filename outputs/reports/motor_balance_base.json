@@ -1,0 +1,107 @@
+{
+ "tag": "base",
+ "grainN": 5,
+ "sizingIspS": 230.0,
+ "sizingImpulseNs": 616749.4404538547,
+ "burnTimeS": 53.0737768837782,
+ "mass": {
+  "sizing_kg": 273.4388712068961,
+  "grain_geometry_kg": 273.4388712068961,
+  "integral_mdot_code_trapezoid_kg": 273.4388712068961,
+  "integral_mdot_code_simpson_kg": 273.4412844841966,
+  "raw_integral_code_before_normalisation_kg": 273.48405277230717,
+  "raw_integral_independent_ode_kg": 273.5039909405683,
+  "independent_vs_code_raw_rel": 7.29043176705968e-05,
+  "igniter_gas_kg": 0.056438936037161797,
+  "gas_left_kg": 0.018483176894846333,
+  "raw_balance_residual_kg": 0.007225806268706947,
+  "normalisation_applied": -0.00016520731264957345,
+  "web_burnout_s_independent": 51.43013225037129,
+  "web_burnout_s_code": 51.430130656320976,
+  "pc_max_rel_dev_web_burn": 1.4518226263415812e-06,
+  "pc_peak_bar_independent": 122.23979849042755,
+  "pc_min_bar_independent": 20.196188059260884
+ },
+ "impulse": {
+  "fixed": {
+   "impulse_code_Ns": 826960.4604809561,
+   "impulse_independent_Ns": 826958.5267613094,
+   "closure_Ns": -1.9337196467677131,
+   "closure_rel": -2.3383459538672824e-06,
+   "max_sample_rel_dev": 7.484720396133682e-06,
+   "n_samples_compared": 669,
+   "n_separated": 4,
+   "n_skipped": 1,
+   "effective_isp_s": 308.3925066403863,
+   "effective_isp_independent_s": 308.39178551201616,
+   "delivered_over_sizing": 1.3408369853929838,
+   "identity_Isp_eff_over_sizing_isp": 1.3408369853929838,
+   "ideal_vacuum_impulse_Ns": 868702.1191600715,
+   "ideal_vacuum_isp_s": 323.9589277288783,
+   "friction_impulse_Ns": 20198.682727606116,
+   "mean_thrust_time_weighted_N": 15581.338073825937,
+   "mean_thrust_sample_mean_N": 13770.959659572838,
+   "peak_thrust_N": 17148.71473228108
+  },
+  "adaptive": {
+   "impulse_code_Ns": 866645.6315973141,
+   "impulse_independent_Ns": 866645.6100385033,
+   "closure_Ns": -0.02155881084036082,
+   "closure_rel": -2.4876154691710894e-08,
+   "max_sample_rel_dev": 8.872828301642599e-06,
+   "n_samples_compared": 669,
+   "n_separated": 4,
+   "n_skipped": 1,
+   "effective_isp_s": 323.19201638950824,
+   "effective_isp_independent_s": 323.1920083497336,
+   "delivered_over_sizing": 1.4051826799543836,
+   "identity_Isp_eff_over_sizing_isp": 1.4051826799543836,
+   "ideal_vacuum_impulse_Ns": 928352.9198352089,
+   "ideal_vacuum_isp_s": 346.2040782801062,
+   "friction_impulse_Ns": 28166.90412433256,
+   "mean_thrust_time_weighted_N": 16329.074026427561,
+   "mean_thrust_sample_mean_N": 14493.109880228207,
+   "peak_thrust_N": 18026.971532513526
+  }
+ },
+ "reference_ideal": {
+  "pc_bar": 100.0,
+  "eps": 15.125331569720577,
+  "isp_vac_ideal_s": 323.734275782705,
+  "isp_sea_level_ideal_s": 296.84524959142703,
+  "cstar_ms": 1720.5774769895822,
+  "tc_K": 3820.120803110728,
+  "pe_over_pc": 0.008840989378512246,
+  "exit_velocity_ms": 2944.6681330116594
+ },
+ "mass_history": {
+  "mass0_fixed_kg": 333.4388712068961,
+  "mass_burnout_fixed_kg": 60.0,
+  "mass0_adaptive_kg": 338.45032830015754,
+  "burned_total_kg": 273.4388712068967,
+  "tsiolkovsky_ideal_dv_fixed_ms": 5187.01776734246
+ },
+ "comparison_with_report": {
+  "reported_isp_fixed_s": 308.4,
+  "reported_isp_adaptive_s": 323.3,
+  "reported_impulse_fixed_Ns": 834625.1,
+  "reported_impulse_adaptive_Ns": 874987.7,
+  "reported_sizing_impulse_Ns": 622406.8,
+  "reported_propellant_kg": 275.95,
+  "reported_isp_from_its_own_numbers_fixed_s": 308.41846212296605,
+  "reported_isp_from_its_own_numbers_adaptive_s": 323.3336270506496,
+  "this_run_isp_fixed_s": 308.3925066403863,
+  "this_run_isp_adaptive_s": 323.19201638950824,
+  "this_run_propellant_kg": 273.4388712068961,
+  "report_impulse_rescaled_to_this_run_propellant_fixed_Ns": 827030.0606085988,
+  "report_impulse_rescaled_to_this_run_propellant_adaptive_Ns": 867025.3633191456
+ },
+ "apogeeKm": {
+  "fixed": 1184.965271742293,
+  "adaptive": 1276.4324378089289
+ },
+ "burnoutAltitudeKm": {
+  "fixed": 80.00366694850928,
+  "adaptive": 81.6137324374721
+ }
+}

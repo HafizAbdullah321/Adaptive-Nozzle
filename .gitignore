@@ -1,0 +1,22 @@
+# Python caches & packaging
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Editor / OS & stale backups
+*.bak
+.DS_Store
+Thumbs.db
+
+# Generated transient plots & local UI SQLite run store
+outputs/plots/*.png
+outputs/data/workbench_runs.db*
+outputs/data/runs/
+.venv/
+

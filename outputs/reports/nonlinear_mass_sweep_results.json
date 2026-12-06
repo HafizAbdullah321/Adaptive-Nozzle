@@ -1,0 +1,125 @@
+{
+  "provenance": {
+    "simulation_engine": "nozzle_sim_21_v4_evidence.py",
+    "authoritative_config": "primary_mission_config.py",
+    "AR0": 15.12533156965944,
+    "ARmax": 75.0,
+    "break_even_mass_kg": 7.759244922383927
+  },
+  "fixed_baseline": {
+    "ar0": 15.12533156965944,
+    "dry_mass_kg": 60.0,
+    "propellant_mass_kg": 243.15,
+    "apogee_km": 975.4797041693536,
+    "impulse_Ns": 737165.4887775956
+  },
+  "sweep": [
+    {
+      "label": "Historical Reference",
+      "mechanism_mass_kg": 6.548,
+      "vehicle_dry_mass_kg": 66.548,
+      "apogee_m": 999368.3304589692,
+      "apogee_km": 999.3683304589692,
+      "delta_apogee_km": 23.888626289615672,
+      "pct_gain_vs_fixed": 2.448910642375431,
+      "impulse_Ns": 766928.5140536338
+    },
+    {
+      "label": "Authoritative Optimistic Tier",
+      "mechanism_mass_kg": 9.983,
+      "vehicle_dry_mass_kg": 69.983,
+      "apogee_m": 934035.8680484523,
+      "apogee_km": 934.0358680484524,
+      "delta_apogee_km": -41.44383612090121,
+      "pct_gain_vs_fixed": -4.248559549087874,
+      "impulse_Ns": 766596.2393525803
+    },
+    {
+      "label": "Sweep m_mech=11.500kg",
+      "mechanism_mass_kg": 11.5,
+      "vehicle_dry_mass_kg": 71.5,
+      "apogee_m": 907395.9152385071,
+      "apogee_km": 907.3959152385071,
+      "delta_apogee_km": -68.08378893084648,
+      "pct_gain_vs_fixed": -6.979518757780983,
+      "impulse_Ns": 766449.8297992824
+    },
+    {
+      "label": "Sweep m_mech=12.000kg",
+      "mechanism_mass_kg": 12.0,
+      "vehicle_dry_mass_kg": 72.0,
+      "apogee_m": 898885.0360458563,
+      "apogee_km": 898.8850360458563,
+      "delta_apogee_km": -76.59466812349729,
+      "pct_gain_vs_fixed": -7.852000179616207,
+      "impulse_Ns": 766401.5817914408
+    },
+    {
+      "label": "Sweep m_mech=12.500kg",
+      "mechanism_mass_kg": 12.5,
+      "vehicle_dry_mass_kg": 72.5,
+      "apogee_m": 890504.2225546596,
+      "apogee_km": 890.5042225546596,
+      "delta_apogee_km": -84.97548161469399,
+      "pct_gain_vs_fixed": -8.711148089652243,
+      "impulse_Ns": 766353.3218687015
+    },
+    {
+      "label": "Sweep m_mech=12.800kg",
+      "mechanism_mass_kg": 12.8,
+      "vehicle_dry_mass_kg": 72.8,
+      "apogee_m": 885537.1615219043,
+      "apogee_km": 885.5371615219043,
+      "delta_apogee_km": -89.94254264744927,
+      "pct_gain_vs_fixed": -9.220339722397165,
+      "impulse_Ns": 766324.3387997847
+    },
+    {
+      "label": "Sweep m_mech=13.000kg",
+      "mechanism_mass_kg": 13.0,
+      "vehicle_dry_mass_kg": 73.0,
+      "apogee_m": 882252.4302752353,
+      "apogee_km": 882.2524302752353,
+      "delta_apogee_km": -93.2272738941183,
+      "pct_gain_vs_fixed": -9.557069562354837,
+      "impulse_Ns": 766305.0739570615
+    },
+    {
+      "label": "Authoritative Nominal Tier",
+      "mechanism_mass_kg": 13.392,
+      "vehicle_dry_mass_kg": 73.392,
+      "apogee_m": 875872.4284347419,
+      "apogee_km": 875.8724284347419,
+      "delta_apogee_km": -99.60727573461168,
+      "pct_gain_vs_fixed": -10.21110693629755,
+      "impulse_Ns": 766267.2815742728
+    },
+    {
+      "label": "Sweep m_mech=16.000kg",
+      "mechanism_mass_kg": 16.0,
+      "vehicle_dry_mass_kg": 76.0,
+      "apogee_m": 835260.4911561909,
+      "apogee_km": 835.2604911561908,
+      "delta_apogee_km": -140.21921301316274,
+      "pct_gain_vs_fixed": -14.374385485812137,
+      "impulse_Ns": 766015.6811050869
+    },
+    {
+      "label": "Authoritative Conservative Tier",
+      "mechanism_mass_kg": 18.799,
+      "vehicle_dry_mass_kg": 78.799,
+      "apogee_m": 794979.212856165,
+      "apogee_km": 794.979212856165,
+      "delta_apogee_km": -180.5004913131886,
+      "pct_gain_vs_fixed": -18.503766971439912,
+      "impulse_Ns": 765746.0238506013
+    }
+  ],
+  "break_even": {
+    "mechanism_mass_kg": 7.759244922383927,
+    "vehicle_dry_mass_kg": 67.75924492238393,
+    "apogee_km": 975.4934478353522,
+    "delta_apogee_km": 0.013743665998617871,
+    "fixed_apogee_km": 975.4797041693536
+  }
+}

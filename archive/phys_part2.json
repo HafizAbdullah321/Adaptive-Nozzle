@@ -1,0 +1,305 @@
+{
+ "C1_density_ussa76_vs_msis": {
+  "alt_km": [
+   86.0,
+   100.0,
+   120.0,
+   150.0,
+   200.0,
+   300.0,
+   400.0,
+   600.0,
+   800.0,
+   1000.0
+  ],
+  "ussa76": [
+   6.957753879999996e-06,
+   5.612264959999997e-07,
+   2.2393089499999968e-08,
+   2.1092117900000032e-09,
+   2.616934489999996e-10,
+   2.0185641200000017e-11,
+   2.984289429999999e-12,
+   1.2065301199999978e-13,
+   1.1670718899999993e-14,
+   3.571861639999989e-15
+  ],
+  "low_solar_quiet": [
+   5.918783244851511e-06,
+   5.813831194245722e-07,
+   2.001659105133058e-08,
+   1.6526613411116386e-09,
+   1.854402187362325e-10,
+   1.0653878820821028e-11,
+   1.1395006032505206e-12,
+   2.94841970662537e-14,
+   4.4580686561215225e-15,
+   1.7624110771984189e-15
+  ],
+  "mid": [
+   5.906472324568313e-06,
+   5.957342068541038e-07,
+   2.1073477185495904e-08,
+   1.9277766050151968e-09,
+   2.99896857347548e-10,
+   3.272654022778987e-11,
+   6.143053513790742e-12,
+   3.5981748179939044e-13,
+   3.4316686048797146e-14,
+   7.423065559854312e-15
+  ],
+  "high_solar_storm": [
+   5.887790848646546e-06,
+   6.13435020113684e-07,
+   2.266218501745243e-08,
+   2.379164421029145e-09,
+   4.805214004477421e-10,
+   7.796432943685261e-11,
+   1.999603087277091e-11,
+   2.0090526464677794e-12,
+   2.6632014193776754e-13,
+   4.718725003837257e-14
+  ]
+ },
+ "C2_exospheric_extrapolation_diffusive_equilibrium_isothermal": {
+  "scenarios": {
+   "low_solar_quiet": {
+    "T_exo_K": 805.4773559570312,
+    "rho_kg_m3": {
+     "1000": 1.7328339854744981e-15,
+     "1100": 1.173834477421764e-15,
+     "1200": 8.180091450852388e-16,
+     "1300": 5.854604025971133e-16,
+     "1500": 3.25136329002145e-16,
+     "2000": 1.156831231348072e-16
+    },
+    "msis_rho_at_1000km_species_sum_vs_total": [
+     1.7328339854744981e-15,
+     1.7624110771984189e-15
+    ],
+    "H_dominates_at_1000km": false
+   },
+   "mid": {
+    "T_exo_K": 1154.9088134765625,
+    "rho_kg_m3": {
+     "1000": 7.355712320177114e-15,
+     "1100": 4.56919047005351e-15,
+     "1200": 3.1536248866847013e-15,
+     "1300": 2.2983327380405456e-15,
+     "1500": 1.3142231484039836e-15,
+     "2000": 3.9283068648465293e-16
+    },
+    "msis_rho_at_1000km_species_sum_vs_total": [
+     7.355712320177114e-15,
+     7.423065559854312e-15
+    ],
+    "H_dominates_at_1000km": false
+   },
+   "high_solar_storm": {
+    "T_exo_K": 1476.1416015625,
+    "rho_kg_m3": {
+     "1000": 4.6704072725012755e-14,
+     "1100": 2.289158210923112e-14,
+     "1200": 1.2775906331406846e-14,
+     "1300": 8.064351867379742e-15,
+     "1500": 4.1750331117539886e-15,
+     "2000": 1.4187828704183063e-15
+    },
+    "msis_rho_at_1000km_species_sum_vs_total": [
+     4.6704072725012755e-14,
+     4.718725003837257e-14
+    ],
+    "H_dominates_at_1000km": false
+   }
+  },
+  "code_exponential_continuation_rho": {
+   "1000": 3.571861639999989e-15,
+   "1100": 2.330503120929366e-15,
+   "1200": 1.5205641606715571e-15,
+   "1300": 9.921099637046459e-16,
+   "1500": 4.2234750567058596e-16,
+   "2000": 4.9939620714470396e-17
+  },
+  "code_implied_density_scale_height_km_at_1000": 234.98052781692707
+ },
+ "C3_knudsen_altitudes_km": {
+  "Kn=0.01 (slip/continuum breakdown)": 79.03039630627165,
+  "Kn=0.1 (transitional)": 92.53559061177376,
+  "Kn=1": 105.5405925355906,
+  "Kn=10 (free molecular)": 121.04655636783377,
+  "body_diameter_m": 0.35,
+  "molecular_diameter_m(assumed N2 kinetic)": 3.65e-10
+ },
+ "C3_drag_deltaV_fixed": {
+  "total_dv_drag_mps": 496.06001426401804,
+  "by_altitude_band_mps": {
+   "0-30km": 474.6540156810799,
+   "30-86km": 21.39312902623484,
+   "86-120km": 0.012702131938360416,
+   "120-9999km": 0.00016742476495228609
+  },
+  "by_knudsen_regime_mps": {
+   "Kn 0-0.01": 496.00043331550944,
+   "Kn 0.01-0.1": 0.05238032241803196,
+   "Kn 0.1-10": 0.007033201325658233,
+   "Kn 10-1000000000.0": 0.00016742476495228609
+  },
+  "time_s_by_knudsen_regime": {
+   "Kn 0-0.01": 50.28755587606831,
+   "Kn 0.01-0.1": 3.382667613582349,
+   "Kn 0.1-10": 5.973156735453614,
+   "Kn 10-1000000000.0": 546.1462463749745
+  },
+  "max_mach": 15.486295578645594,
+  "mach_at_burnout": 15.486295578645594,
+  "altitude_km_at_burnout": 92.09367591111679
+ },
+ "C3_drag_deltaV_adaptive": {
+  "total_dv_drag_mps": 487.12199628147425,
+  "by_altitude_band_mps": {
+   "0-30km": 461.7344830972322,
+   "30-86km": 25.3787703845734,
+   "86-120km": 0.008629908033851507,
+   "120-9999km": 0.00011289163474270622
+  },
+  "by_knudsen_regime_mps": {
+   "Kn 0-0.01": 487.0767799273036,
+   "Kn 0.01-0.1": 0.03647355450206767,
+   "Kn 0.1-10": 0.008629908033851507,
+   "Kn 10-1000000000.0": 0.00011289163474270622
+  },
+  "time_s_by_knudsen_regime": {
+   "Kn 0-0.01": 50.189270678712646,
+   "Kn 0.01-0.1": 2.2896574233856057,
+   "Kn 0.1-10": 7.503371001729054,
+   "Kn 10-1000000000.0": 574.1162914223471
+  },
+  "max_mach": 15.949536510518744,
+  "mach_at_burnout": 15.949536510518744,
+  "altitude_km_at_burnout": 94.16540112875208
+ },
+ "C4_sensitivity_apogee_1dof": {
+  "baseline": {
+   "fixed_km": 1204.7330292291815,
+   "adaptive_km": 1298.34360739167,
+   "gain_pct": 7.770234225451844
+  },
+  "Cd x0.5": {
+   "fixed_km": 1376.177086870221,
+   "adaptive_km": 1475.6476652782374,
+   "gain_pct": 7.22803622855237
+  },
+  "Cd x1.5": {
+   "fixed_km": 1048.5334347363557,
+   "adaptive_km": 1136.6501850406985,
+   "gain_pct": 8.403809300225017
+  },
+  "density x0.1 above 120 km": {
+   "fixed_km": 1204.7331074990022,
+   "adaptive_km": 1298.343686762416,
+   "gain_pct": 7.770233812013938
+  },
+  "density x10 above 120 km": {
+   "fixed_km": 1204.7322465311174,
+   "adaptive_km": 1298.3428136843522,
+   "gain_pct": 7.770238359832682
+  },
+  "density x0.9 below 86 km": {
+   "fixed_km": 1237.69390995173,
+   "adaptive_km": 1332.4524752303992,
+   "gain_pct": 7.656058134952359
+  },
+  "density x1.1 below 86 km": {
+   "fixed_km": 1172.3755697486913,
+   "adaptive_km": 1264.8542550890536,
+   "gain_pct": 7.888145038725591
+  },
+  "NRLMSIS 2.x above 120 km (low_solar_quiet)": {
+   "fixed_km": 1204.7330447016122,
+   "adaptive_km": 1298.3436230359757,
+   "gain_pct": 7.770234139925081
+  },
+  "NRLMSIS 2.x above 120 km (mid)": {
+   "fixed_km": 1204.733034995774,
+   "adaptive_km": 1298.3436132280792,
+   "gain_pct": 7.7702341940539155
+  },
+  "NRLMSIS 2.x above 120 km (high_solar_storm)": {
+   "fixed_km": 1204.733018590949,
+   "adaptive_km": 1298.3435966487577,
+   "gain_pct": 7.770234285376798
+  },
+  "delivered thrust x0.97 (both nozzles; fixed pressure history, no re-converge)": {
+   "fixed_km": 1105.189123698446,
+   "adaptive_km": 1190.5957070145782,
+   "gain_pct": 7.727779932390599
+  },
+  "delivered thrust x0.95 (both nozzles; fixed pressure history, no re-converge)": {
+   "fixed_km": 1042.157984908831,
+   "adaptive_km": 1122.4745281369344,
+   "gain_pct": 7.706753140228506
+  }
+ },
+ "C5_dApogee_per_pct_burnout_speed_fixed_km": 26.305186866969734,
+ "C5_dApogee_per_pct_burnout_speed_adaptive_km": 28.820101808957816,
+ "E1_inactive_mask_fixed": {
+  "MDOT_ACTIVE_FRACTION": 1e-06,
+  "n_masked": 1,
+  "propellant_burned_while_thrust_forced_zero_kg": 0.0,
+  "impulse_removed_by_mask_Ns": 0.0,
+  "total_impulse_Ns": 837066.902743971
+ },
+ "E1_inactive_mask_adaptive": {
+  "MDOT_ACTIVE_FRACTION": 1e-06,
+  "n_masked": 1,
+  "propellant_burned_while_thrust_forced_zero_kg": 0.0,
+  "impulse_removed_by_mask_Ns": 0.0,
+  "total_impulse_Ns": 877190.5140689817
+ },
+ "E2_adaptive_AR_profile": {
+  "frac_time_at_ARmax(>=99.9%)": 0.5002283800576883,
+  "frac_time_at_AR0(<=1.001*AR0)": 0.007283667106782563,
+  "frac_time_interior": 0.49248795283552904,
+  "dataset_keys_related": [
+   "adaptiveTargetExitArea",
+   "adaptiveIdealRequiredAreaRatio",
+   "governingLawTargetSaturated",
+   "actuatorRateSaturated",
+   "actuatorHardwareRateSaturated",
+   "actuatorBoundSaturated"
+  ],
+  "frac_time_true:governingLawTargetSaturated": 0.504897397433831,
+  "frac_time_true:actuatorRateSaturated": 0.0,
+  "frac_time_true:actuatorHardwareRateSaturated": 0.4735216006661524,
+  "frac_time_true:actuatorBoundSaturated": 0.504897397433831
+ },
+ "E3_picard_coupling_keys": [
+  "history",
+  "converged",
+  "convergenceReason",
+  "fixedConverged",
+  "fixedHistory",
+  "iterationsUsed",
+  "maxIterations",
+  "finalResiduals"
+ ],
+ "E3_picard_values": {
+  "history": [
+   3,
+   null
+  ],
+  "converged": true,
+  "convergenceReason": "tolerance_met",
+  "fixedConverged": true,
+  "fixedHistory": [
+   4,
+   null
+  ],
+  "iterationsUsed": 3,
+  "maxIterations": 10,
+  "finalResiduals": [
+   4,
+   null
+  ]
+ }
+}

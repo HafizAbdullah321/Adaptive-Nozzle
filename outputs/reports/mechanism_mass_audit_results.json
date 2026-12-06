@@ -1,0 +1,1034 @@
+{
+  "status": "PASS",
+  "scope": "SIMULATION_ONLY",
+  "fixed_15_baseline": {
+    "case_key": "fixed",
+    "ar0": 15.12533156965944,
+    "ar_max": 15.12533156965944,
+    "mechanism_mass_kg": 0.0,
+    "vehicle_dry_mass_kg": 60.0,
+    "apogee_m": 975481.7182184407,
+    "apogee_km": 975.4817182184406,
+    "burnout_velocity_m_s": 3879.5801433708293,
+    "burnout_altitude_m": 79562.76241592462,
+    "burnout_altitude_km": 79.56276241592462,
+    "delivered_impulse_Ns": 737165.4855544887,
+    "delivered_isp_s": 309.15221725127833,
+    "flow_separation_pct": 0.10550816586657327
+  },
+  "fixed_75_physical": {
+    "case_key": "fixed",
+    "ar0": 75.0,
+    "ar_max": 75.0,
+    "mechanism_mass_kg": 0.0,
+    "vehicle_dry_mass_kg": 63.1,
+    "apogee_m": 942550.7147390274,
+    "apogee_km": 942.5507147390274,
+    "burnout_velocity_m_s": 3826.9838715232095,
+    "burnout_altitude_m": 75267.19796334695,
+    "burnout_altitude_km": 75.26719796334694,
+    "delivered_impulse_Ns": 729496.5398363642,
+    "delivered_isp_s": 305.9360173352519,
+    "flow_separation_pct": 26.58805779837649
+  },
+  "adaptive_actual_mass": {
+    "optimistic": {
+      "case_key": "adaptive",
+      "ar0": 15.12533156965944,
+      "ar_max": 75.0,
+      "mechanism_mass_kg": 9.983,
+      "vehicle_dry_mass_kg": 69.983,
+      "apogee_m": 934037.2118201047,
+      "apogee_km": 934.0372118201047,
+      "burnout_velocity_m_s": 3802.610766551789,
+      "burnout_altitude_m": 78334.6001732849,
+      "burnout_altitude_km": 78.3346001732849,
+      "delivered_impulse_Ns": 766596.2376807119,
+      "delivered_isp_s": 321.4948763332493,
+      "flow_separation_pct": 0.10550816586657327
+    },
+    "nominal": {
+      "case_key": "adaptive",
+      "ar0": 15.12533156965944,
+      "ar_max": 75.0,
+      "mechanism_mass_kg": 13.392,
+      "vehicle_dry_mass_kg": 73.392,
+      "apogee_m": 875871.7020383858,
+      "apogee_km": 875.8717020383858,
+      "burnout_velocity_m_s": 3690.3278813293487,
+      "burnout_altitude_m": 76596.19912449316,
+      "burnout_altitude_km": 76.59619912449315,
+      "delivered_impulse_Ns": 766267.2733271115,
+      "delivered_isp_s": 321.3569153715587,
+      "flow_separation_pct": 0.10550816586657327
+    },
+    "conservative": {
+      "case_key": "adaptive",
+      "ar0": 15.12533156965944,
+      "ar_max": 75.0,
+      "mechanism_mass_kg": 18.799,
+      "vehicle_dry_mass_kg": 78.799,
+      "apogee_m": 794980.6400783199,
+      "apogee_km": 794.9806400783199,
+      "burnout_velocity_m_s": 3525.3904822685695,
+      "burnout_altitude_m": 73998.81480056996,
+      "burnout_altitude_km": 73.99881480056996,
+      "delivered_impulse_Ns": 765746.0199497751,
+      "delivered_isp_s": 321.13831230276196,
+      "flow_separation_pct": 0.10550816586657327
+    }
+  },
+  "equal_dry_mass_comparisons": {
+    "optimistic": {
+      "vehicle_dry_mass_kg": 69.983,
+      "fixed_15": {
+        "case_key": "fixed",
+        "ar0": 15.12533156965944,
+        "ar_max": 15.12533156965944,
+        "mechanism_mass_kg": 0.0,
+        "vehicle_dry_mass_kg": 69.983,
+        "apogee_m": 800366.4719907857,
+        "apogee_km": 800.3664719907857,
+        "burnout_velocity_m_s": 3536.2172427324326,
+        "burnout_altitude_m": 74365.02418979602,
+        "burnout_altitude_km": 74.36502418979602,
+        "delivered_impulse_Ns": 736835.2719289316,
+        "delivered_isp_s": 309.01373237032817,
+        "flow_separation_pct": 0.10550816586657327
+      },
+      "fixed_75": {
+        "case_key": "fixed",
+        "ar0": 75.0,
+        "ar_max": 75.0,
+        "mechanism_mass_kg": 0.0,
+        "vehicle_dry_mass_kg": 69.983,
+        "apogee_m": 817569.984065543,
+        "apogee_km": 817.569984065543,
+        "burnout_velocity_m_s": 3580.992572000145,
+        "burnout_altitude_m": 71621.10382301078,
+        "burnout_altitude_km": 71.62110382301078,
+        "delivered_impulse_Ns": 728254.2246040951,
+        "delivered_isp_s": 305.41501558448203,
+        "flow_separation_pct": 27.09449699453604
+      },
+      "adaptive_75": {
+        "case_key": "adaptive",
+        "ar0": 15.12533156965944,
+        "ar_max": 75.0,
+        "mechanism_mass_kg": 9.983,
+        "vehicle_dry_mass_kg": 69.983,
+        "apogee_m": 934037.2118201047,
+        "apogee_km": 934.0372118201047,
+        "burnout_velocity_m_s": 3802.610766551789,
+        "burnout_altitude_m": 78334.6001732849,
+        "burnout_altitude_km": 78.3346001732849,
+        "delivered_impulse_Ns": 766596.2376807119,
+        "delivered_isp_s": 321.4948763332493,
+        "flow_separation_pct": 0.10550816586657327
+      },
+      "adaptive_gain_vs_fixed_75_km": 116.46722775456169,
+      "adaptive_pct_gain_vs_fixed_75": 14.245536165039141,
+      "adaptive_gain_vs_fixed_15_km": 133.67073982931902,
+      "adaptive_pct_gain_vs_fixed_15": 16.701191829891886
+    },
+    "nominal": {
+      "vehicle_dry_mass_kg": 73.392,
+      "fixed_15": {
+        "case_key": "fixed",
+        "ar0": 15.12533156965944,
+        "ar_max": 15.12533156965944,
+        "mechanism_mass_kg": 0.0,
+        "vehicle_dry_mass_kg": 73.392,
+        "apogee_m": 752219.1944475065,
+        "apogee_km": 752.2191944475064,
+        "burnout_velocity_m_s": 3432.9994401483527,
+        "burnout_altitude_m": 72754.2418060769,
+        "burnout_altitude_km": 72.75424180607689,
+        "delivered_impulse_Ns": 736723.0132088365,
+        "delivered_isp_s": 308.96665334546435,
+        "flow_separation_pct": 0.10550816586657327
+      },
+      "fixed_75": {
+        "case_key": "fixed",
+        "ar0": 75.0,
+        "ar_max": 75.0,
+        "mechanism_mass_kg": 0.0,
+        "vehicle_dry_mass_kg": 73.392,
+        "apogee_m": 765247.3174341603,
+        "apogee_km": 765.2473174341603,
+        "burnout_velocity_m_s": 3470.4241911940658,
+        "burnout_altitude_m": 69946.24244508323,
+        "burnout_altitude_km": 69.94624244508323,
+        "delivered_impulse_Ns": 727640.1383646249,
+        "delivered_isp_s": 305.1574803007012,
+        "flow_separation_pct": 27.34771659261581
+      },
+      "adaptive_75": {
+        "case_key": "adaptive",
+        "ar0": 15.12533156965944,
+        "ar_max": 75.0,
+        "mechanism_mass_kg": 13.392,
+        "vehicle_dry_mass_kg": 73.392,
+        "apogee_m": 875871.7020383858,
+        "apogee_km": 875.8717020383858,
+        "burnout_velocity_m_s": 3690.3278813293487,
+        "burnout_altitude_m": 76596.19912449316,
+        "burnout_altitude_km": 76.59619912449315,
+        "delivered_impulse_Ns": 766267.2733271115,
+        "delivered_isp_s": 321.3569153715587,
+        "flow_separation_pct": 0.10550816586657327
+      },
+      "adaptive_gain_vs_fixed_75_km": 110.6243846042255,
+      "adaptive_pct_gain_vs_fixed_75": 14.456030368736744,
+      "adaptive_gain_vs_fixed_15_km": 123.6525075908794,
+      "adaptive_pct_gain_vs_fixed_15": 16.43836111915494
+    },
+    "conservative": {
+      "vehicle_dry_mass_kg": 78.799,
+      "fixed_15": {
+        "case_key": "fixed",
+        "ar0": 15.12533156965944,
+        "ar_max": 15.12533156965944,
+        "mechanism_mass_kg": 0.0,
+        "vehicle_dry_mass_kg": 78.799,
+        "apogee_m": 685012.1423024945,
+        "apogee_km": 685.0121423024945,
+        "burnout_velocity_m_s": 3281.366785904495,
+        "burnout_altitude_m": 70346.36914200659,
+        "burnout_altitude_km": 70.3463691420066,
+        "delivered_impulse_Ns": 736545.4606741618,
+        "delivered_isp_s": 308.8921914222613,
+        "flow_separation_pct": 0.10550816586657327
+      },
+      "fixed_75": {
+        "case_key": "fixed",
+        "ar0": 75.0,
+        "ar_max": 75.0,
+        "mechanism_mass_kg": 0.0,
+        "vehicle_dry_mass_kg": 78.799,
+        "apogee_m": 692524.1825921576,
+        "apogee_km": 692.5241825921577,
+        "burnout_velocity_m_s": 3308.1109886136496,
+        "burnout_altitude_m": 67446.29677766253,
+        "burnout_altitude_km": 67.44629677766252,
+        "delivered_impulse_Ns": 726667.5729195472,
+        "delivered_isp_s": 304.7496061263676,
+        "flow_separation_pct": 27.60093619069559
+      },
+      "adaptive_75": {
+        "case_key": "adaptive",
+        "ar0": 15.12533156965944,
+        "ar_max": 75.0,
+        "mechanism_mass_kg": 18.799,
+        "vehicle_dry_mass_kg": 78.799,
+        "apogee_m": 794980.6400783199,
+        "apogee_km": 794.9806400783199,
+        "burnout_velocity_m_s": 3525.3904822685695,
+        "burnout_altitude_m": 73998.81480056996,
+        "burnout_altitude_km": 73.99881480056996,
+        "delivered_impulse_Ns": 765746.0199497751,
+        "delivered_isp_s": 321.13831230276196,
+        "flow_separation_pct": 0.10550816586657327
+      },
+      "adaptive_gain_vs_fixed_75_km": 102.45645748616221,
+      "adaptive_pct_gain_vs_fixed_75": 14.79463967635929,
+      "adaptive_gain_vs_fixed_15_km": 109.96849777582543,
+      "adaptive_pct_gain_vs_fixed_15": 16.05351073138561
+    }
+  },
+  "mass_sweep": [
+    {
+      "mechanism_mass_kg": 4.0,
+      "vehicle_dry_mass_kg": 64.0,
+      "apogee_km": 1052.8726131645049,
+      "delta_apogee_vs_baseline_km": 77.39089494606424,
+      "pct_gain_vs_baseline": 7.9336079293629584
+    },
+    {
+      "mechanism_mass_kg": 6.0,
+      "vehicle_dry_mass_kg": 66.0,
+      "apogee_km": 1010.4870859370496,
+      "delta_apogee_vs_baseline_km": 35.00536771860902,
+      "pct_gain_vs_baseline": 3.588521144459853
+    },
+    {
+      "mechanism_mass_kg": 7.0,
+      "vehicle_dry_mass_kg": 67.0,
+      "apogee_km": 990.3454672635238,
+      "delta_apogee_vs_baseline_km": 14.863749045083182,
+      "pct_gain_vs_baseline": 1.5237342502153102
+    },
+    {
+      "mechanism_mass_kg": 7.5,
+      "vehicle_dry_mass_kg": 67.5,
+      "apogee_km": 980.5238506471829,
+      "delta_apogee_vs_baseline_km": 5.04213242874232,
+      "pct_gain_vs_baseline": 0.5168864095116984
+    },
+    {
+      "mechanism_mass_kg": 7.759,
+      "vehicle_dry_mass_kg": 67.759,
+      "apogee_km": 975.4994484155559,
+      "delta_apogee_vs_baseline_km": 0.01773019711527013,
+      "pct_gain_vs_baseline": 0.001817583741871807
+    },
+    {
+      "mechanism_mass_kg": 8.0,
+      "vehicle_dry_mass_kg": 68.0,
+      "apogee_km": 970.8612263432751,
+      "delta_apogee_vs_baseline_km": -4.620491875165499,
+      "pct_gain_vs_baseline": -0.473662580125446
+    },
+    {
+      "mechanism_mass_kg": 9.983,
+      "vehicle_dry_mass_kg": 69.983,
+      "apogee_km": 934.0372118201047,
+      "delta_apogee_vs_baseline_km": -41.444506398335875,
+      "pct_gain_vs_baseline": -4.248619489663789
+    },
+    {
+      "mechanism_mass_kg": 11.5,
+      "vehicle_dry_mass_kg": 71.5,
+      "apogee_km": 907.3918992885904,
+      "delta_apogee_vs_baseline_km": -68.08981892985025,
+      "pct_gain_vs_baseline": -6.980122503393019
+    },
+    {
+      "mechanism_mass_kg": 13.392,
+      "vehicle_dry_mass_kg": 73.392,
+      "apogee_km": 875.8717020383858,
+      "delta_apogee_vs_baseline_km": -99.6100161800548,
+      "pct_gain_vs_baseline": -10.211366786245504
+    },
+    {
+      "mechanism_mass_kg": 18.739,
+      "vehicle_dry_mass_kg": 78.739,
+      "apogee_km": 795.8131313409992,
+      "delta_apogee_vs_baseline_km": -179.66858687744138,
+      "pct_gain_vs_baseline": -18.41844737034918
+    }
+  ],
+  "break_even": {
+    "break_even_mechanism_mass_kg": 7.759921253324699,
+    "vehicle_dry_mass_kg": 67.7599212533247,
+    "adaptive_apogee_km": 975.4795633768261,
+    "fixed_baseline_apogee_km": 975.4817182184406,
+    "residual_delta_km": -0.0021548416144696603
+  },
+  "tiers_breakdown": {
+    "optimistic": {
+      "tier": "optimistic",
+      "total_mechanism_mass_kg": 9.983,
+      "total_vehicle_dry_mass_kg": 69.983,
+      "category_totals_kg": {
+        "three_nozzle_petals": 1.745,
+        "petal_stiffeners": 0.88,
+        "guide_rails": 1.05,
+        "carriages": 0.48,
+        "ball_screws_and_nuts": 1.05,
+        "bearings_and_supports": 0.42,
+        "actuator_motors_and_gearboxes": 1.2,
+        "braking_mechanism": 0.36,
+        "anti_racking_mechanism": 0.42,
+        "sealing_system": 0.39,
+        "thermal_protection": 0.918,
+        "electronics_and_wiring": 0.14,
+        "other_supporting_structures": 0.93
+      },
+      "components": {
+        "S-01": {
+          "name": "Sliding Petal Skin Panels",
+          "category": "three_nozzle_petals",
+          "qty": 3,
+          "material": "Ti-6Al-4V (0.90 - 1.20 mm sheet)",
+          "mass_kg": 1.745,
+          "evidence_class": "ANALYTICALLY SIZED (CAD GEOMETRY)",
+          "notes": "3x 120-deg conical sector petals, length 380 mm, width 130 to 289 mm. Thickness 0.90/1.00/1.20 mm."
+        },
+        "S-02": {
+          "name": "Longitudinal Hat Stiffeners",
+          "category": "petal_stiffeners",
+          "qty": 12,
+          "material": "Ti-6Al-4V brake-formed hat sections",
+          "mass_kg": 0.88,
+          "evidence_class": "ANALYTICALLY SIZED (STRUCTURAL BUCKLING)",
+          "notes": "4 stiffeners per petal along 350 mm length. Sized for out-of-plane buckling SF >= 3.5 under 3563 N normal load."
+        },
+        "G-01": {
+          "name": "Linear Guide Rails",
+          "category": "guide_rails",
+          "qty": 6,
+          "material": "Custom Ti-6Al-4V hard-anodized track",
+          "mass_kg": 1.05,
+          "evidence_class": "ANALYTICALLY SIZED (HERTZ CONTACT & RAIL CAD)",
+          "notes": "2 parallel rails per petal, 12x10 mm profile, 380 mm length with weight-relieved hollow core."
+        },
+        "G-02": {
+          "name": "Recirculating Roller Carriages",
+          "category": "carriages",
+          "qty": 12,
+          "material": "Ti runner body + Si3N4 ceramic rollers",
+          "mass_kg": 0.48,
+          "evidence_class": "CATALOG BENCHMARK (THK / SCHNEEBERGER AEROSPACE)",
+          "notes": "2 blocks per rail (4 per petal), miniature size 12. Rated C0 = 8.5 kN vs. 0.89 kN peak load (SF = 9.55)."
+        },
+        "D-01": {
+          "name": "Precision Ball Screws",
+          "category": "ball_screws_and_nuts",
+          "qty": 3,
+          "material": "Hollow 16x16mm C3 Ground Maraging Steel",
+          "mass_kg": 0.78,
+          "evidence_class": "CATALOG BENCHMARK (STEINMEYER / KSS AEROSPACE)",
+          "notes": "16 mm lead, 8 mm central bore for mass reduction, 390 mm length."
+        },
+        "D-02": {
+          "name": "Preloaded Double Ball Nuts",
+          "category": "ball_screws_and_nuts",
+          "qty": 3,
+          "material": "Aerospace duplex preloaded nut",
+          "mass_kg": 0.27,
+          "evidence_class": "CATALOG BENCHMARK (STEINMEYER MINIATURE)",
+          "notes": "Zero-backlash duplex preloaded nut with integral elastomer wipers."
+        },
+        "D-03": {
+          "name": "Fixed-Free Thrust Bearings",
+          "category": "bearings_and_supports",
+          "qty": 6,
+          "material": "Si3N4 ceramic hybrid angular contact pairs",
+          "mass_kg": 0.18,
+          "evidence_class": "CATALOG BENCHMARK (NSK / SKF AEROSPACE)",
+          "notes": "3 duplex pairs reacting axial screw thrust loads into airframe fixed bulkhead."
+        },
+        "D-04": {
+          "name": "Flexible Couplings",
+          "category": "bearings_and_supports",
+          "qty": 3,
+          "material": "Miniature welded Ti-alloy bellows",
+          "mass_kg": 0.09,
+          "evidence_class": "CATALOG BENCHMARK (BELLOWS COUPLING)",
+          "notes": "Compensates for 0.5 deg angular misalignment between gearbox output and ball screw."
+        },
+        "D-05": {
+          "name": "Bearing Housing Cartridges",
+          "category": "bearings_and_supports",
+          "qty": 3,
+          "material": "Al-Li 2099 machined fixed-end cartridges",
+          "mass_kg": 0.15,
+          "evidence_class": "CAD GEOMETRY (SOLID VOLUME)",
+          "notes": "Precision bearing retention blocks with O-ring grease seals."
+        },
+        "A-01": {
+          "name": "BLDC Actuator Motors",
+          "category": "actuator_motors_and_gearboxes",
+          "qty": 3,
+          "material": "Maxon EC-4pole 30 (200W brushless)",
+          "mass_kg": 0.66,
+          "evidence_class": "CATALOG SPECIFICATION (MAXON MOTOR AEROSPACE)",
+          "notes": "0.220 kg per motor. Continuous torque 0.55 N*m, peak 1.20 N*m. Conservative includes thermal potting."
+        },
+        "A-02": {
+          "name": "Planetary Gearheads",
+          "category": "actuator_motors_and_gearboxes",
+          "qty": 3,
+          "material": "Maxon GP 32 HP (15:1 3-stage)",
+          "mass_kg": 0.54,
+          "evidence_class": "CATALOG SPECIFICATION (MAXON GEARHEAD)",
+          "notes": "0.210 kg per gearbox. Rated continuous torque 8.0 N*m, peak 12.0 N*m."
+        },
+        "A-03": {
+          "name": "Power-Off Holding Brakes",
+          "category": "braking_mechanism",
+          "qty": 3,
+          "material": "Spring-set permanent magnet release",
+          "mass_kg": 0.36,
+          "evidence_class": "CATALOG BENCHMARK (OGURA / KEB MINIATURE)",
+          "notes": "0.150 kg per brake. Rated holding torque 1.50 N*m on screw shaft (SF = 3.80 vs 14.3g back-driving)."
+        },
+        "G-03": {
+          "name": "Anti-Racking Tubular Tie-Ring",
+          "category": "anti_racking_mechanism",
+          "qty": 1,
+          "material": "Ti-6Al-4V seamless tube (25mm OD x 1.5mm wall)",
+          "mass_kg": 0.42,
+          "evidence_class": "ANALYTICALLY SIZED (ROARK CIRCULAR RING FORMULATION)",
+          "notes": "Mean radius 155 mm, perimeter 974 mm. Sized for 534 N differential friction drag (delta_skew = 0.017 mm, SF = 11.73)."
+        },
+        "S-04": {
+          "name": "Overlap Seam Guide & Wear Strips",
+          "category": "sealing_system",
+          "qty": 6,
+          "material": "Nitrided Ti-6Al-4V with MoS2 dry film",
+          "mass_kg": 0.18,
+          "evidence_class": "ANALYTICALLY SIZED (SEAM CONTACT LENGTH)",
+          "notes": "6 strips guiding longitudinal petal overlap seams along 1.765 m contact length."
+        },
+        "T-03": {
+          "name": "Inconel Dynamic Seam Seals",
+          "category": "sealing_system",
+          "qty": 6,
+          "material": "Inconel X-750 / 718 spring-energized multi-lip C-rings (cantilever V-spring)",
+          "mass_kg": 0.21,
+          "evidence_class": "SUPPLIER CATALOG (OMNISEAL MULTI-BARRIER)",
+          "notes": "Braided carbon-silica rope thermal barrier + Inconel C-ring multi-lip jacket + Inconel X-750/718 cantilever V-spring. Leakage < 0.055%."
+        },
+        "T-01": {
+          "name": "Carbon-Phenolic Ablative Liners",
+          "category": "thermal_protection",
+          "qty": 3,
+          "material": "Tailored ablative liner (19mm root -> 12mm tip, NASA SP-8014)",
+          "mass_kg": 0.78,
+          "evidence_class": "ANALYTICALLY SIZED (NASA SP-8014 & 1D STEFAN SOLVER)",
+          "notes": "Baseline recession 15.16 mm. Sized to 19.00 mm (+0.060 kg over 18.0 mm baseline), leaving residual liner 3.840 mm (> 1.500 mm threshold, SF = 2.56 >= 2.0)."
+        },
+        "T-02": {
+          "name": "Aerogel Back-Pad Insulation",
+          "category": "thermal_protection",
+          "qty": 3,
+          "material": "2.0 mm Aspen Pyrogel blanket",
+          "mass_kg": 0.078,
+          "evidence_class": "AREAL DENSITY SIZING (PYROGEL 200 kg/m^3)",
+          "notes": "Maintains titanium petal substrate temperature below 381 K (108 deg C) throughout 47.4 s burn."
+        },
+        "T-04": {
+          "name": "Thermal Isolator Washers & Retainers",
+          "category": "thermal_protection",
+          "qty": 24,
+          "material": "Partially stabilized Zirconia (ZrO2)",
+          "mass_kg": 0.06,
+          "evidence_class": "ESTIMATED ALLOWANCE (CERAMIC STANDOFF SCHEDULE)",
+          "notes": "Isolates guide rails and fastener penetrations from hot gas boundary layer."
+        },
+        "W-01": {
+          "name": "Harnessing, Sensors & Connectors",
+          "category": "electronics_and_wiring",
+          "qty": 1,
+          "material": "Raychem Spec 55 wiring + MIL-DTL-38999 connectors",
+          "mass_kg": 0.14,
+          "evidence_class": "ESTIMATED ALLOWANCE (MIL-SPEC HARNESS SCHEDULE)",
+          "notes": "Power wiring, encoder signal lines, 6 micro-switches, and airframe breakout connector."
+        },
+        "S-03": {
+          "name": "Petal Forward Drive Lugs",
+          "category": "other_supporting_structures",
+          "qty": 3,
+          "material": "Machined Ti-6Al-4V drive brackets",
+          "mass_kg": 0.21,
+          "evidence_class": "CAD GEOMETRY (SOLID VOLUME)",
+          "notes": "Connects ball nut flange and tie-ring to the petal forward reinforced bulkhead."
+        },
+        "S-05": {
+          "name": "Petal Structural Fasteners",
+          "category": "other_supporting_structures",
+          "qty": 48,
+          "material": "Aerospace Ti-6Al-4V M4/M5 flush fasteners",
+          "mass_kg": 0.12,
+          "evidence_class": "FASTENER SCHEDULE (COUNT & CAD MASS)",
+          "notes": "Fasteners securing hat stiffeners and drive lugs to petal skin."
+        },
+        "G-04": {
+          "name": "Rail Mounting Stanchions",
+          "category": "other_supporting_structures",
+          "qty": 12,
+          "material": "Machined Ti-6Al-4V truss standoffs",
+          "mass_kg": 0.36,
+          "evidence_class": "CAD GEOMETRY (STRUCTURAL STANDOFF)",
+          "notes": "Mounting standoffs anchoring guide rails to divergent bell conical structure."
+        },
+        "G-05": {
+          "name": "Rail End-Stops & Bumpers",
+          "category": "other_supporting_structures",
+          "qty": 6,
+          "material": "PEEK bumpers with silicone dampening pads",
+          "mass_kg": 0.06,
+          "evidence_class": "ESTIMATED ALLOWANCE (BUMPER SCHEDULE)",
+          "notes": "Positive mechanical travel limiters at 0.0 mm and 294.17 mm stroke limits."
+        },
+        "A-04": {
+          "name": "Actuator Mounts & Hardware",
+          "category": "other_supporting_structures",
+          "qty": 3,
+          "material": "Machined Al-Li 2099 cradle brackets",
+          "mass_kg": 0.18,
+          "evidence_class": "CAD GEOMETRY (SOLID VOLUME)",
+          "notes": "Mounting brackets anchoring motor, gearbox, and brake assembly to vehicle thrust structure."
+        }
+      }
+    },
+    "nominal": {
+      "tier": "nominal",
+      "total_mechanism_mass_kg": 13.392,
+      "total_vehicle_dry_mass_kg": 73.392,
+      "category_totals_kg": {
+        "three_nozzle_petals": 1.92,
+        "petal_stiffeners": 1.15,
+        "guide_rails": 1.38,
+        "carriages": 0.66,
+        "ball_screws_and_nuts": 1.38,
+        "bearings_and_supports": 0.57,
+        "actuator_motors_and_gearboxes": 1.29,
+        "braking_mechanism": 0.45,
+        "anti_racking_mechanism": 0.54,
+        "sealing_system": 0.53,
+        "thermal_protection": 2.082,
+        "electronics_and_wiring": 0.2,
+        "other_supporting_structures": 1.24
+      },
+      "components": {
+        "S-01": {
+          "name": "Sliding Petal Skin Panels",
+          "category": "three_nozzle_petals",
+          "qty": 3,
+          "material": "Ti-6Al-4V (0.90 - 1.20 mm sheet)",
+          "mass_kg": 1.92,
+          "evidence_class": "ANALYTICALLY SIZED (CAD GEOMETRY)",
+          "notes": "3x 120-deg conical sector petals, length 380 mm, width 130 to 289 mm. Thickness 0.90/1.00/1.20 mm."
+        },
+        "S-02": {
+          "name": "Longitudinal Hat Stiffeners",
+          "category": "petal_stiffeners",
+          "qty": 12,
+          "material": "Ti-6Al-4V brake-formed hat sections",
+          "mass_kg": 1.15,
+          "evidence_class": "ANALYTICALLY SIZED (STRUCTURAL BUCKLING)",
+          "notes": "4 stiffeners per petal along 350 mm length. Sized for out-of-plane buckling SF >= 3.5 under 3563 N normal load."
+        },
+        "G-01": {
+          "name": "Linear Guide Rails",
+          "category": "guide_rails",
+          "qty": 6,
+          "material": "Custom Ti-6Al-4V hard-anodized track",
+          "mass_kg": 1.38,
+          "evidence_class": "ANALYTICALLY SIZED (HERTZ CONTACT & RAIL CAD)",
+          "notes": "2 parallel rails per petal, 12x10 mm profile, 380 mm length with weight-relieved hollow core."
+        },
+        "G-02": {
+          "name": "Recirculating Roller Carriages",
+          "category": "carriages",
+          "qty": 12,
+          "material": "Ti runner body + Si3N4 ceramic rollers",
+          "mass_kg": 0.66,
+          "evidence_class": "CATALOG BENCHMARK (THK / SCHNEEBERGER AEROSPACE)",
+          "notes": "2 blocks per rail (4 per petal), miniature size 12. Rated C0 = 8.5 kN vs. 0.89 kN peak load (SF = 9.55)."
+        },
+        "D-01": {
+          "name": "Precision Ball Screws",
+          "category": "ball_screws_and_nuts",
+          "qty": 3,
+          "material": "Hollow 16x16mm C3 Ground Maraging Steel",
+          "mass_kg": 1.02,
+          "evidence_class": "CATALOG BENCHMARK (STEINMEYER / KSS AEROSPACE)",
+          "notes": "16 mm lead, 8 mm central bore for mass reduction, 390 mm length."
+        },
+        "D-02": {
+          "name": "Preloaded Double Ball Nuts",
+          "category": "ball_screws_and_nuts",
+          "qty": 3,
+          "material": "Aerospace duplex preloaded nut",
+          "mass_kg": 0.36,
+          "evidence_class": "CATALOG BENCHMARK (STEINMEYER MINIATURE)",
+          "notes": "Zero-backlash duplex preloaded nut with integral elastomer wipers."
+        },
+        "D-03": {
+          "name": "Fixed-Free Thrust Bearings",
+          "category": "bearings_and_supports",
+          "qty": 6,
+          "material": "Si3N4 ceramic hybrid angular contact pairs",
+          "mass_kg": 0.24,
+          "evidence_class": "CATALOG BENCHMARK (NSK / SKF AEROSPACE)",
+          "notes": "3 duplex pairs reacting axial screw thrust loads into airframe fixed bulkhead."
+        },
+        "D-04": {
+          "name": "Flexible Couplings",
+          "category": "bearings_and_supports",
+          "qty": 3,
+          "material": "Miniature welded Ti-alloy bellows",
+          "mass_kg": 0.12,
+          "evidence_class": "CATALOG BENCHMARK (BELLOWS COUPLING)",
+          "notes": "Compensates for 0.5 deg angular misalignment between gearbox output and ball screw."
+        },
+        "D-05": {
+          "name": "Bearing Housing Cartridges",
+          "category": "bearings_and_supports",
+          "qty": 3,
+          "material": "Al-Li 2099 machined fixed-end cartridges",
+          "mass_kg": 0.21,
+          "evidence_class": "CAD GEOMETRY (SOLID VOLUME)",
+          "notes": "Precision bearing retention blocks with O-ring grease seals."
+        },
+        "A-01": {
+          "name": "BLDC Actuator Motors",
+          "category": "actuator_motors_and_gearboxes",
+          "qty": 3,
+          "material": "Maxon EC-4pole 30 (200W brushless)",
+          "mass_kg": 0.66,
+          "evidence_class": "CATALOG SPECIFICATION (MAXON MOTOR AEROSPACE)",
+          "notes": "0.220 kg per motor. Continuous torque 0.55 N*m, peak 1.20 N*m. Conservative includes thermal potting."
+        },
+        "A-02": {
+          "name": "Planetary Gearheads",
+          "category": "actuator_motors_and_gearboxes",
+          "qty": 3,
+          "material": "Maxon GP 32 HP (15:1 3-stage)",
+          "mass_kg": 0.63,
+          "evidence_class": "CATALOG SPECIFICATION (MAXON GEARHEAD)",
+          "notes": "0.210 kg per gearbox. Rated continuous torque 8.0 N*m, peak 12.0 N*m."
+        },
+        "A-03": {
+          "name": "Power-Off Holding Brakes",
+          "category": "braking_mechanism",
+          "qty": 3,
+          "material": "Spring-set permanent magnet release",
+          "mass_kg": 0.45,
+          "evidence_class": "CATALOG BENCHMARK (OGURA / KEB MINIATURE)",
+          "notes": "0.150 kg per brake. Rated holding torque 1.50 N*m on screw shaft (SF = 3.80 vs 14.3g back-driving)."
+        },
+        "G-03": {
+          "name": "Anti-Racking Tubular Tie-Ring",
+          "category": "anti_racking_mechanism",
+          "qty": 1,
+          "material": "Ti-6Al-4V seamless tube (25mm OD x 1.5mm wall)",
+          "mass_kg": 0.54,
+          "evidence_class": "ANALYTICALLY SIZED (ROARK CIRCULAR RING FORMULATION)",
+          "notes": "Mean radius 155 mm, perimeter 974 mm. Sized for 534 N differential friction drag (delta_skew = 0.017 mm, SF = 11.73)."
+        },
+        "S-04": {
+          "name": "Overlap Seam Guide & Wear Strips",
+          "category": "sealing_system",
+          "qty": 6,
+          "material": "Nitrided Ti-6Al-4V with MoS2 dry film",
+          "mass_kg": 0.24,
+          "evidence_class": "ANALYTICALLY SIZED (SEAM CONTACT LENGTH)",
+          "notes": "6 strips guiding longitudinal petal overlap seams along 1.765 m contact length."
+        },
+        "T-03": {
+          "name": "Inconel Dynamic Seam Seals",
+          "category": "sealing_system",
+          "qty": 6,
+          "material": "Inconel X-750 / 718 spring-energized multi-lip C-rings (cantilever V-spring)",
+          "mass_kg": 0.29,
+          "evidence_class": "SUPPLIER CATALOG (OMNISEAL MULTI-BARRIER)",
+          "notes": "Braided carbon-silica rope thermal barrier + Inconel C-ring multi-lip jacket + Inconel X-750/718 cantilever V-spring. Leakage < 0.055%."
+        },
+        "T-01": {
+          "name": "Carbon-Phenolic Ablative Liners",
+          "category": "thermal_protection",
+          "qty": 3,
+          "material": "Tailored ablative liner (19mm root -> 12mm tip, NASA SP-8014)",
+          "mass_kg": 1.85,
+          "evidence_class": "ANALYTICALLY SIZED (NASA SP-8014 & 1D STEFAN SOLVER)",
+          "notes": "Baseline recession 15.16 mm. Sized to 19.00 mm (+0.060 kg over 18.0 mm baseline), leaving residual liner 3.840 mm (> 1.500 mm threshold, SF = 2.56 >= 2.0)."
+        },
+        "T-02": {
+          "name": "Aerogel Back-Pad Insulation",
+          "category": "thermal_protection",
+          "qty": 3,
+          "material": "2.0 mm Aspen Pyrogel blanket",
+          "mass_kg": 0.132,
+          "evidence_class": "AREAL DENSITY SIZING (PYROGEL 200 kg/m^3)",
+          "notes": "Maintains titanium petal substrate temperature below 381 K (108 deg C) throughout 47.4 s burn."
+        },
+        "T-04": {
+          "name": "Thermal Isolator Washers & Retainers",
+          "category": "thermal_protection",
+          "qty": 24,
+          "material": "Partially stabilized Zirconia (ZrO2)",
+          "mass_kg": 0.1,
+          "evidence_class": "ESTIMATED ALLOWANCE (CERAMIC STANDOFF SCHEDULE)",
+          "notes": "Isolates guide rails and fastener penetrations from hot gas boundary layer."
+        },
+        "W-01": {
+          "name": "Harnessing, Sensors & Connectors",
+          "category": "electronics_and_wiring",
+          "qty": 1,
+          "material": "Raychem Spec 55 wiring + MIL-DTL-38999 connectors",
+          "mass_kg": 0.2,
+          "evidence_class": "ESTIMATED ALLOWANCE (MIL-SPEC HARNESS SCHEDULE)",
+          "notes": "Power wiring, encoder signal lines, 6 micro-switches, and airframe breakout connector."
+        },
+        "S-03": {
+          "name": "Petal Forward Drive Lugs",
+          "category": "other_supporting_structures",
+          "qty": 3,
+          "material": "Machined Ti-6Al-4V drive brackets",
+          "mass_kg": 0.27,
+          "evidence_class": "CAD GEOMETRY (SOLID VOLUME)",
+          "notes": "Connects ball nut flange and tie-ring to the petal forward reinforced bulkhead."
+        },
+        "S-05": {
+          "name": "Petal Structural Fasteners",
+          "category": "other_supporting_structures",
+          "qty": 48,
+          "material": "Aerospace Ti-6Al-4V M4/M5 flush fasteners",
+          "mass_kg": 0.16,
+          "evidence_class": "FASTENER SCHEDULE (COUNT & CAD MASS)",
+          "notes": "Fasteners securing hat stiffeners and drive lugs to petal skin."
+        },
+        "G-04": {
+          "name": "Rail Mounting Stanchions",
+          "category": "other_supporting_structures",
+          "qty": 12,
+          "material": "Machined Ti-6Al-4V truss standoffs",
+          "mass_kg": 0.48,
+          "evidence_class": "CAD GEOMETRY (STRUCTURAL STANDOFF)",
+          "notes": "Mounting standoffs anchoring guide rails to divergent bell conical structure."
+        },
+        "G-05": {
+          "name": "Rail End-Stops & Bumpers",
+          "category": "other_supporting_structures",
+          "qty": 6,
+          "material": "PEEK bumpers with silicone dampening pads",
+          "mass_kg": 0.09,
+          "evidence_class": "ESTIMATED ALLOWANCE (BUMPER SCHEDULE)",
+          "notes": "Positive mechanical travel limiters at 0.0 mm and 294.17 mm stroke limits."
+        },
+        "A-04": {
+          "name": "Actuator Mounts & Hardware",
+          "category": "other_supporting_structures",
+          "qty": 3,
+          "material": "Machined Al-Li 2099 cradle brackets",
+          "mass_kg": 0.24,
+          "evidence_class": "CAD GEOMETRY (SOLID VOLUME)",
+          "notes": "Mounting brackets anchoring motor, gearbox, and brake assembly to vehicle thrust structure."
+        }
+      }
+    },
+    "conservative": {
+      "tier": "conservative",
+      "total_mechanism_mass_kg": 18.799,
+      "total_vehicle_dry_mass_kg": 78.799,
+      "category_totals_kg": {
+        "three_nozzle_petals": 2.304,
+        "petal_stiffeners": 1.495,
+        "guide_rails": 1.794,
+        "carriages": 0.924,
+        "ball_screws_and_nuts": 1.83,
+        "bearings_and_supports": 0.798,
+        "actuator_motors_and_gearboxes": 1.611,
+        "braking_mechanism": 0.585,
+        "anti_racking_mechanism": 0.702,
+        "sealing_system": 0.718,
+        "thermal_protection": 4.02,
+        "electronics_and_wiring": 0.3,
+        "other_supporting_structures": 1.718
+      },
+      "components": {
+        "S-01": {
+          "name": "Sliding Petal Skin Panels",
+          "category": "three_nozzle_petals",
+          "qty": 3,
+          "material": "Ti-6Al-4V (0.90 - 1.20 mm sheet)",
+          "mass_kg": 2.304,
+          "evidence_class": "ANALYTICALLY SIZED (CAD GEOMETRY)",
+          "notes": "3x 120-deg conical sector petals, length 380 mm, width 130 to 289 mm. Thickness 0.90/1.00/1.20 mm."
+        },
+        "S-02": {
+          "name": "Longitudinal Hat Stiffeners",
+          "category": "petal_stiffeners",
+          "qty": 12,
+          "material": "Ti-6Al-4V brake-formed hat sections",
+          "mass_kg": 1.495,
+          "evidence_class": "ANALYTICALLY SIZED (STRUCTURAL BUCKLING)",
+          "notes": "4 stiffeners per petal along 350 mm length. Sized for out-of-plane buckling SF >= 3.5 under 3563 N normal load."
+        },
+        "G-01": {
+          "name": "Linear Guide Rails",
+          "category": "guide_rails",
+          "qty": 6,
+          "material": "Custom Ti-6Al-4V hard-anodized track",
+          "mass_kg": 1.794,
+          "evidence_class": "ANALYTICALLY SIZED (HERTZ CONTACT & RAIL CAD)",
+          "notes": "2 parallel rails per petal, 12x10 mm profile, 380 mm length with weight-relieved hollow core."
+        },
+        "G-02": {
+          "name": "Recirculating Roller Carriages",
+          "category": "carriages",
+          "qty": 12,
+          "material": "Ti runner body + Si3N4 ceramic rollers",
+          "mass_kg": 0.924,
+          "evidence_class": "CATALOG BENCHMARK (THK / SCHNEEBERGER AEROSPACE)",
+          "notes": "2 blocks per rail (4 per petal), miniature size 12. Rated C0 = 8.5 kN vs. 0.89 kN peak load (SF = 9.55)."
+        },
+        "D-01": {
+          "name": "Precision Ball Screws",
+          "category": "ball_screws_and_nuts",
+          "qty": 3,
+          "material": "Hollow 16x16mm C3 Ground Maraging Steel",
+          "mass_kg": 1.326,
+          "evidence_class": "CATALOG BENCHMARK (STEINMEYER / KSS AEROSPACE)",
+          "notes": "16 mm lead, 8 mm central bore for mass reduction, 390 mm length."
+        },
+        "D-02": {
+          "name": "Preloaded Double Ball Nuts",
+          "category": "ball_screws_and_nuts",
+          "qty": 3,
+          "material": "Aerospace duplex preloaded nut",
+          "mass_kg": 0.504,
+          "evidence_class": "CATALOG BENCHMARK (STEINMEYER MINIATURE)",
+          "notes": "Zero-backlash duplex preloaded nut with integral elastomer wipers."
+        },
+        "D-03": {
+          "name": "Fixed-Free Thrust Bearings",
+          "category": "bearings_and_supports",
+          "qty": 6,
+          "material": "Si3N4 ceramic hybrid angular contact pairs",
+          "mass_kg": 0.336,
+          "evidence_class": "CATALOG BENCHMARK (NSK / SKF AEROSPACE)",
+          "notes": "3 duplex pairs reacting axial screw thrust loads into airframe fixed bulkhead."
+        },
+        "D-04": {
+          "name": "Flexible Couplings",
+          "category": "bearings_and_supports",
+          "qty": 3,
+          "material": "Miniature welded Ti-alloy bellows",
+          "mass_kg": 0.168,
+          "evidence_class": "CATALOG BENCHMARK (BELLOWS COUPLING)",
+          "notes": "Compensates for 0.5 deg angular misalignment between gearbox output and ball screw."
+        },
+        "D-05": {
+          "name": "Bearing Housing Cartridges",
+          "category": "bearings_and_supports",
+          "qty": 3,
+          "material": "Al-Li 2099 machined fixed-end cartridges",
+          "mass_kg": 0.294,
+          "evidence_class": "CAD GEOMETRY (SOLID VOLUME)",
+          "notes": "Precision bearing retention blocks with O-ring grease seals."
+        },
+        "A-01": {
+          "name": "BLDC Actuator Motors",
+          "category": "actuator_motors_and_gearboxes",
+          "qty": 3,
+          "material": "Maxon EC-4pole 30 (200W brushless)",
+          "mass_kg": 0.792,
+          "evidence_class": "CATALOG SPECIFICATION (MAXON MOTOR AEROSPACE)",
+          "notes": "0.220 kg per motor. Continuous torque 0.55 N*m, peak 1.20 N*m. Conservative includes thermal potting."
+        },
+        "A-02": {
+          "name": "Planetary Gearheads",
+          "category": "actuator_motors_and_gearboxes",
+          "qty": 3,
+          "material": "Maxon GP 32 HP (15:1 3-stage)",
+          "mass_kg": 0.819,
+          "evidence_class": "CATALOG SPECIFICATION (MAXON GEARHEAD)",
+          "notes": "0.210 kg per gearbox. Rated continuous torque 8.0 N*m, peak 12.0 N*m."
+        },
+        "A-03": {
+          "name": "Power-Off Holding Brakes",
+          "category": "braking_mechanism",
+          "qty": 3,
+          "material": "Spring-set permanent magnet release",
+          "mass_kg": 0.585,
+          "evidence_class": "CATALOG BENCHMARK (OGURA / KEB MINIATURE)",
+          "notes": "0.150 kg per brake. Rated holding torque 1.50 N*m on screw shaft (SF = 3.80 vs 14.3g back-driving)."
+        },
+        "G-03": {
+          "name": "Anti-Racking Tubular Tie-Ring",
+          "category": "anti_racking_mechanism",
+          "qty": 1,
+          "material": "Ti-6Al-4V seamless tube (25mm OD x 1.5mm wall)",
+          "mass_kg": 0.702,
+          "evidence_class": "ANALYTICALLY SIZED (ROARK CIRCULAR RING FORMULATION)",
+          "notes": "Mean radius 155 mm, perimeter 974 mm. Sized for 534 N differential friction drag (delta_skew = 0.017 mm, SF = 11.73)."
+        },
+        "S-04": {
+          "name": "Overlap Seam Guide & Wear Strips",
+          "category": "sealing_system",
+          "qty": 6,
+          "material": "Nitrided Ti-6Al-4V with MoS2 dry film",
+          "mass_kg": 0.312,
+          "evidence_class": "ANALYTICALLY SIZED (SEAM CONTACT LENGTH)",
+          "notes": "6 strips guiding longitudinal petal overlap seams along 1.765 m contact length."
+        },
+        "T-03": {
+          "name": "Inconel Dynamic Seam Seals",
+          "category": "sealing_system",
+          "qty": 6,
+          "material": "Inconel X-750 / 718 spring-energized multi-lip C-rings (cantilever V-spring)",
+          "mass_kg": 0.406,
+          "evidence_class": "SUPPLIER CATALOG (OMNISEAL MULTI-BARRIER)",
+          "notes": "Braided carbon-silica rope thermal barrier + Inconel C-ring multi-lip jacket + Inconel X-750/718 cantilever V-spring. Leakage < 0.055%."
+        },
+        "T-01": {
+          "name": "Carbon-Phenolic Ablative Liners",
+          "category": "thermal_protection",
+          "qty": 3,
+          "material": "Tailored ablative liner (19mm root -> 12mm tip, NASA SP-8014)",
+          "mass_kg": 3.66,
+          "evidence_class": "ANALYTICALLY SIZED (NASA SP-8014 & 1D STEFAN SOLVER)",
+          "notes": "Baseline recession 15.16 mm. Sized to 19.00 mm (+0.060 kg over 18.0 mm baseline), leaving residual liner 3.840 mm (> 1.500 mm threshold, SF = 2.56 >= 2.0)."
+        },
+        "T-02": {
+          "name": "Aerogel Back-Pad Insulation",
+          "category": "thermal_protection",
+          "qty": 3,
+          "material": "2.0 mm Aspen Pyrogel blanket",
+          "mass_kg": 0.2,
+          "evidence_class": "AREAL DENSITY SIZING (PYROGEL 200 kg/m^3)",
+          "notes": "Maintains titanium petal substrate temperature below 381 K (108 deg C) throughout 47.4 s burn."
+        },
+        "T-04": {
+          "name": "Thermal Isolator Washers & Retainers",
+          "category": "thermal_protection",
+          "qty": 24,
+          "material": "Partially stabilized Zirconia (ZrO2)",
+          "mass_kg": 0.16,
+          "evidence_class": "ESTIMATED ALLOWANCE (CERAMIC STANDOFF SCHEDULE)",
+          "notes": "Isolates guide rails and fastener penetrations from hot gas boundary layer."
+        },
+        "W-01": {
+          "name": "Harnessing, Sensors & Connectors",
+          "category": "electronics_and_wiring",
+          "qty": 1,
+          "material": "Raychem Spec 55 wiring + MIL-DTL-38999 connectors",
+          "mass_kg": 0.3,
+          "evidence_class": "ESTIMATED ALLOWANCE (MIL-SPEC HARNESS SCHEDULE)",
+          "notes": "Power wiring, encoder signal lines, 6 micro-switches, and airframe breakout connector."
+        },
+        "S-03": {
+          "name": "Petal Forward Drive Lugs",
+          "category": "other_supporting_structures",
+          "qty": 3,
+          "material": "Machined Ti-6Al-4V drive brackets",
+          "mass_kg": 0.351,
+          "evidence_class": "CAD GEOMETRY (SOLID VOLUME)",
+          "notes": "Connects ball nut flange and tie-ring to the petal forward reinforced bulkhead."
+        },
+        "S-05": {
+          "name": "Petal Structural Fasteners",
+          "category": "other_supporting_structures",
+          "qty": 48,
+          "material": "Aerospace Ti-6Al-4V M4/M5 flush fasteners",
+          "mass_kg": 0.224,
+          "evidence_class": "FASTENER SCHEDULE (COUNT & CAD MASS)",
+          "notes": "Fasteners securing hat stiffeners and drive lugs to petal skin."
+        },
+        "G-04": {
+          "name": "Rail Mounting Stanchions",
+          "category": "other_supporting_structures",
+          "qty": 12,
+          "material": "Machined Ti-6Al-4V truss standoffs",
+          "mass_kg": 0.672,
+          "evidence_class": "CAD GEOMETRY (STRUCTURAL STANDOFF)",
+          "notes": "Mounting standoffs anchoring guide rails to divergent bell conical structure."
+        },
+        "G-05": {
+          "name": "Rail End-Stops & Bumpers",
+          "category": "other_supporting_structures",
+          "qty": 6,
+          "material": "PEEK bumpers with silicone dampening pads",
+          "mass_kg": 0.135,
+          "evidence_class": "ESTIMATED ALLOWANCE (BUMPER SCHEDULE)",
+          "notes": "Positive mechanical travel limiters at 0.0 mm and 294.17 mm stroke limits."
+        },
+        "A-04": {
+          "name": "Actuator Mounts & Hardware",
+          "category": "other_supporting_structures",
+          "qty": 3,
+          "material": "Machined Al-Li 2099 cradle brackets",
+          "mass_kg": 0.336,
+          "evidence_class": "CAD GEOMETRY (SOLID VOLUME)",
+          "notes": "Mounting brackets anchoring motor, gearbox, and brake assembly to vehicle thrust structure."
+        }
+      }
+    }
+  }
+}

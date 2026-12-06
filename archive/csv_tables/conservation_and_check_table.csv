@@ -1,0 +1,57 @@
+check,config,expected,actual,abs_err,rel_err,tolerance,status
+"initial propellant: impulse/Ve0 vs 275.95 (report, 2 dp)",all,275.95,275.947104906812,0.0028950931879876407,1.0491368682687591e-05,0.005,PASS
+initial propellant: impulse/Ve0 vs grain rho*V,all,275.947104906812,275.947104906812,0.0,0.0,0.005371754562892994,PASS
+"trapezoid(mdot, nonuniform t) vs independent Simpson",all,275.949825666044,275.9471049068119,0.002720759232090586,9.859615694714242e-06,0.005371754562892994,PASS
+integrated consumption (trapz) vs m_p0,all,275.947104906812,275.9471049068119,1.1368683772161603e-13,4.1198778932653906e-16,0.005371754562892994,PASS
+"solver-used propellant vs grain history, max over 6415 solver evals",new-code/1dof/fixed,1.0063810159726927,1.0092954134319712,0.0029143974592784616,0.002895918556712462,0.005371754562892994,PASS
+propellant monotone (solver evals),new-code/1dof/fixed,0,0,0,0,1e-09,PASS
+min propellant >= 0 (solver evals),new-code/1dof/fixed,0.0,0.0,0.0,0.0,1e-06,PASS
+propellant at last solver eval inside burn (t=53.544) ~ 0,new-code/1dof/fixed,0.0,0.0,0.0,0.0,0.3966530595025425,PASS
+"solver-used propellant vs grain history, max over 6351 solver evals",new-code/1dof/adaptive,1.0102006316561756,1.013109604699764,0.002908973043588503,0.0028795993116925507,0.005371754562892994,PASS
+propellant monotone (solver evals),new-code/1dof/adaptive,0,0,0,0,1e-09,PASS
+min propellant >= 0 (solver evals),new-code/1dof/adaptive,0.0,0.0,0.0,0.0,1e-06,PASS
+propellant at last solver eval inside burn (t=53.544) ~ 0,new-code/1dof/adaptive,0.0,0.0,0.0,0.0,0.3966530595025425,PASS
+"solver-used propellant vs grain history, max over 1157 solver evals",new-code/6dof/fixed,1.0132533450516803,1.015806983485895,0.0025536384342146334,0.0025202368654251885,0.021487018251571975,PASS
+propellant monotone (solver evals),new-code/6dof/fixed,0,0,0,0,1e-09,PASS
+min propellant >= 0 (solver evals),new-code/6dof/fixed,0.0,0.0,0.0,0.0,1e-06,PASS
+RocketPy rocket dry mass vs configured dry mass,new-code/6dof/fixed,60.0,60.0,0.0,0.0,1e-09,PASS
+propellant at last solver eval inside burn (t=53.507) ~ 0,new-code/6dof/fixed,0.0,0.001029163220458429,0.001029163220458429,1.0291632204584288e+27,0.3966530595025425,PASS
+"solver-used propellant vs grain history, max over 1362 solver evals",new-code/6dof/adaptive,0.9855036430456039,0.9880639774735869,0.00256033442798298,0.002597995903973032,0.021487018251571975,PASS
+propellant monotone (solver evals),new-code/6dof/adaptive,0,0,0,0,1e-09,PASS
+min propellant >= 0 (solver evals),new-code/6dof/adaptive,0.0,0.0,0.0,0.0,1e-06,PASS
+RocketPy rocket dry mass vs configured dry mass,new-code/6dof/adaptive,65.01145709326143,65.01145709326143,0.0,0.0,1e-09,PASS
+propellant at last solver eval inside burn (t=53.459) ~ 0,new-code/6dof/adaptive,0.0,0.0025427275496383572,0.0025427275496383572,2.542727549638357e+27,0.3966530595025425,PASS
+"solver-used propellant vs grain history, max over 6328 solver evals",old-code/1dof/fixed,158.62272019067797,161.33611199201778,2.71339180133981,0.01710594672741763,0.005371754562892994,FAIL
+propellant monotone (solver evals),old-code/1dof/fixed,0,0,0,0,1e-09,PASS
+min propellant >= 0 (solver evals),old-code/1dof/fixed,0.0,0.0,0.0,0.0,1e-06,PASS
+propellant at last solver eval inside burn (t=53.544) ~ 0,old-code/1dof/fixed,0.0,0.0,0.0,0.0,0.3966530595025425,PASS
+"solver-used propellant vs grain history, max over 6385 solver evals",old-code/1dof/adaptive,135.06471333382345,142.7184998941899,7.653786560366456,0.05666755121635285,0.005371754562892994,FAIL
+propellant monotone (solver evals),old-code/1dof/adaptive,0,0,0,0,1e-09,PASS
+min propellant >= 0 (solver evals),old-code/1dof/adaptive,0.0,0.0,0.0,0.0,1e-06,PASS
+propellant at last solver eval inside burn (t=53.544) ~ 0,old-code/1dof/adaptive,0.0,0.0,0.0,0.0,0.3966530595025425,PASS
+"solver-used propellant vs grain history, max over 1464 solver evals",old-code/6dof/fixed,158.88428045821553,161.6054399935883,2.7211595353727773,0.017126675637923833,0.021487018251571975,FAIL
+propellant monotone (solver evals),old-code/6dof/fixed,0,0,0,0,1e-09,PASS
+min propellant >= 0 (solver evals),old-code/6dof/fixed,0.0,0.0,0.0,0.0,1e-06,PASS
+RocketPy rocket dry mass vs configured dry mass,old-code/6dof/fixed,60.0,60.0,0.0,0.0,1e-09,PASS
+propellant at last solver eval inside burn (t=53.495) ~ 0,old-code/6dof/fixed,0.0,0.0013462641242867335,0.0013462641242867335,1.3462641242867334e+27,0.3966530595025425,PASS
+"solver-used propellant vs grain history, max over 1389 solver evals",old-code/6dof/adaptive,135.2585850546359,142.93124872133416,7.67266366669827,0.0567258903647336,0.021487018251571975,FAIL
+propellant monotone (solver evals),old-code/6dof/adaptive,0,0,0,0,1e-09,PASS
+min propellant >= 0 (solver evals),old-code/6dof/adaptive,0.0,0.0,0.0,0.0,1e-06,PASS
+RocketPy rocket dry mass vs configured dry mass,old-code/6dof/adaptive,65.01145709326143,65.01145709326143,0.0,0.0,1e-09,PASS
+propellant at last solver eval inside burn (t=53.489) ~ 0,old-code/6dof/adaptive,0.0,0.0016214913831475997,0.0016214913831475997,1.6214913831475996e+27,0.3966530595025425,PASS
+fixed vs adaptive propellant history identical (max diff on 400-pt grid),new-code/1dof,0.0,0.00026552482768676944,0.00026552482768676944,2.655248276867694e+26,0.005371754562892994,PASS
+fixed vs adaptive propellant history identical (max diff on 400-pt grid),new-code/6dof,0.0,0.0016030379879143908,0.0016030379879143908,1.6030379879143907e+27,0.021487018251571975,PASS
+fixed vs adaptive propellant history identical (max diff on 400-pt grid),old-code/1dof,0.0,5.104438569080102,5.104438569080102,5.104438569080101e+30,0.005371754562892994,FAIL
+fixed vs adaptive propellant history identical (max diff on 400-pt grid),old-code/6dof,0.0,5.115486083359414,5.115486083359414,5.115486083359414e+30,0.021487018251571975,FAIL
+1-DOF vs 6-DOF propellant history (max diff),new-code/fixed,0.0,0.002264591422413198,0.002264591422413198,2.264591422413198e+27,0.021487018251571975,PASS
+1-DOF vs 6-DOF propellant history (max diff),new-code/adaptive,0.0,0.002593441439888433,0.002593441439888433,2.593441439888433e+27,0.021487018251571975,PASS
+1-DOF vs 6-DOF propellant history (max diff),old-code/fixed,0.0,0.00845044503768122,0.00845044503768122,8.450445037681219e+27,0.021487018251571975,PASS
+1-DOF vs 6-DOF propellant history (max diff),old-code/adaptive,0.0,0.02056774573568987,0.02056774573568987,2.0567745735689867e+28,0.021487018251571975,PASS
+adaptive-fixed dry mass = actuator mass (5.011 report),all,5.011,5.011457093261427,0.00045709326142695517,9.121797274535126e-05,0.0005,PASS
+fixed dry mass = 60.00,all,60.0,60.0,0.0,0.0,1e-12,PASS
+"adaptive dry mass = 65.01 (report, 2 dp)",all,65.01,65.01145709326143,0.00145709326142196,2.241337119553853e-05,0.005,PASS
+solver responds to mass history (vmax: front-loaded > baseline > constant mass),new-code/1dof/fixed,1,1,0,0,0,PASS
+deterministic repeat (apogee),new-code/1dof/fixed,1204733.0292291816,1204733.0292291816,0.0,0.0,1e-09,PASS
+deterministic repeat 6-DOF (apogee),new-code/6dof/fixed,1199371.4971872016,1199371.4971872016,0.0,0.0,1e-06,PASS
+impulse trapz vs Simpson (fixed),all,837070.9369987475,837066.902743971,4.034254776546732,4.819489720920472e-06,83.7066902743971,PASS
+impulse trapz vs Simpson (adaptive),all,877194.5690099353,877190.5140689819,4.054940953385085,4.622624326050926e-06,87.71905140689819,PASS

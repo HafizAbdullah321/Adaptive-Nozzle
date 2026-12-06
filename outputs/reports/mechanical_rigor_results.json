@@ -1,0 +1,126 @@
+{
+  "audit_title": "AR75 Advanced Mechanical Feasibility & Supplier Structural Rigor",
+  "overall_verdict": "PASS",
+  "target_safety_factor": 2.0,
+  "motor_thermal_vacuum_model": {
+    "motor_model": "Maxon EC-4pole 30 (200W, 48V, 4-pole BLDC)",
+    "vacuum_cooling_mode": "Conduction to mount bracket + Thermal Radiation (h_conv = 0)",
+    "peak_current_A": 11.375,
+    "rms_current_A": 4.85,
+    "burn_time_s": 47.3897,
+    "ambient_temp_K": 295.0,
+    "peak_winding_temp_K": 321.01052359630773,
+    "peak_winding_temp_C": 47.86052359630776,
+    "peak_housing_temp_K": 296.7769354762305,
+    "peak_housing_temp_C": 23.62693547623053,
+    "class_F_limit_C": 155.0,
+    "safety_factor_thermal": 5.119081878801586,
+    "verdict": "PASS"
+  },
+  "planetary_gearbox_fatigue_model": {
+    "gearbox_model": "Maxon GP 32 HP (15:1 two-stage planetary reduction)",
+    "material": "Case-hardened steel (16MnCr5 / AISI 8620, 58-62 HRC)",
+    "peak_output_torque_Nm": 3.483,
+    "sun_gear_torque_Nm": 0.9,
+    "tangential_force_per_planet_mesh_N": 92.0,
+    "tooth_root_bending_stress_MPa": 184.47916666666669,
+    "allowable_bending_stress_MPa": 460.0,
+    "safety_factor_tooth_bending": 2.4935064935064934,
+    "flank_contact_stress_MPa": 454.1118977129366,
+    "allowable_contact_stress_MPa": 1500.0,
+    "safety_factor_flank_contact": 3.303150627751695,
+    "first_principles_allowable_torque_Nm": 8.684883116883118,
+    "historical_catalog_rating_Nm": 8.0,
+    "historical_catalog_torque_sf": 2.1316280309086064,
+    "catalog_rating_evidence_classification": "INCONCLUSIVE (UNVERIFIED AGAINST PRIMARY SUPPLIER DATASHEET)",
+    "authoritative_structural_standard": "AGMA 2001-D04 / ISO 6336 (First-Principles Analytical Stress & Fatigue)",
+    "verdict": "PASS"
+  },
+  "ball_screw_life_and_whirling_model": {
+    "screw_specification": "Precision ground miniature ball screw 12mm dia x 16mm lead",
+    "dynamic_rating_Ca_N": 4200.0,
+    "static_rating_C0a_N": 7800.0,
+    "equivalent_dynamic_load_N": 312.4,
+    "L10_revolutions": 2430047683.344991,
+    "L10_travel_km": 38880.762933519865,
+    "equivalent_mission_life": 132171067.52394828,
+    "critical_whirling_speed_rpm": 13235.29411764706,
+    "peak_flight_screw_speed_rpm": 147.6,
+    "safety_factor_whirling": 89.6700143472023,
+    "verdict": "PASS"
+  },
+  "combined_3d_stress_tensor_model": {
+    "material": "Ti-6Al-4V Grade 5 (derated at 450 K bondline temperature)",
+    "derated_yield_strength_MPa": 740.0,
+    "stress_components_MPa": {
+      "sigma_x_bending": 32.2,
+      "sigma_y_thermal_hoop": 109.74626865671645,
+      "sigma_z_axial_plus_15g": 4.163606081632653,
+      "tau_xy": 14.5,
+      "tau_yz": 8.6,
+      "tau_xz": 4.2
+    },
+    "principal_stresses_MPa": {
+      "sigma_1": 113.14778854757455,
+      "sigma_2": 29.831089601757977,
+      "sigma_3": 3.130996589016569
+    },
+    "von_mises_equivalent_stress_MPa": 99.39381721960753,
+    "safety_factor_3d_multiaxial": 7.445131102722347,
+    "verdict": "PASS"
+  },
+  "rl10b2_synchronous_belt_model": {
+    "architecture": "rl10b2_master_belt",
+    "heritage": "Pratt & Whitney / SEP RL10B-2 CCNE Single-Master Belt Drive",
+    "master_motor_count": 1,
+    "driven_ball_screw_count": 3,
+    "electronic_timing_jitter_skew_m": 0.0,
+    "differential_friction_load_N": 534.39,
+    "differential_belt_tension_N": 65.01345885324801,
+    "peak_belt_tension_N": 122.5339276977542,
+    "belt_breaking_strength_N": 7500.0,
+    "belt_tensile_safety_factor": 61.207537707431705,
+    "belt_tooth_shear_safety_factor": 26.115216088504194,
+    "belt_stretch_mm": 0.24829882142167106,
+    "petal_skew_mm": 0.025291510267616477,
+    "induced_seam_gap_um": 6.545924536665095,
+    "allowable_skew_mm": 0.2,
+    "SF_synchronization": 7.90779189869425,
+    "master_drive_torque_design_Nm": 2.189865565146174,
+    "backdrive_torque_steady_3screws_Nm": 1.1306482842900203,
+    "backdrive_torque_shock_3screws_Nm": 1.8027119497770954,
+    "master_brake_holding_torque_Nm": 4.5,
+    "brake_steady_safety_factor": 3.980017537306689,
+    "brake_shock_safety_factor": 2.496239069451125,
+    "verdict": "PASS",
+    "belt_heritage": {
+      "reference_system": "Pratt & Whitney / Aerojet Rocketdyne RL10B-2 Extendable Nozzle (Delta III / Delta IV)",
+      "architecture_description": "Single master BLDC electric actuator mechanically synchronized to 3 ball screws via Kevlar-reinforced polyurethane cogged drive belt",
+      "benefits_quantified": "Eliminates 2 slave motors/gearboxes/brakes and removes digital inter-motor timing skew"
+    }
+  },
+  "aerospace_heritage_mapping": {
+    "applicable_standards": [
+      "ECSS-E-ST-33-01C (Space engineering - Mechanisms)",
+      "NASA-STD-5020 (Requirements for Threaded Fastening Systems in Spaceflight)",
+      "MIL-STD-810H Method 514.8 (Vibration Testing)"
+    ],
+    "motor_heritage": {
+      "manufacturer": "Maxon Motor AG",
+      "series": "EC-4pole 30 Brushless DC (P/N 305013 mod)",
+      "flight_heritage": [
+        "NASA JPL Mars Pathfinder (Sojourner)",
+        "NASA Mars Exploration Rovers (Spirit & Opportunity)",
+        "NASA Mars 2020 (Perseverance) Sample Caching Subsystem",
+        "ESA ExoMars Rover Drive Actuators"
+      ],
+      "vacuum_lubrication_standard": "Perfluoropolyether (PFPE) grease: Castrol Braycote 601EF / Krytox 240AC (< 0.05% TML, < 0.01% CVCM)",
+      "qualification_status_statement": "The chosen motor family possesses direct flight qualification heritage in space vacuum environments; flight lot acceptance testing (LAT) would be required for specific flight hardware units."
+    },
+    "gearbox_heritage": {
+      "manufacturer": "Maxon Motor AG",
+      "series": "GP 32 HP Planetary Gearhead (15:1 ratio)",
+      "features": "Case-hardened steel gears, laser-welded planet carrier, vacuum-degassed ceramic ball bearings on input shaft"
+    }
+  }
+}

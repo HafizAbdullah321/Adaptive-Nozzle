@@ -1,0 +1,157 @@
+{
+ "mode": "6dof",
+ "AR0": 15.125331569720577,
+ "dry_fixed_baseline_kg": 60.0,
+ "dry_with_hardware_kg": 65.01145709326143,
+ "maxRate_used_for_step_ramp_m2s": 0.02,
+ "shell_mass_model_kg": {
+  "15.125331569720577": 0.0,
+  "20": 0.17857314830093962,
+  "30": 0.5443513089842531,
+  "40": 0.9096744167625692,
+  "45": 1.0922205451317373,
+  "50": 1.2747067206576825,
+  "55": 1.457141745369336,
+  "60": 1.6395324575676122,
+  "70": 2.004201668073658,
+  "85": 2.550980477739431,
+  "100": 3.097550196402395
+ },
+ "mechanism_only_kg": 1.9139068968590323,
+ "cases": {
+  "fixed AR0 dry60": {
+   "spec": {
+    "label": "fixed AR0 dry60",
+    "kind": "fixed",
+    "ar": 15.125331569720577,
+    "dry": 60.0
+   },
+   "dry_used_kg": 60.0,
+   "apogee_km": 1199.3799488878878,
+   "impulse_Ns": 837059.7273023285,
+   "isp_s": 309.32137354704923,
+   "vmax": 4257.732056053457,
+   "v_burnout": 4252.581321365957,
+   "h_burnout_km": 92.01469440307426,
+   "picard_passes": 3,
+   "final_rel_residual": 8.497349368142864e-05,
+   "pct_burn_separated": 0.07471823244730713,
+   "backend": "rocketpy_6dof"
+  },
+  "fixed AR40 shell": {
+   "spec": {
+    "label": "fixed AR40 shell",
+    "kind": "fixed",
+    "ar": 40.0,
+    "dry": "shell"
+   },
+   "dry_used_kg": 60.90967441676257,
+   "apogee_km": 1296.6085118416052,
+   "impulse_Ns": 855183.3783860094,
+   "isp_s": 316.01866462920265,
+   "vmax": 4409.240674749018,
+   "v_burnout": 4395.165896753746,
+   "h_burnout_km": 93.70319616783098,
+   "picard_passes": 4,
+   "final_rel_residual": 8.685997292869408e-06,
+   "pct_burn_separated": 0.4856685109074964,
+   "backend": "rocketpy_6dof"
+  },
+  "fixed AR50 shell": {
+   "spec": {
+    "label": "fixed AR50 shell",
+    "kind": "fixed",
+    "ar": 50.0,
+    "dry": "shell"
+   },
+   "dry_used_kg": 61.27470672065768,
+   "apogee_km": 1288.954121000743,
+   "impulse_Ns": 851133.3802265226,
+   "isp_s": 314.52205578195486,
+   "vmax": 4399.626419432637,
+   "v_burnout": 4395.3393254062175,
+   "h_burnout_km": 92.76575904060832,
+   "picard_passes": 4,
+   "final_rel_residual": 1.449514485991993e-05,
+   "pct_burn_separated": 6.257651967461976,
+   "backend": "rocketpy_6dof"
+  },
+  "fixed AR50 dry60": {
+   "spec": {
+    "label": "fixed AR50 dry60",
+    "kind": "fixed",
+    "ar": 50.0,
+    "dry": 60.0
+   },
+   "dry_used_kg": 60.0,
+   "apogee_km": 1324.932024400743,
+   "impulse_Ns": 851279.5696640543,
+   "isp_s": 314.57607763504427,
+   "vmax": 4453.111447545111,
+   "v_burnout": 4436.634364853433,
+   "h_burnout_km": 93.58170166954905,
+   "picard_passes": 4,
+   "final_rel_residual": 1.507722815436348e-05,
+   "pct_burn_separated": 6.257651967461976,
+   "backend": "rocketpy_6dof"
+  },
+  "fixed AR50 dry65.011": {
+   "spec": {
+    "label": "fixed AR50 dry65.011",
+    "kind": "fixed",
+    "ar": 50.0,
+    "dry": 65.01145709326143
+   },
+   "dry_used_kg": 65.01145709326143,
+   "apogee_km": 1192.3075534451564,
+   "impulse_Ns": 850705.1679932171,
+   "isp_s": 314.36381713797834,
+   "vmax": 4250.313053421055,
+   "v_burnout": 4246.088139313723,
+   "h_burnout_km": 90.44972315548378,
+   "picard_passes": 4,
+   "final_rel_residual": 1.4824319986661184e-05,
+   "pct_burn_separated": 6.257651967461976,
+   "backend": "rocketpy_6dof"
+  },
+  "fixed AR100 dry65.011 (code Case C)": {
+   "spec": {
+    "label": "fixed AR100 dry65.011 (code Case C)",
+    "kind": "fixed",
+    "ar": 100.0,
+    "dry": 65.01145709326143
+   },
+   "dry_used_kg": 65.01145709326143,
+   "apogee_km": 1081.3939886402966,
+   "impulse_Ns": 797789.6291444682,
+   "isp_s": 294.8097678571371,
+   "vmax": 4081.982769897844,
+   "v_burnout": 4075.3950682313803,
+   "h_burnout_km": 82.32938331788239,
+   "picard_passes": 4,
+   "final_rel_residual": 2.026712736820496e-05,
+   "pct_burn_separated": 37.19100020064717,
+   "backend": "rocketpy_6dof"
+  },
+  "step hi100 ts20 dry65.011": {
+   "spec": {
+    "label": "step hi100 ts20 dry65.011",
+    "kind": "step",
+    "hi": 100.0,
+    "ts": 20.0,
+    "dry": 65.01145709326143
+   },
+   "dry_used_kg": 65.01145709326143,
+   "apogee_km": 1282.4932795426273,
+   "impulse_Ns": 873931.8489893605,
+   "isp_s": 322.9468472782772,
+   "vmax": 4387.353051049925,
+   "v_burnout": 4383.178363565517,
+   "h_burnout_km": 93.59656783287103,
+   "picard_passes": 4,
+   "final_rel_residual": 8.159433544820693e-06,
+   "pct_burn_separated": 0.07471823244730713,
+   "backend": "rocketpy_6dof"
+  }
+ }
+}

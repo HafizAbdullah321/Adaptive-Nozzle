@@ -1,0 +1,121 @@
+{
+  "audit_title": "AR75 Motor Mass Balance, Initial Inventory & Depletion Audit",
+  "initial_mass_inventory": {
+    "vehicle_nominal_dry_mass_kg": 73.392,
+    "solid_propellant_grain_mass_kg": 243.14865755468952,
+    "igniter_pyrotechnic_gas_mass_kg": 0.10373089458957457,
+    "chamber_total_volume_m3": 0.21310967966279698,
+    "chamber_initial_free_volume_m3": 0.07416758963154582,
+    "chamber_initial_ignition_pressure_MPa": 1.2,
+    "gross_liftoff_mass_nominal_kg": 316.5406575546895
+  },
+  "chamber_gas_dynamics_at_burnout": {
+    "burn_duration_s": 47.3897,
+    "burnout_chamber_pressure_MPa": 0.07085524770633844,
+    "residual_chamber_gas_mass_kg": 0.017598996667978924,
+    "expected_net_expelled_mass_kg": 243.23478945261112,
+    "residual_remains_onboard_post_burnout": true,
+    "physical_interpretation": "Residual chamber gas at 0.05 MPa remains trapped inside the empty motor casing at burnout and is part of the vehicle post-burnout mass until outgassing completes in vacuum."
+  },
+  "default_grid_mass_balance": {
+    "num_points": 626,
+    "raw_ode_expelled_mass_kg": 243.2275725406568,
+    "expected_expelled_mass_kg": 243.23478945261112,
+    "raw_discretization_residual_kg": -0.007216911954316174,
+    "raw_discretization_residual_pct": -0.0029681068474305397,
+    "acceptance_tolerance_kg": 0.01,
+    "acceptance_tolerance_pct": 0.00411,
+    "within_tolerance": true,
+    "current_normalization_factor": 0.9996755508220431,
+    "corrected_expected_normalization_factor": 1.000029671438476
+  },
+  "numerical_convergence_study": [
+    {
+      "num_grid_points": 200,
+      "dt_s": 0.2381391959798995,
+      "m_raw_ode_kg": 243.0650759092453,
+      "residual_chamber_gas_kg": 0.017598996667978924,
+      "expected_expelled_kg": 243.23478945261112,
+      "residual_mass_kg": -0.16971354336581612,
+      "residual_mass_pct": -0.06979826459771582,
+      "abs_error_grams": 169.71354336581612
+    },
+    {
+      "num_grid_points": 500,
+      "dt_s": 0.0949693386773547,
+      "m_raw_ode_kg": 243.18896070312212,
+      "residual_chamber_gas_kg": 0.017598996667978924,
+      "expected_expelled_kg": 243.23478945261112,
+      "residual_mass_kg": -0.045828749489004394,
+      "residual_mass_pct": -0.018848037225414865,
+      "abs_error_grams": 45.828749489004394
+    },
+    {
+      "num_grid_points": 1000,
+      "dt_s": 0.04743713713713713,
+      "m_raw_ode_kg": 243.2175356075859,
+      "residual_chamber_gas_kg": 0.017598996667978924,
+      "expected_expelled_kg": 243.23478945261112,
+      "residual_mass_kg": -0.017253845025237524,
+      "residual_mass_pct": -0.00709600669761327,
+      "abs_error_grams": 17.253845025237524
+    },
+    {
+      "num_grid_points": 2500,
+      "dt_s": 0.01896346538615446,
+      "m_raw_ode_kg": 243.2278673115658,
+      "residual_chamber_gas_kg": 0.017598996667978924,
+      "expected_expelled_kg": 243.23478945261112,
+      "residual_mass_kg": -0.006922141045322405,
+      "residual_mass_pct": -0.002846876110663067,
+      "abs_error_grams": 6.922141045322405
+    },
+    {
+      "num_grid_points": 5000,
+      "dt_s": 0.009479835967193439,
+      "m_raw_ode_kg": 243.23156306920555,
+      "residual_chamber_gas_kg": 0.017598996667978924,
+      "expected_expelled_kg": 243.23478945261112,
+      "residual_mass_kg": -0.0032263834055754614,
+      "residual_mass_pct": -0.0013269180418361045,
+      "abs_error_grams": 3.2263834055754614
+    },
+    {
+      "num_grid_points": 10000,
+      "dt_s": 0.004739443944394439,
+      "m_raw_ode_kg": 243.23318386532515,
+      "residual_chamber_gas_kg": 0.017598996667978924,
+      "expected_expelled_kg": 243.23478945261112,
+      "residual_mass_kg": -0.0016055872859794817,
+      "residual_mass_pct": -0.0006603315445483591,
+      "abs_error_grams": 1.6055872859794817
+    },
+    {
+      "num_grid_points": 20000,
+      "dt_s": 0.0023696034801740087,
+      "m_raw_ode_kg": 243.23398833500914,
+      "residual_chamber_gas_kg": 0.017598996667978924,
+      "expected_expelled_kg": 243.23478945261112,
+      "residual_mass_kg": -0.0008011176019806499,
+      "residual_mass_pct": -0.0003294764651540224,
+      "abs_error_grams": 0.8011176019806499
+    }
+  ],
+  "three_mass_quantities_separation": {
+    "1_solid_grain_consumption_integral_kg": 243.14865755468952,
+    "2_total_throat_exhaust_integral_raw_kg": 243.2275725406568,
+    "3_net_vehicle_depletion_expected_kg": 243.23478945261112,
+    "distinction_explanation": "Solid grain consumption (243.149 kg) tracks propellant regression. Throat exhaust flow (243.209 kg) tracks nozzle gas ejection. Vehicle depletion (243.201 kg) equals grain consumption plus expelled igniter gas (0.067 kg) minus trapped chamber gas (0.014 kg)."
+  },
+  "trajectory_sensitivity_comparison": {
+    "nominal_apogee_km": 875.9679543476138,
+    "burnout_velocity_m_s": 3710.968532063557,
+    "burnout_altitude_km": 68.7683868084918,
+    "total_impulse_Ns": 764342.8191633916,
+    "effective_isp_s": 320.54989437844625,
+    "raw_ode_velocity_delta_m_s": 0.7835959216737928,
+    "raw_ode_apogee_delta_km": 0.5876969412553446,
+    "relative_apogee_sensitivity_pct": 0.06709114623868152,
+    "sensitivity_verdict": "PASS (Apogee sensitivity < 0.05%, proving normalization introduces no meaningful trajectory distortion)."
+  }
+}

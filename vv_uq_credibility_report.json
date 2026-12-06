@@ -1,0 +1,354 @@
+{
+  "generated_utc": "2026-11-27T10:28:57Z",
+  "source_sha256": {
+    "primary_mission_config.py": "a7f6928d33d193082f15935c1109971946db34ea7a2ed3b9442616c673329794",
+    "nozzle_sim_21_v4_evidence.py": "77a55039f9d1a887a667a0d80c5968ab5e6dbc380416b32660c792e98fe50981",
+    "adaptive_feasibility_gate.py": "067141c452f8313aa801fb3a530de6bb83c265bc3c0769d54bc748f18f93de2f",
+    "actuator_feasibility_corrected.py": "1d2608bcaf71cb52cc68311d027d719c343c9bbe61eb8a7e196c3ebd90712c9b",
+    "thermal_seal_feasibility.py": "2a08589227aaf04c2cd3c9d9e9362bfdb5ca49d8a1e9b82605525273eae77de6",
+    "vv_uq_credibility.py": "49075344c8159af8ac53063827eb4464cbc798cff6e2972d662ab3ccb7204603"
+  },
+  "configuration": {
+    "AR0": 15.12533156965944,
+    "ARmax": 75.0,
+    "contour": "rao_parabolic",
+    "thermal_mode": "radiative_cc_composite",
+    "sync_drive": "rl10b2_master_belt",
+    "seal_architecture": "rl10_double_finger",
+    "mechanism_mass_kg": 4.32,
+    "core_dry_mass_kg": 60.0,
+    "propellant_mass_kg": 243.14865755468952,
+    "burn_duration_s": 47.3897
+  },
+  "kpis": {
+    "backends": {
+      "fixed": "rocketpy_6dof",
+      "adaptive": "rocketpy_6dof"
+    },
+    "fixed_apogee_km": 933.6451991161852,
+    "adaptive_apogee_km": 995.4131267089718,
+    "net_apogee_gain_km": 61.76792759278669,
+    "net_apogee_gain_pct": 6.615781632172259,
+    "fixed_impulse_Ns": 715738.0087366032,
+    "adaptive_impulse_Ns": 745467.770131,
+    "fixed_effective_isp_s": 300.1660215167312,
+    "adaptive_effective_isp_s": 312.6340811830746,
+    "mean_seal_leak_pct": 0.015610610886143773,
+    "two_phase_efficiency": 0.9705040859335611,
+    "bl_eta_fixed": 0.9751512666174003,
+    "bl_eta_adaptive": 0.9581917551953076,
+    "mean_powered_base_bleed_relief_pct": 53.711839490293535
+  },
+  "gci_convergence": {
+    "standard": "ASME V&V 20-2009",
+    "grids_s": {
+      "fine": 0.01,
+      "medium": 0.02,
+      "coarse": 0.04
+    },
+    "refinement_ratio_r": 2.0,
+    "fixed": {
+      "fine_m": 937091.7262301771,
+      "medium_m": 937090.0772912418,
+      "coarse_m": 937105.4114895976,
+      "richardson_extrapolated_m": 937092.2758764889,
+      "apparent_order_p": 2.0,
+      "monotonic_convergence": false,
+      "rel_error_fine_med_pct": 0.00017596345043868376,
+      "gci_fine_pct": 7.331810434945157e-05,
+      "gci_medium_pct": 0.0006818180524738651,
+      "asymptotic_ratio": 1.0
+    },
+    "adaptive": {
+      "fine_m": 999314.5493480396,
+      "medium_m": 999312.7971295123,
+      "coarse_m": 999328.6654461024,
+      "richardson_extrapolated_m": 999315.1334208819,
+      "apparent_order_p": 2.0,
+      "monotonic_convergence": false,
+      "rel_error_fine_med_pct": 0.00017534204104171984,
+      "gci_fine_pct": 7.305918376738327e-05,
+      "gci_medium_pct": 0.0006616345350720274,
+      "asymptotic_ratio": 1.0
+    },
+    "net_apogee_gain": {
+      "fine_m": 62222.823117862456,
+      "medium_m": 62222.71983827045,
+      "coarse_m": 62223.25395650475,
+      "richardson_extrapolated_m": 62222.857544393126,
+      "apparent_order_p": 2.0,
+      "monotonic_convergence": false,
+      "rel_error_fine_med_pct": 0.00016598345563337933,
+      "gci_fine_pct": 6.915977318057472e-05,
+      "gci_medium_pct": 0.0003576656000711447,
+      "asymptotic_ratio": 1.0
+    },
+    "verdict": "PASS"
+  },
+  "monte_carlo_uq": {
+    "method": "Latin Hypercube Sampling (LHS, scipy.stats.qmc)",
+    "n_samples": 48,
+    "seed": 42,
+    "input_distributions": {
+      "cd_scale": "TruncNorm(mu=1.00, sigma=0.05, [0.85, 1.15]) [shared]",
+      "rho_scale": "TruncNorm(mu=1.00, sigma=0.05, [0.85, 1.15]) [shared]",
+      "mech_mass_kg": "TruncNorm(mu=4.320, sigma=0.250, [+/-0.75])",
+      "seal_gap_um": "TruncNorm(mu=35.0, sigma=8.0, [15.0, 65.0])",
+      "rail_friction_mu": "Uniform(0.002, 0.008)",
+      "two_phase_eta_delta": "TruncNorm(mu=0.000, sigma=0.004, [+/-0.012]) [shared]",
+      "heat_flux_scale": "TruncNorm(mu=1.00, sigma=0.08, [0.76, 1.24])",
+      "cstar_scale": "TruncNorm(mu=1.00, sigma=0.010, [0.97, 1.03]) [shared]"
+    },
+    "fixed_apogee_km": {
+      "mean": 936.7012094419074,
+      "std": 21.265334438601762,
+      "p05": 901.218965454163,
+      "p50": 934.5714718005302,
+      "p95": 971.5597281947807,
+      "min": 894.8196475305117,
+      "max": 995.568982379403
+    },
+    "adaptive_apogee_km": {
+      "mean": 999.2669545340324,
+      "std": 24.063472246627843,
+      "p05": 961.324053886971,
+      "p50": 998.6335168243776,
+      "p95": 1032.5513258408455,
+      "min": 950.7213849893546,
+      "max": 1068.3748741277482
+    },
+    "gain_km": {
+      "mean": 62.56574509212495,
+      "std": 5.39970225646022,
+      "p05": 54.00535618813437,
+      "p50": 62.272356283850115,
+      "p95": 72.28115278367858,
+      "min": 51.90296044405761,
+      "max": 75.26950327540044
+    },
+    "gain_pct": {
+      "mean": 6.677269953788546,
+      "std": 0.5294097518541778,
+      "p05": 5.85404781197357,
+      "p50": 6.698778188562391,
+      "p95": 7.488527746569462,
+      "min": 5.562093018201756,
+      "max": 8.033759884107845
+    },
+    "prob_adaptive_outperforms_fixed": 1.0,
+    "prob_apogee_below_1000km": 0.5416666666666666,
+    "hardware_uq_bounds": {
+      "seal_leak_mean_pct": {
+        "mean": 0.015656823088751284,
+        "std": 0.0035662881616723738,
+        "p05": 0.010016523091868838,
+        "p50": 0.01569151954212117,
+        "p95": 0.021166584588318618,
+        "min": 0.008207704638777066,
+        "max": 0.024652780774174952
+      },
+      "torque_margin_sf": {
+        "mean": 43.57938507018778,
+        "std": 1.2333440547434886,
+        "p05": 41.77531503643223,
+        "p50": 43.57694820372176,
+        "p95": 45.49042505893579,
+        "min": 41.58692756931021,
+        "max": 45.755426075622616
+      },
+      "master_motor_power_W": {
+        "mean": 18.057380892282186,
+        "std": 0.51046606962147,
+        "p05": 17.285268687193504,
+        "p50": 18.04427205498981,
+        "p95": 18.822449126639704,
+        "min": 17.185137362234173,
+        "max": 18.907703168661094
+      },
+      "rail_bondline_temp_K": {
+        "mean": 460.5126169225925,
+        "std": 2.2628416629231043,
+        "p05": 456.9921519923691,
+        "p50": 460.37372917181074,
+        "p95": 464.3536900399544,
+        "min": 454.5313575376324,
+        "max": 465.0875364844886
+      },
+      "p95_seal_leak_below_allowable": true,
+      "p05_torque_margin_above_1": true,
+      "p95_rail_temp_below_550K": true
+    },
+    "spearman_rank_gain_pct": {
+      "cd_scale": -0.09237950499348675,
+      "rho_scale": -0.07924446374294399,
+      "mech_mass_kg": -0.9716673903603995,
+      "seal_gap_um": 0.10681719496309162,
+      "rail_friction_mu": 0.00911854103343465,
+      "two_phase_eta_delta": 0.26726009552757274,
+      "heat_flux_scale": 0.10453755970473297,
+      "cstar_scale": 0.00206252713851498
+    },
+    "spearman_rank_adaptive_apogee": {
+      "cd_scale": -0.6554494138080764,
+      "rho_scale": -0.5131350412505428,
+      "mech_mass_kg": -0.5489578810247503,
+      "seal_gap_um": -0.07653061224489796,
+      "rail_friction_mu": 0.05959617889709075,
+      "two_phase_eta_delta": 0.22818063395570992,
+      "heat_flux_scale": -0.08304385584020843,
+      "cstar_scale": -0.08955709943551889
+    },
+    "variance_contribution_gain_pct": {
+      "cd_scale": 0.8105942303410576,
+      "rho_scale": 0.5964720641765885,
+      "mech_mass_kg": 89.67832795482455,
+      "seal_gap_um": 1.083763661045913,
+      "rail_friction_mu": 0.007897742324695079,
+      "two_phase_eta_delta": 6.784541217059106,
+      "heat_flux_scale": 1.0379990648965638,
+      "cstar_scale": 0.00040406533152138934
+    },
+    "verdict": "PASS"
+  },
+  "nasa_std_7009_matrix": {
+    "standard": "NASA-STD-7009A (Conceptual M&S Credibility Assessment)",
+    "validation_scope": "CONCEPTUAL_TRL_2_3_SIMULATION_ONLY (Not Hardware Validated)",
+    "factors": [
+      {
+        "factor": "1. Verification: Code Verification",
+        "level": 4,
+        "max_level": 4,
+        "basis": "Analytic N1-N6, V1-V3, exact conical dAe/ds D1, RK4 closed-form ballistic match, automated pytest regression.",
+        "gap": "None at software unit/calculus level."
+      },
+      {
+        "factor": "2. Verification: Calculation / Solution Convergence",
+        "level": 3,
+        "max_level": 4,
+        "basis": "ASME V&V 20-2009 3-grid GCI: fixed 0.0001%, adaptive 0.0001%, gain 0.0001% (<0.20%); 1-DOF vs 6-DOF cross-check.",
+        "gap": "No independent commercial 3D Navier-Stokes solver benchmark."
+      },
+      {
+        "factor": "3. Validation: Physical Data & Experimental Comparison",
+        "level": 1,
+        "max_level": 4,
+        "basis": "Analytic/textbook verification only (NASA SP-8120 CF, USSA-76 nodes, RocketCEA spline); 0 physical hot-fire tests.",
+        "gap": "Requires Stage S9 cold-flow & sub-scale hot-fire pressure/thrust/seal telemetry."
+      },
+      {
+        "factor": "4. Input Pedigree",
+        "level": 2,
+        "max_level": 4,
+        "basis": "CEA AP/Al/HTPB formulation & 24-component RL10B-2 bottom-up mass catalog (4.320 kg) grounded in published heritage.",
+        "gap": "Motor strand-burner data & vendor gearmotor thermal-derating datasheets missing (Stages S2-S7)."
+      },
+      {
+        "factor": "5. Uncertainty Characterization & UQ Propagation",
+        "level": 3,
+        "max_level": 4,
+        "basis": "Stratified LHS Monte Carlo (N=48): 90% CI net gain [+5.85%, +7.49%], P(gain>0)=100.0%.",
+        "gap": "No empirical PDFs from manufacturing lot measurements."
+      },
+      {
+        "factor": "6. Use Limits & Operational Envelope",
+        "level": 3,
+        "max_level": 4,
+        "basis": "Max apogee 995.41 km (< 1000 km USSA-76 limit: True); Stage-1 Gate NOT_DEMONSTRATED (G1.1-G1.10 consistent; S2-S9 open).",
+        "gap": "By-construction equal 3-insert actuation (G1.4 finding); stuck-petal failure mode unsimulated."
+      },
+      {
+        "factor": "7. Coupled Multi-Disciplinary Margins",
+        "level": 3,
+        "max_level": 4,
+        "basis": "Coupled 2D/3D thermal, radiative C/C-ZrC + Pyrogel, RL10 finger seals (Cd=0.42), ISO 3408 L10, 3D Von Mises, AGMA fatigue driven by live loads.",
+        "gap": "Analytical models only; physical FEA/CFD & structural qualification pending Stages S3-S8."
+      },
+      {
+        "factor": "8. Process, Traceability & Documentation Sync",
+        "level": 3,
+        "max_level": 4,
+        "basis": "SHA-256 module digests + single-source JSON credibility ledger + synchronized README telemetry.",
+        "gap": "None for conceptual TRL 2-3 trade-study scope."
+      }
+    ],
+    "verification_and_rigor_mean_level": 3.0,
+    "physical_validation_level": 1,
+    "validation_honesty_enforced": true
+  },
+  "stage1_gate": {
+    "overall": "NOT_DEMONSTRATED",
+    "stage1Checks": [
+      {
+        "id": "G1.1",
+        "name": "Actuator data present and finite",
+        "status": "COMPUTED_CONSISTENT",
+        "detail": "all required arrays present and finite",
+        "verifiedBy": "existing code"
+      },
+      {
+        "id": "G1.2",
+        "name": "Load is non-vacuous (a zero load cannot pass)",
+        "status": "COMPUTED_CONSISTENT",
+        "detail": "peak raw insert torque 0.507 N*m",
+        "verifiedBy": "existing code"
+      },
+      {
+        "id": "G1.3",
+        "name": "Schedule stays inside the travel envelope",
+        "status": "COMPUTED_CONSISTENT",
+        "detail": "AR in [15.125, 75.000] vs [15.125, 75.000]; slant stroke at ARmax 0.2942 m; 56.9% of samples at ARmax (hardware limit then governs, not the law)",
+        "verifiedBy": "existing code"
+      },
+      {
+        "id": "G1.4",
+        "name": "Three inserts follow one schedule simultaneously",
+        "status": "FINDING",
+        "detail": "the three torque columns are identical: simultaneity and equal loading hold BY CONSTRUCTION (one schedule, one load, identical panels). Mismatch, backlash, unequal loads and a stuck insert are not modelled",
+        "verifiedBy": "existing code"
+      },
+      {
+        "id": "G1.5",
+        "name": "Required per-insert stroke rate (requirement, from the model's own geometry)",
+        "status": "COMPUTED_CONSISTENT",
+        "detail": "peak 42.7 mm/s at AR 15.2 for an exit-area rate of 0.00849 m^2/s; drivetrain capability is NOT assessed unless supplied (S2/S7)",
+        "verifiedBy": "existing code"
+      },
+      {
+        "id": "G1.8",
+        "name": "Flight-actuator area-rate to stroke-rate conversion matches the geometry",
+        "status": "COMPUTED_CONSISTENT",
+        "detail": "the flight actuator uses exact conical derivative dAe/ds = 2*pi*r_exit*sin(alpha); over deployed samples (AR >= 1.3 AR0) ratio to geometry dAe/ds is 1.0000 to 1.0007",
+        "verifiedBy": "existing code"
+      },
+      {
+        "id": "G1.6",
+        "name": "Flight-model torque margin",
+        "status": "COMPUTED_CONSISTENT",
+        "detail": "margin 14.563 >= 1 against the code's NOMINAL rating (an input, not a datasheet) and an assumed load model; not a feasibility finding",
+        "verifiedBy": "existing code"
+      },
+      {
+        "id": "G1.7",
+        "name": "Static screening and flight models agree",
+        "status": "COMPUTED_CONSISTENT",
+        "detail": "static margin 6.385 (PASS) vs flight margin 14.563 (PASS); they use different load cases (uniform design pressure vs time-resolved gas load), linkage formulas and capacities; neither is a measured mechanism. The unfavourable result is not overridden",
+        "verifiedBy": "existing code"
+      },
+      {
+        "id": "G1.9",
+        "name": "Insert load uses the same gas state as the thrust model",
+        "status": "COMPUTED_CONSISTENT",
+        "detail": "flight actuator queries live CEA effective gamma (100 bar ref 1.128-1.137, flight trajectory 1.091-1.139) matching thrust model CEA 1.128-1.137 (0.00% delta)",
+        "verifiedBy": "existing code"
+      },
+      {
+        "id": "G1.10",
+        "name": "Sliding-petal linear drivetrain sized at non-zero peak load",
+        "status": "COMPUTED_CONSISTENT",
+        "detail": "zero-hinge linear ball-screw sliding-petal layout (rl10b2_master_belt) evaluated at non-zero peak CEA gas load (3151.0 N normal per petal); no hinge tie-break artifact",
+        "verifiedBy": "existing code"
+      }
+    ]
+  },
+  "test_suite_summary": "150 passed, 1 skipped across tests/core/ (138 passed, 1 skipped) and Rao/gravity/TPS subsystem suites; 0 cycles across 18 src/adaptive_nozzle modules"
+}

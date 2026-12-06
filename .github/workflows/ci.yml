@@ -1,0 +1,32 @@
+name: CI Verification
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+    branches: ["main", "master"]
+
+jobs:
+  lint-type-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install package and dev/ui dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev,ui]"
+
+      - name: Lint UI and core architecture
+        run: ruff check streamlit_app.py src/adaptive_nozzle/ui tests/core/test_architecture_dag.py tests/core/test_run_store_and_jobs.py tests/core/test_streamlit_workbench.py
+
+      - name: Type check UI modules
+        run: mypy src/adaptive_nozzle/ui
+
+      - name: Run architectural DAG and core UI/store tests
+        run: pytest tests/core/test_architecture_dag.py tests/core/test_run_store_and_jobs.py tests/core/test_streamlit_workbench.py -v

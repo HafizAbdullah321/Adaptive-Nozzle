@@ -1,0 +1,322 @@
+{
+ "A_geometry": {
+  "AR0": 15.125331569720577,
+  "ARmax": 100.0,
+  "root_radius_m": 0.06206153443446176,
+  "tip_radius_m": 0.15957691216057307,
+  "stroke_full_m": 0.37677048722393874,
+  "skirt_half_angle_deg": 14.999999999999998,
+  "three_panels_lateral_area_vs_frustum_pi(r0+r1)L_rel_diff": 0.0,
+  "exit_area_change_equals_3_sectors_rel_diff": 0.0,
+  "area_to_stroke_conversion_table": [
+   {
+    "AR": 20,
+    "stroke_m": 0.03594569405803931,
+    "true_dAe_ds_m2_per_m": 0.11605427795331746,
+    "analytic_2pi_r_sin_alpha": 0.11605427795489025,
+    "code_factor_totalPanelArea_over_stroke": 0.46715696878712193,
+    "code_over_true": 4.025331741541097
+   },
+   {
+    "AR": 30,
+    "stroke_m": 0.09791528286825348,
+    "true_dAe_ds_m2_per_m": 0.1421368817297597,
+    "analytic_2pi_r_sin_alpha": 0.14213688172830577,
+    "code_factor_totalPanelArea_over_stroke": 0.4963138002989066,
+    "code_over_true": 3.491801665119769
+   },
+   {
+    "AR": 40,
+    "stroke_m": 0.1501580628695633,
+    "true_dAe_ds_m2_per_m": 0.16412553385455886,
+    "analytic_2pi_r_sin_alpha": 0.1641255338552227,
+    "code_factor_totalPanelArea_over_stroke": 0.5345079768411686,
+    "code_over_true": 3.256702137004636
+   },
+   {
+    "AR": 50,
+    "stroke_m": 0.19618487602014173,
+    "true_dAe_ds_m2_per_m": 0.18349792527821984,
+    "analytic_2pi_r_sin_alpha": 0.1834979252718605,
+    "code_factor_totalPanelArea_over_stroke": 0.5700485512323207,
+    "code_over_true": 3.1065667383868902
+   },
+   {
+    "AR": 60,
+    "stroke_m": 0.23779629581965211,
+    "true_dAe_ds_m2_per_m": 0.2010119058634685,
+    "analytic_2pi_r_sin_alpha": 0.2010119058535906,
+    "code_factor_totalPanelArea_over_stroke": 0.602807417881411,
+    "code_over_true": 2.9988642478264467
+   },
+   {
+    "AR": 80,
+    "stroke_m": 0.3116787438335784,
+    "true_dAe_ds_m2_per_m": 0.23210855592398216,
+    "analytic_2pi_r_sin_alpha": 0.2321085559097805,
+    "code_factor_totalPanelArea_over_stroke": 0.6616795009222574,
+    "code_over_true": 2.850732918001368
+   },
+   {
+    "AR": 100,
+    "stroke_m": 0.37677048722393874,
+    "true_dAe_ds_m2_per_m": 0.2595052545767418,
+    "analytic_2pi_r_sin_alpha": 0.25950525458678986,
+    "code_factor_totalPanelArea_over_stroke": 0.7139374703306519,
+    "code_over_true": 2.7511484169948623
+   }
+  ],
+  "physical_ARmax": 108.5383446276364,
+  "mechanism_kinematics_label": "THREE_IDENTICAL_RADIAL_SLIDING_INSERTS_APPROXIMATION"
+ },
+ "B_schedule": {
+  "travel_min_m": 0.0,
+  "travel_max_m": 0.37677048722393874,
+  "travel_limit_m": 0.37677048722393874,
+  "within_travel": true,
+  "frac_time_at_ARmax": 0.5002283800576883,
+  "peak_exit_area_rate_m2s": 0.011856621053284666,
+  "peak_area_rate_reported_by_actuator_m2s": 0.012011077152033471,
+  "configured_maxRate_m2s": 0.02,
+  "peak_per_insert_stroke_rate_correct_mm_s": 64.82436661991136,
+  "peak_per_insert_stroke_rate_from_dsdt_mm_s": 64.82648678313711,
+  "peak_stroke_rate_if_code_conversion_used_mm_s": 16.82371027041161,
+  "all_three_inserts_identical_schedule_by_construction": true,
+  "capability_definitions": {
+   "static_model_lead_screw (lead 5 mm/rev, 300 rpm, eta 0.75, reduction 10: ASSUMED defaults not in preset)": {
+    "stroke_rate_cap_mm_s": 1.8750000000000004,
+    "required_over_cap": 34.57299553061938,
+    "required_motor_rpm_at_peak": 10371.898659185816,
+    "servo_rpm_limit": 300.0
+   },
+   "evaluate_configuration rotary-lever kinematics (lever = half full stroke, reduction 10)": {
+    "required_motor_speed_rpm": 32.859638629481175,
+    "limit_rpm": 300.0,
+    "margin": 9.12974130308434
+   },
+   "flight actuator code limit (rad/s x panel-area/stroke, units mismatched)": {
+    "limit_as_coded_m2_per_s": 22.429007119132567,
+    "binds_against_configured_maxRate": false
+   }
+  },
+  "static_model_servo_limited_area_rate_m2s": 0.0013386327568699725,
+  "static_model_effective_maxRate_m2s": 0.0013386327568699725
+ },
+ "C_torque_replication": {
+  "max_abs_diff_replicated_vs_stored_Nm": 0.0007200813274508278,
+  "peak_stored_Nm": 63.80144799886703,
+  "peak_replicated_Nm": 63.80113625823021,
+  "transmission_ratio_min_max": [
+   0.13333333305316863,
+   0.13333333333333466
+  ],
+  "expected_1_over_(eta*reduction)": 0.13333333333333333,
+  "selected_hinge_offset_m_min_max_over_time": [
+   0.0,
+   0.0
+  ],
+  "distinct_hinge_offsets_used_over_flight": 1
+ },
+ "C_transmission_ratio_vs_horn_lever(default right-triangle layout)": {
+  "horn0.01_lever0.05": 0.13333333333333314,
+  "horn0.01_lever0.1": 0.13333333333333508,
+  "horn0.01_lever0.19": 0.13333333333332503,
+  "horn0.01_lever0.4": 0.1333333333333427,
+  "horn0.02_lever0.05": 0.13333333333333322,
+  "horn0.02_lever0.1": 0.13333333333333314,
+  "horn0.02_lever0.19": 0.13333333333333314,
+  "horn0.02_lever0.4": 0.13333333333332595,
+  "horn0.05_lever0.05": 0.13333333333333333,
+  "horn0.05_lever0.1": 0.1333333333333333,
+  "horn0.05_lever0.19": 0.13333333333333303,
+  "horn0.05_lever0.4": 0.13333333333333314,
+  "horn0.1_lever0.05": 0.13333333333333336,
+  "horn0.1_lever0.1": 0.13333333333333333,
+  "horn0.1_lever0.19": 0.1333333333333332,
+  "horn0.1_lever0.4": 0.13333333333333353
+ },
+ "C_fixed_hinge_counterfactual": {
+  "flight_per_step_reoptimised_peak_Nm": 63.80144799886703,
+  "fixed_hinge_results": {
+   "hinge 0.00 of full stroke (0.0000 m)": {
+    "peak_torque_Nm": 63.801136258230216,
+    "time_of_peak_s": 32.22000000000003,
+    "margin_with_SF": 0.6269480818978374
+   },
+   "hinge 0.10 of full stroke (0.0377 m)": {
+    "peak_torque_Nm": 81.85982898008966,
+    "time_of_peak_s": 31.980000000000025,
+    "margin_with_SF": 0.4886401608501893
+   },
+   "hinge 0.20 of full stroke (0.0754 m)": {
+    "peak_torque_Nm": 99.93486432160037,
+    "time_of_peak_s": 31.740000000000027,
+    "margin_with_SF": 0.4002607125304739
+   },
+   "hinge 0.30 of full stroke (0.1130 m)": {
+    "peak_torque_Nm": 118.02068412005335,
+    "time_of_peak_s": 31.620000000000026,
+    "margin_with_SF": 0.3389236412094602
+   },
+   "hinge 0.35 of full stroke (0.1319 m)": {
+    "peak_torque_Nm": 127.06723446777896,
+    "time_of_peak_s": 31.620000000000026,
+    "margin_with_SF": 0.31479397633496925
+   }
+  },
+  "note": "hinge offset in the flight loop is re-selected every time step as a fraction of the CURRENT stroke; a physical hinge is fixed"
+ },
+ "C_pressure_sign": {
+  "frac_active_burn_root_gas_below_ambient": 0.011631297554005085,
+  "frac_active_burn_tip_gas_below_ambient": 0.5085878656275452,
+  "frac_of_deployed_time_tip_below_ambient": 0.5048723969317465,
+  "min_root_minus_ambient_kPa": -85.43736606823778,
+  "min_tip_minus_ambient_kPa": -85.43736606823778,
+  "max_root_minus_ambient_kPa": 79.11843798939121,
+  "max_tip_minus_ambient_kPa": 5.984761344845065,
+  "code_clips_negative_local_differential_to_zero": true,
+  "peak_actuator_torque_from_inward_load_if_not_clipped_Nm(per-step hinge)": 0.01491098311605212,
+  "peak_outward_torque_Nm": 63.80144799886703,
+  "time_of_peak_inward_s": 6.180000000000004
+ },
+ "C_gas_pressure_basis": {
+  "flight_actuator_gamma": 1.2,
+  "ratio_tip_gas_flight_over_CEA_exit_pressure_median": 0.7512706028056328,
+  "ratio_min_max": [
+   0.642930867132843,
+   0.8369827458659524
+  ]
+ },
+ "C_loads_at_peak_torque_sample": {
+  "t_s": 32.22000000000003,
+  "AR_current": 100.0,
+  "stroke_m": 0.37677048722393874,
+  "root_minus_ambient_Pa": 77097.69790743044,
+  "tip_minus_ambient_Pa": 5043.256966824493,
+  "pressure_resultant_force_per_insert_N": 3591.536991536502,
+  "hinge_moment_per_insert_Nm": 478.5085219367271,
+  "link_force_N (M/lever, lever=hinge+stroke/2)": 2540.0530995004337,
+  "hinge_pin_reaction_N (|F - Fl|, collinear-normal statics)": 1051.483892036068,
+  "actuator_torque_raw_Nm": 63.80113625823021,
+  "insert_count_shared_equally": 3,
+  "side_load_or_asymmetry_modelled": false
+ },
+ "D_power_speed": {
+  "per_insert_peak_power_as_coded_W": 2.261705391983654,
+  "per_insert_peak_power_rotary_kinematics_correct_stroke_rate_W(raw torque)": 157.69809137576476,
+  "three_servos_total_peak_W": 473.0942741272943,
+  "allowance_W": 2880.0,
+  "allowance_scope_defined": false,
+  "peak_motor_speed_rpm_rotary_kinematics": 32.859638629481175,
+  "servo_speed_limit_rpm": 300.0,
+  "current_at_total_power_A": 9.856130710985298,
+  "current_limit_A": 60.0,
+  "static_model_required_power_W": 43.920663122291025
+ },
+ "E_thermal_structural": {
+  "recovery_factor_used_by_code": 0.9,
+  "gas_side_temperatures_from_model": [
+   {
+    "AR": 15.125331569720577,
+    "mach": 3.3547174223732465,
+    "static_gas_T_K": 2167.0354534781864,
+    "stagnation_T_K": 3866.7341473482593,
+    "adiabatic_wall_(recovery)_T_K": 3696.764277961252
+   },
+   {
+    "AR": 30.0,
+    "mach": 3.6766967814660028,
+    "static_gas_T_K": 2108.1531953993544,
+    "stagnation_T_K": 3866.7341473482593,
+    "adiabatic_wall_(recovery)_T_K": 3690.8760521533686
+   },
+   {
+    "AR": 50.0,
+    "mach": 3.992707433503652,
+    "static_gas_T_K": 1889.4005717799243,
+    "stagnation_T_K": 3866.7341473482593,
+    "adiabatic_wall_(recovery)_T_K": 3669.0007897914256
+   },
+   {
+    "AR": 100.0,
+    "mach": 4.440116186067165,
+    "static_gas_T_K": 1617.1254955888653,
+    "stagnation_T_K": 3866.7341473482593,
+    "adiabatic_wall_(recovery)_T_K": 3641.7732821723203
+   }
+  ],
+  "assumed_wall_temperature_K(input)": 1200.0,
+  "assumed_allowable_temperature_K(input)": 1600.0,
+  "code_thermal_margin(allowable/wall, two assumed inputs)": 1.3333333333333333,
+  "insert_density_default_kg_m3": 2700.0,
+  "insert_thickness_default_m": 0.0012,
+  "allowable_stress_default_Pa": 180000000.0,
+  "code_stress_formula_p*L/t_Pa": 31813558.014971327,
+  "plate_bending_scaling_0.75*p*(L/t)^2_Pa (strip, simply supported; scaling only)": 7491506096.017369,
+  "ratio_plate_over_code": 235.48155451496177,
+  "evaluate_adaptive_hardware_constraints_has_no_call_site": true,
+  "what_it_would_report": {
+   "structuralStress": {
+    "valuePa": 31813558.015,
+    "allowablePa": 180000000.0,
+    "margin": 5.658,
+    "passes": true,
+    "status": "SCREENING_ASSUMPTION"
+   },
+   "actuatorTorque": {
+    "valueNm": 23.6285,
+    "allowableNm": 45.0,
+    "margin": 1.9045,
+    "passes": true,
+    "status": "SCREENING_ASSUMPTION"
+   },
+   "actuatorPower": {
+    "valueW": 43.9207,
+    "allowableW": 2880.0,
+    "margin": 65.5728,
+    "passes": true,
+    "status": "SCREENING_ASSUMPTION"
+   },
+   "thermal": {
+    "valueK": 1200.0,
+    "allowableK": 1600.0,
+    "margin": 1.3333,
+    "passes": true,
+    "status": "SCREENING_ASSUMPTION"
+   }
+  },
+  "allPassed_if_it_were_used": true,
+  "modelStatus": "SCREENING_ONLY_REQUIRES_STRUCTURAL_THERMAL_TEST_DATA",
+  "burn_duration_s": 53.54445697234452
+ },
+ "F_three_torque_formulas": {
+  "static_hardware_model": {
+   "required_torque_Nm": 23.628488288180858,
+   "torque_available_Nm": 90.0,
+   "margin": 1.904480703596655,
+   "load": "uniform 101325 Pa (default), horn/lever transmission"
+  },
+  "evaluate_configuration": {
+   "actuator_torque_Nm": 23.628488288180858,
+   "design_torque_Nm": 47.256976576361716,
+   "available_Nm": 80.0,
+   "margin": 1.6928717365303598,
+   "checks": {
+    "geometry": true,
+    "stroke": true,
+    "torque": true,
+    "power": true,
+    "rate": true
+   },
+   "status": "PASS",
+   "physicalValidationStatus": "NOT_READY"
+  },
+  "flight_model": {
+   "peak_raw_torque_Nm": 63.80144799886703,
+   "available_Nm": 80.0,
+   "margin": 0.6269450185630632,
+   "transmission": "1/(eta*reduction), independent of horn/lever (right-triangle default)"
+  },
+  "horn_over_lever_factor_static_vs_flight": 0.10616542791003014
+ }
+}

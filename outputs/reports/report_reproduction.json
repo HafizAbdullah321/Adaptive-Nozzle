@@ -1,0 +1,8 @@
+{
+ "note": "Stated sizing of the report (impulse 622,406.8 N*s = 275.947 kg at 230 s, burn time 53.544 s), 1-DOF backend, v4-evidence file, grain count pinned with motorGrainCount. Run: python repro_report.py N 53.544",
+ "report": {"impulseFixedNs": 834625.1, "impulseAdaptiveNs": 874987.7, "ispFixedS": 308.4, "ispAdaptiveS": 323.3},
+ "runs": [
+  {"N": 5, "impulseFixed": 834625.3, "impulseAdaptive": 874899.4, "IspFixed": 308.422, "IspAdaptive": 323.304, "burnoutAltKm": 80.99, "apogeeFixedKm": 1201.3, "apogeeAdaptiveKm": 1295.4},
+  {"N": 7, "impulseFixed": 837062.9, "impulseAdaptive": 877186.2, "IspFixed": 309.323, "IspAdaptive": 324.149, "burnoutAltKm": 92.09, "apogeeFixedKm": 1204.7, "apogeeAdaptiveKm": 1298.3}
+ ]
+}

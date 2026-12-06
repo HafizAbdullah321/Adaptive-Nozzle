@@ -1,0 +1,115 @@
+2153a2154,2185
+> def _make_grain_mdot_motor_class(base):
+>     """Motor subclass (for `base` = RocketPy SolidMotor or GenericMotor) whose propellant mass flow AND remaining
+>     propellant mass come from the BATES grain's mdot(t), not from -thrust/exhaust_velocity of the DELIVERED thrust.
+>     total_mass_flow_rate is the grain mdot (negative); propellant_mass is the exact remaining mass
+>     m_p(t) = int_t^tb mdot dt (piecewise-linear on the grain time grid, identical to the 1-DOF solver), which removes
+>     RocketPy's own re-integration/resampling error. total_mass, CG and inertia derive from these in RocketPy.
+>     The thrust handed to RocketPy remains each nozzle's DELIVERED thrust."""
+>     from rocketpy.mathutils.function import funcify_method as _fm
+> 
+>     class _GrainMdotMotor(base):
+>         def __init__(self, *args, grain_mdot_t=None, grain_mdot=None, **kwargs):
+>             self._gm_t = np.asarray(grain_mdot_t, dtype=float)
+>             self._gm = np.maximum(np.asarray(grain_mdot, dtype=float), 0.0)
+>             _c = np.concatenate([[0.0], np.cumsum(0.5 * (self._gm[1:] + self._gm[:-1]) * np.diff(self._gm_t))])
+>             self._gm_pm = np.maximum(_c[-1] - _c, 0.0)          # remaining propellant, non-negative, 0 at burnout
+>             super().__init__(*args, **kwargs)
+> 
+>         @_fm("Time (s)", "Mass flow rate (kg/s)", extrapolation="zero")
+>         def total_mass_flow_rate(self):
+>             return np.column_stack([self._gm_t, -self._gm])
+> 
+>         @_fm("Time (s)", "Propellant Mass (kg)", extrapolation="constant")
+>         def propellant_mass(self):
+>             return np.column_stack([self._gm_t, self._gm_pm])
+> 
+>     return _GrainMdotMotor
+> 
+> 
+> def _make_grain_mdot_solid_motor_class():          # kept for backward compatibility
+>     return _make_grain_mdot_motor_class(_RPSolidMotor)
+> 
+> 
+2155c2187
+<                            drag_table=None):
+---
+>                            drag_table=None, propellant_mdot=None):
+2178c2210,2212
+<         return _RPGenericMotor(
+---
+>         _GMc = _RPGenericMotor if propellant_mdot is None else _make_grain_mdot_motor_class(_RPGenericMotor)
+>         _gkw = {} if propellant_mdot is None else {"grain_mdot_t": propellant_mdot[0], "grain_mdot": propellant_mdot[1]}
+>         return _GMc(
+2184c2218
+<             dry_mass=0.0, dry_inertia=(0.0, 0.0, 0.0),
+---
+>             dry_mass=0.0, dry_inertia=(0.0, 0.0, 0.0), **_gkw,
+2195c2229,2231
+<             motor = _RPSolidMotor(
+---
+>             _SM = _RPSolidMotor if propellant_mdot is None else _make_grain_mdot_solid_motor_class()
+>             _gm_kw = {} if propellant_mdot is None else {"grain_mdot_t": propellant_mdot[0], "grain_mdot": propellant_mdot[1]}
+>             motor = _SM(
+2201c2237
+<                 throat_radius=math.sqrt(max(At, 1e-12) / math.pi))
+---
+>                 throat_radius=math.sqrt(max(At, 1e-12) / math.pi), **_gm_kw)
+4813c4849,4850
+< def _ballistic_1dof(params: dict, thrust_t, thrust_F, propellant_mass: float, drag_table=None) -> dict:
+---
+> def _ballistic_1dof(params: dict, thrust_t, thrust_F, propellant_mass: float, drag_table=None,
+>                     propellant_mdot=None) -> dict:
+4849a4887,4894
+>     # MASS-DEPLETION FIX: when `propellant_mdot=(t_grid, mdot_grain)` is supplied, propellant is consumed at the BATES
+>     # grain's own mass-generation rate (identical for both nozzles); delivered thrust no longer drives depletion.
+>     # propellant_mdot=None keeps the legacy thrust-proportional rule (other callers unchanged).
+>     if propellant_mdot is not None:
+>         _gt = np.asarray(propellant_mdot[0], dtype=float)
+>         _gm = np.maximum(np.asarray(propellant_mdot[1], dtype=float), 0.0)
+>         _gcum = np.concatenate([[0.0], np.cumsum(0.5 * (_gm[1:] + _gm[:-1]) * np.diff(_gt))])
+> 
+4852a4898,4900
+>         if propellant_mdot is not None:
+>             consumed = float(np.interp(t, _gt, _gcum))
+>             return dry_mass + max(propellant_mass - consumed, 0.0)
+4937c4985
+<                          force_1dof: bool = False) -> dict:
+---
+>                          force_1dof: bool = False, propellant_mdot=None) -> dict:
+4955c5003,5004
+<         result = _ballistic_1dof(params, thrust_t, thrust_F, propellant_mass, drag_table=drag_table)
+---
+>         result = _ballistic_1dof(params, thrust_t, thrust_F, propellant_mass, drag_table=drag_table,
+>                                  propellant_mdot=propellant_mdot)
+4966c5015
+<                                    drag_table=drag_table)
+---
+>                                    drag_table=drag_table, propellant_mdot=propellant_mdot)
+4997c5046,5047
+<     result = _ballistic_1dof(params, thrust_t, thrust_F, propellant_mass, drag_table=drag_table)
+---
+>     result = _ballistic_1dof(params, thrust_t, thrust_F, propellant_mass, drag_table=drag_table,
+>                              propellant_mdot=propellant_mdot)
+5235c5285,5286
+<                                             drag_table=mach_drag_table, force_1dof=force_1dof)
+---
+>                                             drag_table=mach_drag_table, force_1dof=force_1dof,
+>                                             propellant_mdot=(t_thrust, mdot))   # grain mdot drives depletion
+5368c5419,5420
+<                                                    drag_table=mach_drag_table, force_1dof=force_1dof)
+---
+>                                                    drag_table=mach_drag_table, force_1dof=force_1dof,
+>                                                    propellant_mdot=(t_thrust, mdot))   # same grain mdot as fixed
+9869a9922,9927
+> # SIZING_USES_GRAIN_DEPLETION: True -> the auto-sizing trajectories deplete propellant at the BATES grain's mdot(t)
+> # (same rule as compare_nozzles). False restores the legacy thrust-proportional depletion used by earlier versions, which
+> # reproduces the old derived impulse/propellant mass (e.g. 622,407 N*s / 275.95 kg for the 80 km seed preset).
+> SIZING_USES_GRAIN_DEPLETION = True
+> 
+> 
+9887c9945,9946
+<         flight = rocketpy_trajectory(p, env, t, thrust, prop_mass, At, drag_table=drag, force_1dof=force_1dof)
+---
+>         flight = rocketpy_trajectory(p, env, t, thrust, prop_mass, At, drag_table=drag, force_1dof=force_1dof,
+>                                      propellant_mdot=((t, mdot) if SIZING_USES_GRAIN_DEPLETION else None))

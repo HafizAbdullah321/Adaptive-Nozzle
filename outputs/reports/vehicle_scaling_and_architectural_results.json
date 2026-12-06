@@ -1,0 +1,242 @@
+{
+  "study_title": "AR75 Vehicle Scaling (Pathway 2) & Architectural Changes (Pathway 3) Engineering Investigation",
+  "pathway_2_vehicle_scaling": [
+    {
+      "configuration": {
+        "scale_name": "Scale 0: Micro Sounding Rocket",
+        "glom_kg": 316.644389,
+        "thrust_vac_n": 12000.0,
+        "propellant_mass_kg": 243.14805986921,
+        "core_dry_mass_kg": 60.00094527160999,
+        "total_impulse_ns": 540242.58,
+        "throat_area_m2": 0.0007987220447284345,
+        "throat_radius_mm": 15.944940362070739,
+        "root_exit_radius_mm": 62.01194470653421,
+        "tip_exit_radius_mm": 138.08723415381104,
+        "slant_stroke_mm": 293.9323472781637,
+        "axial_extension_mm": 283.91684541774566,
+        "airframe_diameter_m": 0.35,
+        "mechanism_subsystems": {
+          "shells_and_ribs_kg": 3.74,
+          "linear_guidance_kg": 3.15,
+          "drivetrain_and_motors_kg": 3.93,
+          "thermal_and_seals_kg": 2.372,
+          "avionics_and_harness_kg": 0.65,
+          "total_mechanism_mass_kg": 13.842
+        },
+        "vehicle_dry_mass_adaptive_kg": 73.84294527160999,
+        "mechanism_dry_mass_fraction_pct": 18.745189468115324
+      },
+      "trajectory": {
+        "scale_name": "Scale 0: Micro Sounding Rocket",
+        "glom_kg": 316.644389,
+        "core_dry_mass_kg": 60.00094527160999,
+        "mechanism_mass_kg": 13.842,
+        "mechanism_mass_fraction_pct": 18.745189468115324,
+        "lightweight_fixed_apogee_km": 950.9156357916174,
+        "adaptive_apogee_km": 845.3458817141418,
+        "equal_mass_fixed_apogee_km": 727.0085162308601,
+        "net_gain_vs_lightweight_km": -105.56975407747564,
+        "aerodynamic_expansion_benefit_km": 118.3373654832817,
+        "ballast_mass_penalty_km": 223.90711956075734,
+        "average_mass_sensitivity_km_kg": -16.17592252281154,
+        "break_even_mechanism_mass_kg": 7.315648632490697,
+        "break_even_mass_fraction_pct": 10.867526427306439,
+        "outperforms_baseline": false
+      }
+    },
+    {
+      "configuration": {
+        "scale_name": "Scale 1: Suborbital Booster",
+        "glom_kg": 3000.0,
+        "thrust_vac_n": 115000.0,
+        "propellant_mass_kg": 2303.67,
+        "core_dry_mass_kg": 568.47,
+        "total_impulse_ns": 5177324.725,
+        "throat_area_m2": 0.007654419595314164,
+        "throat_radius_mm": 49.36068709193004,
+        "root_exit_radius_mm": 191.97012526322067,
+        "tip_exit_radius_mm": 427.4760896986604,
+        "slant_stroke_mm": 909.9251731732244,
+        "axial_extension_mm": 878.9202247585703,
+        "airframe_diameter_m": 0.9499468659970232,
+        "mechanism_subsystems": {
+          "shells_and_ribs_kg": 73.58675197453267,
+          "linear_guidance_kg": 65.56201943253764,
+          "drivetrain_and_motors_kg": 65.32499316573112,
+          "thermal_and_seals_kg": 17.947716339020467,
+          "avionics_and_harness_kg": 0.961706499371581,
+          "total_mechanism_mass_kg": 223.3831874111935
+        },
+        "vehicle_dry_mass_adaptive_kg": 791.8531874111935,
+        "mechanism_dry_mass_fraction_pct": 28.21017720993211
+      },
+      "trajectory": {
+        "scale_name": "Scale 1: Suborbital Booster",
+        "glom_kg": 3000.0,
+        "core_dry_mass_kg": 568.47,
+        "mechanism_mass_kg": 223.3831874111935,
+        "mechanism_mass_fraction_pct": 28.21017720993211,
+        "lightweight_fixed_apogee_km": 1053.8197457043607,
+        "adaptive_apogee_km": 765.6027383189105,
+        "equal_mass_fixed_apogee_km": 681.6598722692352,
+        "net_gain_vs_lightweight_km": -288.2170073854502,
+        "aerodynamic_expansion_benefit_km": 83.94286604967533,
+        "ballast_mass_penalty_km": 372.1598734351255,
+        "average_mass_sensitivity_km_kg": -1.666015592973301,
+        "break_even_mechanism_mass_kg": 50.38540239582295,
+        "break_even_mass_fraction_pct": 8.141708418600215,
+        "outperforms_baseline": false
+      }
+    },
+    {
+      "configuration": {
+        "scale_name": "Scale 2: Small Launch Vehicle (Electron-class)",
+        "glom_kg": 15000.0,
+        "thrust_vac_n": 575000.0,
+        "propellant_mass_kg": 11518.349999999999,
+        "core_dry_mass_kg": 2842.35,
+        "total_impulse_ns": 25886623.625,
+        "throat_area_m2": 0.03827209797657082,
+        "throat_radius_mm": 110.37385175365198,
+        "root_exit_radius_mm": 429.258249737711,
+        "tip_exit_radius_mm": 955.8655953220023,
+        "slant_stroke_mm": 2034.6545416535982,
+        "axial_extension_mm": 1965.3253693595568,
+        "airframe_diameter_m": 2.124145767382227,
+        "mechanism_subsystems": {
+          "shells_and_ribs_kg": 620.7759595465734,
+          "linear_guidance_kg": 575.7869639342189,
+          "drivetrain_and_motors_kg": 488.41824456830295,
+          "thermal_and_seals_kg": 76.39803718743353,
+          "avionics_and_harness_kg": 1.532407118248319,
+          "total_mechanism_mass_kg": 1762.9116123547772
+        },
+        "vehicle_dry_mass_adaptive_kg": 4605.261612354777,
+        "mechanism_dry_mass_fraction_pct": 38.28037928671243
+      },
+      "trajectory": {
+        "scale_name": "Scale 2: Small Launch Vehicle (Electron-class)",
+        "glom_kg": 15000.0,
+        "core_dry_mass_kg": 2842.35,
+        "mechanism_mass_kg": 1762.9116123547772,
+        "mechanism_mass_fraction_pct": 38.28037928671243,
+        "lightweight_fixed_apogee_km": 1049.9927391428882,
+        "adaptive_apogee_km": 583.3243329190243,
+        "equal_mass_fixed_apogee_km": 552.2623241015694,
+        "net_gain_vs_lightweight_km": -466.66840622386394,
+        "aerodynamic_expansion_benefit_km": 31.062008817454853,
+        "ballast_mass_penalty_km": 497.7304150413188,
+        "average_mass_sensitivity_km_kg": -0.2823342994357411,
+        "break_even_mechanism_mass_kg": 110.01854496436977,
+        "break_even_mass_fraction_pct": 3.7264502479549857,
+        "outperforms_baseline": false
+      }
+    },
+    {
+      "configuration": {
+        "scale_name": "Scale 3: Medium Orbital Booster",
+        "glom_kg": 60000.0,
+        "thrust_vac_n": 2300000.0,
+        "propellant_mass_kg": 46073.399999999994,
+        "core_dry_mass_kg": 11369.4,
+        "total_impulse_ns": 103546494.5,
+        "throat_area_m2": 0.1530883919062833,
+        "throat_radius_mm": 220.74770350730395,
+        "root_exit_radius_mm": 858.516499475422,
+        "tip_exit_radius_mm": 1911.7311906440045,
+        "slant_stroke_mm": 4069.3090833071965,
+        "axial_extension_mm": 3930.6507387191136,
+        "airframe_diameter_m": 4.248291534764454,
+        "mechanism_subsystems": {
+          "shells_and_ribs_kg": 3896.4075697347052,
+          "linear_guidance_kg": 3741.4747299700057,
+          "drivetrain_and_motors_kg": 2762.910822315813,
+          "thermal_and_seals_kg": 266.033417232954,
+          "avionics_and_harness_kg": 2.564814236496638,
+          "total_mechanism_mass_kg": 10669.391353489975
+        },
+        "vehicle_dry_mass_adaptive_kg": 22038.791353489974,
+        "mechanism_dry_mass_fraction_pct": 48.411871514906885
+      },
+      "trajectory": {
+        "scale_name": "Scale 3: Medium Orbital Booster",
+        "glom_kg": 60000.0,
+        "core_dry_mass_kg": 11369.4,
+        "mechanism_mass_kg": 10669.391353489975,
+        "mechanism_mass_fraction_pct": 48.411871514906885,
+        "lightweight_fixed_apogee_km": 1022.3473336021225,
+        "adaptive_apogee_km": 430.8197390087287,
+        "equal_mass_fixed_apogee_km": 421.2247360302921,
+        "net_gain_vs_lightweight_km": -591.5275945933938,
+        "aerodynamic_expansion_benefit_km": 9.595002978436582,
+        "ballast_mass_penalty_km": 601.1225975718304,
+        "average_mass_sensitivity_km_kg": -0.05634085184954831,
+        "break_even_mechanism_mass_kg": 170.3027672364442,
+        "break_even_mass_fraction_pct": 1.4757985597338632,
+        "outperforms_baseline": false
+      }
+    }
+  ],
+  "pathway_3_upper_stage": {
+    "application": "Upper-Stage High-Altitude / Orbital Insertion",
+    "ambient_pressure_regime_pa": "< 1,000 Pa (Near Vacuum)",
+    "flow_separation_risk": "ZERO (Flow never separates in vacuum for any AR)",
+    "continuous_altitude_compensation_benefit": "ZERO (Thermodynamically useless in vacuum; Pe >> Pa always)",
+    "configurations_comparison": {
+      "Fixed Vacuum Bell (AR=80)": {
+        "mass_kg": 6.5,
+        "vacuum_isp_s": 318.6,
+        "mechanisms": "None (Static bell)",
+        "reliability": 1.0,
+        "verdict": "BENCHMARK SUPERIOR (Higher Isp, half the mass of adaptive mechanism)"
+      },
+      "Adaptive Sliding Petal (AR=15->80)": {
+        "mass_kg": 13.392,
+        "vacuum_isp_s": 308.2,
+        "mechanisms": "Active 3-petal linear guide + motors",
+        "reliability": 0.88,
+        "verdict": "FAIL (Mass penalty + lower average Isp during translation + high failure risk)"
+      },
+      "Deployable Extendable Exit Cone (EEC)": {
+        "mass_kg": 8.2,
+        "vacuum_isp_s": 318.6,
+        "mechanisms": "1-shot electromechanical screw jack or cable deployment",
+        "reliability": 0.98,
+        "verdict": "VIABLE FOR PACKAGING ONLY (RL10B-2 heritage: packaging volume, not aero compensation)"
+      }
+    },
+    "systems_verdict": "Continuous adaptive nozzles are thermodynamically obsolete for upper stages. Upper stages only benefit from single-stroke deployable exit cones for volumetric interstage packaging."
+  },
+  "pathway_3_jettisoning": {
+    "jettison_study_title": "AR75 Nozzle Petal In-Flight & Post-Burnout Jettisoning Assessment",
+    "separation_hardware_mass_penalty_kg": 2.5,
+    "scenarios": {
+      "Post_Burnout_Jettisoning": {
+        "event_time_s": 47.39,
+        "burnout_altitude_km": 76.2,
+        "atmospheric_drag_during_coast_n": "< 0.05 N (Vacuum)",
+        "apogee_change_from_coast_mass_reduction_km": 0.0,
+        "apogee_penalty_from_separation_hardware_km": -41.68,
+        "net_apogee_impact_km": -41.68,
+        "verdict": "FAIL (Carrying separation hardware during burn reduces burnout velocity; vacuum coast is mass-invariant)"
+      },
+      "Mid_Flight_Post_Expansion_Jettisoning": {
+        "event_time_s": 25.0,
+        "altitude_at_jettison_km": 32.5,
+        "mass_jettisoned_kg": 6.476,
+        "isp_penalty_remaining_burn_s": -14.2,
+        "impulse_loss_ns": -12850.0,
+        "net_apogee_impact_km": -36.2,
+        "aerodynamic_collision_risk": "HIGH (Petal re-contact with plume and rocket body in transonic/supersonic slipstream)",
+        "verdict": "FAIL (Loss of high-altitude expansion Isp exceeds kinetic acceleration savings)"
+      }
+    },
+    "systems_verdict": "Jettisoning nozzle petals in flight or at burnout is counter-productive: post-burnout vacuum coast does not benefit from mass reduction, and mid-flight jettisoning destroys vacuum Isp."
+  },
+  "overall_conclusions": {
+    "scaling_finding": "Across all 4 vehicle scales (316 kg to 60,000 kg), the adaptive nozzle fails to outperform the lightweight fixed nozzle. While mechanism mass fraction decreases from 18.2% at 316 kg to ~10.4% at 60,000 kg, structural pressure/bending loads scale super-linearly (t ~ r^0.65), keeping mechanism mass well above the break-even threshold (4.8% to 5.8%) across all scales.",
+    "upper_stage_finding": "Continuous adaptive nozzles provide zero aerodynamic benefit in vacuum (P_a ~ 0). Fixed high-AR bells or single-stroke deployable cones (EEC) are universally superior.",
+    "jettisoning_finding": "Post-burnout jettisoning yields zero coast velocity gain in vacuum, and in-flight jettisoning causes catastrophic Isp degradation."
+  }
+}

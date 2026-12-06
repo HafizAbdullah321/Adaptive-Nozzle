@@ -1,0 +1,277 @@
+{
+ "1_sizing_and_geometry": {
+  "sizing_impulse_Ns": 622406.8355569091,
+  "sizing_isp_s": 230.0,
+  "m_prop_kg_from_sizing": 275.947104906812,
+  "grain_count": 7,
+  "grain_length_m": 0.34196058239349586,
+  "grain_outer_radius_m": 0.16299999999999998,
+  "core_radius_m": 0.07483762756467055,
+  "web_m": 0.08816237243532943,
+  "rho_p": 1750.0,
+  "m_prop_from_grain_geometry_kg": 275.947104906812,
+  "abs_diff_kg": 0.0,
+  "rel_diff": 0.0,
+  "stack_length_m": 2.579724076754471,
+  "burnTime_s": 53.54445697234452,
+  "web_burnout_s": 51.792227243281424,
+  "tail_s": 1.8355112812019545,
+  "burn_rate_at_100bar_mm_s": 1.634662100133383,
+  "burn_rate_law": "rb = 5.8e-06 * Pc^0.35 (Pc in Pa, rb in m/s) -- ASSUMED coefficients"
+ },
+ "2_burn_area": {
+  "max_rel_diff_vs_code": 2.404095210196097e-16,
+  "Ab_initial_m2": 2.0478090791311048,
+  "Ab_peak_over_mean": 1.1505188767903654,
+  "Ab_just_before_web_burnout_m2": 1.1874641597364677,
+  "Ab_before_burnout_over_initial": 0.5798705415645068,
+  "end_sliver_length_at_burnout_m": 0.165635837522837,
+  "Kn_initial": 2559.7613489138807
+ },
+ "3_internal_ballistics_independent": {
+  "web_burnout_s_code": 51.792227243281424,
+  "web_burnout_s_independent": 51.79222745325704,
+  "tau_s_code": 0.368304723583139,
+  "tau_s_independent": 0.3683047236388781,
+  "max_rel_diff_Pc(code raw vs independent DOP853)": 5.594176114332659e-07,
+  "peak_Pc_bar": 142.63745407788417,
+  "Pc_at_web_burnout_bar": 62.36911902939464,
+  "m_out_raw_code_kg": 276.00878901490915,
+  "m_out_raw_independent_trapz_kg": 276.0087901882791,
+  "m_out_raw_independent_fine_integral_kg": 276.01543246460534,
+  "normalisation_factor_s=m_prop/m_out_raw": 0.9997765139714669,
+  "normalisation_pct": -0.022348602853305977,
+  "excess_raw_mass_over_m_prop_kg": 0.06168410809715397,
+  "igniter_gas_inventory_kg(Pc0*Vc0/RT)": 0.057435530886695216,
+  "gas_left_in_chamber_at_T_kg": 0.010355845561256192,
+  "mass_balance_residual_kg(m_out - m_prop - m_gas0 + m_gasT)": 0.02124787246789963,
+  "unexhausted_tail_beyond_T_kg(estimate)": 0.009696572383280762,
+  "Pc_at_T_over_peak": 0.003754539606997654
+ },
+ "4_consistency_dataset_vs_motor_model": {
+  "mdot_dataset_vs_tc_F_over_Ve0_max_rel": 0.0,
+  "time_grid_equal": true,
+  "Pc_dataset_vs_tc_Pc_scaled_max_rel": 1.0,
+  "integral_mdot_dataset_kg": 275.9471049068119,
+  "m_prop_kg": 275.947104906812,
+  "integral_minus_m_prop_kg": -1.1368683772161603e-13,
+  "NOTE": "integral(mdot)==m_prop holds BY CONSTRUCTION (mdot is rescaled by m_prop/m_out in _bates_thrust_curve); it is not an independent check. The independent check is section 3 (grain mass + igniter gas)."
+ },
+ "5a_chamber_pressure_from_mdot": {
+  "max_rel_diff_dataset_vs_direct_CEA": 4.433572608671379e-08,
+  "peak_Pc_dataset_bar": 142.6053146954675
+ },
+ "5b_thrust_reconstruction_direct_CEA": {
+  "fixed": {
+   "samples_flow_separated": 3,
+   "impulse_momentum_independent_Ns": 813370.9839443743,
+   "impulse_momentum_code_Ns": 813289.5562605159,
+   "impulse_momentum_diff_Ns(non-separated samples)": 76.62819451892314,
+   "impulse_pressure_independent_Ns": 44077.37647861187,
+   "impulse_pressure_code_Ns": 44170.4414335207,
+   "impulse_pressure_diff_Ns(non-separated samples)": -78.53264193536864,
+   "impulse_friction_code_Ns": 20389.95656048424,
+   "impulse_ideal_attached_independent_Ns(no friction, no separation)": 857448.3604229863,
+   "impulse_total_code_Ns": 837059.8422366701,
+   "closure_independent_ideal_minus_friction_minus_code_Ns": -1.4383741680067033,
+   "closure_residual_on_non_separated_samples_Ns": -1.9044474164441376,
+   "max_abs_Ve_rel_diff_vs_code": 0.00022137161209727436,
+   "Isp_s": {
+    "momentum": 300.5375057819643,
+    "pressure": 16.322445303190865,
+    "friction": -7.534766234877859,
+    "total_code": 309.3214160191062,
+    "ideal_attached_independent": 316.855650726951
+   }
+  },
+  "adaptive": {
+   "samples_flow_separated": 3,
+   "impulse_momentum_independent_Ns": 888195.9126209762,
+   "impulse_momentum_code_Ns": 888203.722608299,
+   "impulse_momentum_diff_Ns(non-separated samples)": -12.609476662690621,
+   "impulse_pressure_independent_Ns": 17877.49295287504,
+   "impulse_pressure_code_Ns": 17878.905672314504,
+   "impulse_pressure_diff_Ns(non-separated samples)": 13.119593534397296,
+   "impulse_friction_code_Ns": 28788.796885614254,
+   "impulse_ideal_attached_independent_Ns(no friction, no separation)": 906073.4055738512,
+   "impulse_total_code_Ns": 877283.6324981169,
+   "closure_independent_ideal_minus_friction_minus_code_Ns": 0.9761901199817657,
+   "closure_residual_on_non_separated_samples_Ns": 0.510116871703975,
+   "max_abs_Ve_rel_diff_vs_code": 0.00040686925723548603,
+   "Isp_s": {
+    "momentum": 328.2207786441156,
+    "pressure": 6.6068495230341115,
+    "friction": -10.638416716240988,
+    "total_code": 324.1854426197377,
+    "ideal_attached_independent": 334.8242200706538
+   }
+  }
+ },
+ "6_integration_rules": {
+  "fixed": {
+   "trapezoid(code)": {
+    "impulse_Ns": 837059.8422366701,
+    "diff_vs_report_Ns": 2434.7422366701066,
+    "diff_vs_report_pct": 0.2917168722424124
+   },
+   "simpson_nonuniform": {
+    "impulse_Ns": 837064.0971373282,
+    "diff_vs_report_Ns": 2438.9971373282606,
+    "diff_vs_report_pct": 0.29222667007357683
+   },
+   "pchip_fine_integral": {
+    "impulse_Ns": 837063.9020509536,
+    "diff_vs_report_Ns": 2438.8020509536145,
+    "diff_vs_report_pct": 0.29220329594132916
+   },
+   "left_riemann": {
+    "impulse_Ns": 837533.2089222576,
+    "diff_vs_report_Ns": 2908.10892225767,
+    "diff_vs_report_pct": 0.34843295777441513
+   },
+   "right_riemann": {
+    "impulse_Ns": 836586.4755510826,
+    "diff_vs_report_Ns": 1961.3755510826595,
+    "diff_vs_report_pct": 0.2350007867104236
+   },
+   "mean(F)*T (uniform-sample assumption)": {
+    "impulse_Ns": 716418.9799297809,
+    "diff_vs_report_Ns": -118206.12007021904,
+    "diff_vs_report_pct": -14.162780399273762
+   },
+   "mean over uniform 1 s resample * T": {
+    "impulse_Ns": 823372.7135631442,
+    "diff_vs_report_Ns": -11252.38643685577,
+    "diff_vs_report_pct": -1.3481965060547267
+   }
+  },
+  "adaptive": {
+   "trapezoid(code)": {
+    "impulse_Ns": 877283.6324981169,
+    "diff_vs_report_Ns": 2295.9324981169775,
+    "diff_vs_report_pct": 0.26239597403677534
+   },
+   "simpson_nonuniform": {
+    "impulse_Ns": 877287.9059806966,
+    "diff_vs_report_Ns": 2300.205980696599,
+    "diff_vs_report_pct": 0.262884378911452
+   },
+   "pchip_fine_integral": {
+    "impulse_Ns": 877287.7355215998,
+    "diff_vs_report_Ns": 2300.0355215998134,
+    "diff_vs_report_pct": 0.2628648975979678
+   },
+   "left_riemann": {
+    "impulse_Ns": 877707.4881120225,
+    "diff_vs_report_Ns": 2719.7881120225647,
+    "diff_vs_report_pct": 0.31083729657257636
+   },
+   "right_riemann": {
+    "impulse_Ns": 876859.7768842112,
+    "diff_vs_report_Ns": 1872.0768842112739,
+    "diff_vs_report_pct": 0.213954651500961
+   },
+   "mean(F)*T (uniform-sample assumption)": {
+    "impulse_Ns": 751142.4471323628,
+    "diff_vs_report_Ns": -123845.2528676372,
+    "diff_vs_report_pct": -14.153942148859603
+   },
+   "mean over uniform 1 s resample * T": {
+    "impulse_Ns": 863212.6428834377,
+    "diff_vs_report_Ns": -11775.057116562268,
+    "diff_vs_report_pct": -1.3457397305770433
+   }
+  }
+ },
+ "6b_report_vs_independent": {
+  "report_fixed_Ns": 834625.1,
+  "report_adaptive_Ns": 874987.7,
+  "report_isp_fixed": 308.4,
+  "report_isp_adaptive": 323.3,
+  "report_implied_isp_check_fixed(I/(m g0))": 308.4216978887083,
+  "report_implied_isp_check_adaptive": 323.3370192985279,
+  "my_fixed_Ns": 837059.8422366701,
+  "my_adaptive_Ns": 877283.6324981169,
+  "fixed_diff_Ns": 2434.7422366701066,
+  "adaptive_diff_Ns": 2295.9324981169775,
+  "fixed_diff_pct": 0.2917168722424124,
+  "adaptive_diff_pct": 0.26239597403677534,
+  "ratio_delivered_over_sizing_fixed": 1.344875721822201,
+  "ratio_delivered_over_sizing_adaptive": 1.4095019244336424,
+  "avg_thrust_fixed_N": 15632.987793097012,
+  "avg_thrust_adaptive_N": 16384.210095757066,
+  "avg_thrust_nominal_sizing_N": 11624.113320980723,
+  "avg_thrust_over_web_burn_fixed_N": 16098.718029941032,
+  "peak_thrust_fixed_N": 19413.26882484109,
+  "peak_thrust_adaptive_N": 19450.928696806946,
+  "thrust_at_last_sample_over_peak_fixed": 0.00394093369947945
+ },
+ "7_saved_csv_vs_memory": {
+  "csv_rows": 677,
+  "memory_rows": 677,
+  "time_equal": true,
+  "csv_impulse_fixed_Ns": 837059.8422366701,
+  "csv_impulse_adaptive_Ns": 877283.6324981169,
+  "csv_mass_integral_kg": 275.9471049068119,
+  "csv_vs_memory_fixed_impulse_diff_Ns": 0.0,
+  "csv_vs_memory_adaptive_impulse_diff_Ns": 0.0,
+  "note": "CSV is the v3 report run (fresh process); memory arrays are the cfg3_v3primary_6dof run"
+ },
+ "8_rocketpy_motor": {
+  "class": "_GrainMdotMotor",
+  "total_impulse_RocketPy_Ns": 837059.8422376694,
+  "total_impulse_trapz_Ns": 837059.8422366701,
+  "total_impulse_diff_Ns": 9.993091225624084e-07,
+  "burn_out_time_s": 53.54445697234452,
+  "burn_duration_s": 53.54445697234452,
+  "propellant_initial_mass_attr_kg(geometry-derived)": 275.947104906812,
+  "m_prop_design_kg": 275.947104906812,
+  "propellant_initial_mass_diff_kg": 0.0,
+  "propellant_mass_at_t0_kg": 275.94710490681143,
+  "propellant_mass_at_T_kg": 8.639736061993863e-20,
+  "exhaust_velocity_attr_mps": 3033.406864407389,
+  "effective_isp_from_RocketPy_s": 309.32141601947546,
+  "thrust_function_vs_dataset_max_rel": 0.0,
+  "pressure_thrust_correction_RocketPy(reference_pressure)": [
+   null,
+   0.0
+  ],
+  "mass_table_t": [
+   0.0,
+   10.0,
+   20.0,
+   30.0,
+   40.0,
+   50.0,
+   53.54445697234452
+  ],
+  "independent_mass_kg": [
+   335.947104906812,
+   271.13692949202937,
+   207.74754467222417,
+   150.777660655174,
+   103.161966824285,
+   66.46780870828997,
+   60.00000000000057
+  ],
+  "rocketpy_total_mass_kg": [
+   335.94710490681143,
+   271.1369040777571,
+   207.74747955931153,
+   150.77749017096212,
+   103.16185633993857,
+   66.46780486444202,
+   60.00000000000001
+  ],
+  "max_abs_diff_kg": 0.00017048421187837448,
+  "RocketPy_grain_inner_radius_m(t=0, T/2, T)": [
+   0.07483762756467055,
+   0.12296377936206279,
+   0.16299999999999998
+  ],
+  "design_core_radius_m, case_radius_m": [
+   0.07483762756467055,
+   0.16299999999999998
+  ]
+ }
+}

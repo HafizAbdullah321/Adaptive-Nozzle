@@ -1,0 +1,90 @@
+1802c1802,1809
+<     return {"t": t_grid, "Pc": Pc, "mdot": mdot, "x": x, "burnArea": Ab, "Kn": Ab / At, "tWebBurnout": t_e, "tau": tau}
+---
+>     # v4 (diagnostic only; no number above changes): chamber gas inventory at ignition and at the end of the grid. The igniter
+>     # pressure start (igniter_pa) puts gas in the chamber that is NOT propellant, which is the origin of the small
+>     # excess of the raw integral of mdot over the grain mass (see _bates_thrust_curve).
+>     _vc0 = V_total - N * math.pi * (R * R - r0 * r0) * L
+>     _gas0 = cfg["igniter_pa"] * _vc0 / _rtc(cfg["igniter_pa"])
+>     _gasT = float(Pc[-1]) * V_total / _rtc(max(float(Pc[-1]), 1.0))
+>     return {"t": t_grid, "Pc": Pc, "mdot": mdot, "x": x, "burnArea": Ab, "Kn": Ab / At, "tWebBurnout": t_e, "tau": tau,
+>             "igniterGasKg": float(_gas0), "gasLeftAtEndKg": _gasT}
+1822c1829,1830
+<     mdot = mdot * (m_prop / m_out)          # conserve propellant mass exactly (removes the ~0.2 % initial-gas offset)
+---
+>     m_out_raw, norm = float(m_out), float(m_prop / m_out)
+>     mdot = mdot * (m_prop / m_out)          # conserve propellant mass exactly (removes the igniter-gas offset: +0.022 % for the primary design; the old comment said ~0.2 %)
+1827c1835,1836
+<             "Kn": ball["Kn"], "regression": ball["x"], "design": design, "tWebBurnout": ball["tWebBurnout"]}
+---
+>             "Kn": ball["Kn"], "regression": ball["x"], "design": design, "tWebBurnout": ball["tWebBurnout"],
+>             "mOutRawKg": m_out_raw, "normalisationFactor": norm, "igniterGasKg": ball["igniterGasKg"], "gasLeftAtEndKg": ball["gasLeftAtEndKg"]}
+5859c5868
+<         add("BATES motor: total propellant mass expelled equals the grain mass",
+---
+>         add("BATES motor: total propellant mass expelled equals the grain mass (holds by construction: mdot is rescaled to the grain mass)",
+5861a5871,5875
+>         _mg = params["impulse"] / (params["isp"] * G0)
+>         _res = _mc["mOutRawKg"] - (_mg + _mc["igniterGasKg"] - _mc["gasLeftAtEndKg"])
+>         add("BATES motor: RAW (pre-normalisation) mass out = grain mass + igniter gas - gas left in the chamber (non-circular)",
+>             abs(_res) / _mg < 1e-3,
+>             f"raw {_mc['mOutRawKg']:.4f} kg, grain {_mg:.4f} kg, igniter gas {_mc['igniterGasKg']:.4f} kg, gas left {_mc['gasLeftAtEndKg']:.4f} kg, residual {_res:+.4f} kg ({100 * _res / _mg:+.3f}%)")
+9383a9398,9453
+> def compute_motor_balance(result: dict, params: dict) -> dict:
+>     """v4, reporting only (reads converged results; nothing is rescaled). Independent motor mass-and-impulse balance:
+>       * grain mass from the grain GEOMETRY (rho N pi (R^2 - r0^2) L) vs the sizing propellant mass;
+>       * RAW (pre-normalisation) integral of mdot from the chamber ODE vs grain mass + igniter gas - gas left in the chamber.
+>         NOTE: after normalisation, integral(mdot) == m_prop BY CONSTRUCTION, so that equality is not evidence of conservation;
+>       * delivered impulse split into momentum, pressure and friction terms (no term can be counted twice: total = mom + prs - fric
+>         on every sample except flow-separated ones) and the matching Isp contributions."""
+>     ds = result["dataset"]
+>     t = np.asarray(ds["time"], dtype=np.float64)
+>     G = G0
+>     Ve0 = sizing_isp(params) * G
+>     m_prop = params["impulse"] / Ve0
+>     tc = build_thrust_curve(params["impulse"], params["burnTime"])
+>     out = {"propellantMassSizingKg": float(m_prop)}
+>     if "design" in tc and MOTOR_MODEL["model"] == "bates" and "mOutRawKg" in tc:
+>         dz = tc["design"]
+>         m_geom = MOTOR_MODEL["rho_p"] * dz["N"] * math.pi * (dz["R"] ** 2 - dz["r0"] ** 2) * dz["L"]
+>         resid = tc["mOutRawKg"] - (m_prop + tc["igniterGasKg"] - tc["gasLeftAtEndKg"])
+>         out.update({"grainMassFromGeometryKg": float(m_geom), "grainMassGeometryMinusSizingKg": float(m_geom - m_prop),
+>                     "rawMassOutKg": tc["mOutRawKg"], "igniterGasKg": tc["igniterGasKg"], "gasLeftAtEndKg": tc["gasLeftAtEndKg"],
+>                     "normalisationPct": float(100.0 * (tc["normalisationFactor"] - 1.0)), "rawBalanceResidualKg": float(resid),
+>                     "rawBalanceResidualFrac": float(resid / m_prop)})
+>     w = np.zeros(len(t)); dt = np.diff(t); w[:-1] += 0.5 * dt; w[1:] += 0.5 * dt          # trapezoid weights (non-uniform grid)
+>     for side in ("fixed", "adaptive"):
+>         mom = float(np.sum(np.asarray(ds[f"{side}MomentumThrust"], dtype=np.float64) * w))
+>         prs = float(np.sum(np.asarray(ds[f"{side}PressureThrust"], dtype=np.float64) * w))
+>         fri = float(np.sum(np.asarray(ds[f"{side}FrictionLoss"], dtype=np.float64) * w))
+>         tot = float(np.sum(np.asarray(ds[f"{side}TotalThrust"], dtype=np.float64) * w))
+>         sep = np.asarray(ds[f"{side}FlowSeparated"], dtype=bool)
+>         non = ~sep
+>         clos = float(np.sum((np.asarray(ds[f"{side}MomentumThrust"]) + np.asarray(ds[f"{side}PressureThrust"]) - np.asarray(ds[f"{side}FrictionLoss"])
+>                              - np.asarray(ds[f"{side}TotalThrust"]))[non] * w[non]))
+>         out[side] = {"momentumImpulseNs": mom, "pressureImpulseNs": prs, "frictionImpulseNs": fri, "totalImpulseNs": tot,
+>                      "closureOnNonSeparatedSamplesNs": clos, "separatedSamples": int(sep.sum()),
+>                      "ispMomentumS": mom / (m_prop * G), "ispPressureS": prs / (m_prop * G), "ispFrictionS": -fri / (m_prop * G), "ispTotalS": tot / (m_prop * G),
+>                      "deliveredOverSizing": tot / params["impulse"]}
+>     return out
+> 
+> 
+> def print_motor_balance(rec: dict) -> None:
+>     print("\n27. MOTOR MASS AND IMPULSE BALANCE (reporting only; independent of the mdot normalisation)")
+>     print(f"    Sizing propellant mass {rec['propellantMassSizingKg']:.3f} kg", end="")
+>     if "grainMassFromGeometryKg" in rec:
+>         print(f" | grain geometry rho*N*pi*(R^2-r0^2)*L = {rec['grainMassFromGeometryKg']:.3f} kg (diff {rec['grainMassGeometryMinusSizingKg']:+.2e} kg; the geometry is solved FROM the sizing mass, so this is a consistency check, not an independent measurement)")
+>         print(f"    Raw integral of mdot (before normalisation) = {rec['rawMassOutKg']:.4f} kg; igniter gas {rec['igniterGasKg']:.4f} kg; gas left at end {rec['gasLeftAtEndKg']:.4f} kg; "
+>               f"balance residual {rec['rawBalanceResidualKg']:+.4f} kg ({100 * rec['rawBalanceResidualFrac']:+.3f}% of m_prop); normalisation applied {rec['normalisationPct']:+.3f}%")
+>         print("    integral(mdot) == m_prop after normalisation holds BY CONSTRUCTION; the raw balance above is the independent mass check.")
+>     else:
+>         print()
+>     for side, nm in (("fixed", "Fixed   "), ("adaptive", "Adaptive")):
+>         r = rec[side]
+>         print(f"    {nm}: I_mom {r['momentumImpulseNs']:,.0f} + I_prs {r['pressureImpulseNs']:,.0f} - I_fric {r['frictionImpulseNs']:,.0f} -> {r['totalImpulseNs']:,.0f} N*s "
+>               f"(closure on non-separated samples {r['closureOnNonSeparatedSamplesNs']:+.2f} N*s; {r['separatedSamples']} separated samples) | "
+>               f"Isp {r['ispMomentumS']:.1f} (momentum) {r['ispPressureS']:+.1f} (pressure) {r['ispFrictionS']:+.1f} (friction) = {r['ispTotalS']:.1f} s; delivered/sizing = {r['deliveredOverSizing']:.4f}")
+> 
+> 
+10575a10646
+>     print_motor_balance(compute_motor_balance(result, params))

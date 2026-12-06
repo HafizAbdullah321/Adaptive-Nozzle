@@ -1,0 +1,169 @@
+{
+  "case_a_fixed_15": {
+    "metrics": {
+      "burnout_altitude_m": 71466.5847496178,
+      "burnout_velocity_m_s": 3901.556889604077,
+      "apogee_m": 976485.2484055961,
+      "time_to_apogee_s": 532.4882448474605,
+      "max_velocity_m_s": 3902.3412891781823
+    },
+    "impulse": 735303.6726596145,
+    "dry_mass_kg": 60.0,
+    "actuator_mass_kg": 0.0,
+    "flow_separation_burn_pct": 0.14771142252430383
+  },
+  "case_b_adaptive_50": {
+    "metrics": {
+      "burnout_altitude_m": 80715.11524823993,
+      "burnout_velocity_m_s": 3948.699344507678,
+      "apogee_m": 1013864.081686348,
+      "time_to_apogee_s": 542.1963031507878,
+      "max_velocity_m_s": 3948.699344507678
+    },
+    "impulse": 762521.9342587537,
+    "dry_mass_kg": 64.6152783831395,
+    "actuator_mass_kg": 4.615278383139504
+  },
+  "case_c_fixed_50_equal_mass": {
+    "metrics": {
+      "burnout_altitude_m": 77430.37397277477,
+      "burnout_velocity_m_s": 3837.299094342972,
+      "apogee_m": 950671.4352122458,
+      "time_to_apogee_s": 522.5495501792165,
+      "max_velocity_m_s": 3841.367034806207
+    },
+    "impulse": 748254.5793169934,
+    "dry_mass_kg": 64.6152783831395,
+    "actuator_mass_kg": 0.0
+  },
+  "case_c_fixed_50_physical": {
+    "metrics": {
+      "burnout_altitude_m": 78834.95700478503,
+      "burnout_velocity_m_s": 3932.0929778280156,
+      "apogee_m": 1002443.5238888237,
+      "time_to_apogee_s": 538.9947490223398,
+      "max_velocity_m_s": 3932.0929778280156
+    },
+    "impulse": 748541.2107074866,
+    "dry_mass_kg": 62.1,
+    "actuator_mass_kg": 0.0,
+    "flow_separation_burn_pct": 1.0761832918390473
+  },
+  "case_b_adaptive_75": {
+    "metrics": {
+      "burnout_altitude_m": 68772.05503642389,
+      "burnout_velocity_m_s": 3711.152516070075,
+      "apogee_m": 876063.4552989878,
+      "time_to_apogee_s": 500.2270350328762,
+      "max_velocity_m_s": 3711.152516070075
+    },
+    "impulse": 764372.8393119595,
+    "dry_mass_kg": 73.392,
+    "actuator_mass_kg": 13.392,
+    "flow_separation_burn_pct": 0.14771142252430383
+  },
+  "case_c_fixed_75_equal_mass": {
+    "metrics": {
+      "burnout_altitude_m": 61485.541649530285,
+      "burnout_velocity_m_s": 3458.4355477085414,
+      "apogee_m": 749374.8517566978,
+      "time_to_apogee_s": 459.15752872515867,
+      "max_velocity_m_s": 3458.4355477085414
+    },
+    "impulse": 716000.1360712519,
+    "dry_mass_kg": 73.392,
+    "actuator_mass_kg": 0.0,
+    "flow_separation_burn_pct": 34.18464349848177
+  },
+  "case_c_fixed_75_physical": {
+    "metrics": {
+      "burnout_altitude_m": 66140.10752067699,
+      "burnout_velocity_m_s": 3816.470713547586,
+      "apogee_m": 925270.8465489318,
+      "time_to_apogee_s": 517.1856958637254,
+      "max_velocity_m_s": 3816.470713547586
+    },
+    "impulse": 718077.5040198957,
+    "dry_mass_kg": 63.1,
+    "actuator_mass_kg": 0.0,
+    "flow_separation_burn_pct": 33.424984754071055
+  },
+  "case_b_adaptive_75_nominal": {
+    "metrics": {
+      "burnout_altitude_m": 68772.05503642389,
+      "burnout_velocity_m_s": 3711.152516070075,
+      "apogee_m": 876063.4552989878,
+      "time_to_apogee_s": 500.2270350328762,
+      "max_velocity_m_s": 3711.152516070075
+    },
+    "impulse": 764372.8393119595,
+    "dry_mass_kg": 73.392,
+    "actuator_mass_kg": 13.392,
+    "flow_separation_burn_pct": 0.14771142252430383
+  },
+  "case_b_adaptive_75_optimistic": {
+    "metrics": {
+      "burnout_altitude_m": 70310.21318435733,
+      "burnout_velocity_m_s": 3824.236624718046,
+      "apogee_m": 934713.5779250982,
+      "time_to_apogee_s": 519.1876319230503,
+      "max_velocity_m_s": 3824.236624718046
+    },
+    "impulse": 764714.8304306864,
+    "dry_mass_kg": 69.983,
+    "actuator_mass_kg": 9.983,
+    "flow_separation_burn_pct": 0.14771142252430383
+  },
+  "case_b_adaptive_75_conservative": {
+    "metrics": {
+      "burnout_altitude_m": 66495.31662456559,
+      "burnout_velocity_m_s": 3546.7969265401407,
+      "apogee_m": 795368.6219893803,
+      "time_to_apogee_s": 473.60446564291766,
+      "max_velocity_m_s": 3546.7969265401407
+    },
+    "impulse": 763837.0315736852,
+    "dry_mass_kg": 78.739,
+    "actuator_mass_kg": 18.739,
+    "flow_separation_burn_pct": 0.14771142252430383
+  },
+  "case_c_fixed_75_equal_mass_nominal": {
+    "metrics": {
+      "burnout_altitude_m": 61485.541649530285,
+      "burnout_velocity_m_s": 3458.4355477085414,
+      "apogee_m": 749374.8517566978,
+      "time_to_apogee_s": 459.15752872515867,
+      "max_velocity_m_s": 3458.4355477085414
+    },
+    "impulse": 716000.1360712519,
+    "dry_mass_kg": 73.392,
+    "actuator_mass_kg": 0.0,
+    "flow_separation_burn_pct": 34.18464349848177
+  },
+  "case_c_fixed_75_equal_mass_optimistic": {
+    "metrics": {
+      "burnout_altitude_m": 62952.23688976144,
+      "burnout_velocity_m_s": 3569.4560438643853,
+      "apogee_m": 801263.1094957022,
+      "time_to_apogee_s": 476.61500277710877,
+      "max_velocity_m_s": 3569.4560438643853
+    },
+    "impulse": 716687.3127578516,
+    "dry_mass_kg": 69.983,
+    "actuator_mass_kg": 0.0,
+    "flow_separation_burn_pct": 33.931423917011536
+  },
+  "case_c_fixed_75_equal_mass_conservative": {
+    "metrics": {
+      "burnout_altitude_m": 59317.1910968389,
+      "burnout_velocity_m_s": 3297.194467217126,
+      "apogee_m": 678025.3906142967,
+      "time_to_apogee_s": 434.58561042983683,
+      "max_velocity_m_s": 3300.1459105809777
+    },
+    "impulse": 714923.9143077062,
+    "dry_mass_kg": 78.739,
+    "actuator_mass_kg": 0.0,
+    "flow_separation_burn_pct": 34.437863079952
+  }
+}

@@ -1,0 +1,132 @@
+{
+ "2": {
+  "feasible": true,
+  "L_m": 1.1945237488238343,
+  "core_m": 0.07456289178268831,
+  "web_burnout_s": 52.00583550022932,
+  "peak_Pc_bar": 145.341496253098,
+  "fixed_impulse_Ns(approx, Pa(t) from N=7 run)": 836993.4951614666,
+  "Isp_s": 309.29689857099186,
+  "diff_vs_report_834625_pct": 0.28376754562817164
+ },
+ "3": {
+  "feasible": true,
+  "L_m": 0.7951146927357567,
+  "core_m": 0.07434383803947146,
+  "web_burnout_s": 51.97407579422606,
+  "peak_Pc_bar": 126.4099213453304,
+  "fixed_impulse_Ns(approx, Pa(t) from N=7 run)": 836960.0259093454,
+  "Isp_s": 309.28453057059704,
+  "diff_vs_report_834625_pct": 0.2797574515007262
+ },
+ "4": {
+  "feasible": true,
+  "L_m": 0.5959714228823145,
+  "core_m": 0.0742572112392918,
+  "web_burnout_s": 51.937454832229584,
+  "peak_Pc_bar": 119.13859333619479,
+  "fixed_impulse_Ns(approx, Pa(t) from N=7 run)": 836949.9381630839,
+  "Isp_s": 309.28080281327243,
+  "diff_vs_report_834625_pct": 0.2785487955111684
+ },
+ "5": {
+  "feasible": true,
+  "L_m": 0.4769466087729407,
+  "core_m": 0.07430756836019607,
+  "web_burnout_s": 51.895413515502845,
+  "peak_Pc_bar": 122.2301919526747,
+  "fixed_impulse_Ns(approx, Pa(t) from N=7 run)": 836963.1717550468,
+  "Isp_s": 309.28569306507814,
+  "diff_vs_report_834625_pct": 0.28013436871798364
+ },
+ "6": {
+  "feasible": true,
+  "L_m": 0.3979956184151126,
+  "core_m": 0.07449951449153834,
+  "web_burnout_s": 51.84727811362984,
+  "peak_Pc_bar": 130.69806619213858,
+  "fixed_impulse_Ns(approx, Pa(t) from N=7 run)": 837000.8552909697,
+  "Isp_s": 309.29961838332196,
+  "diff_vs_report_834625_pct": 0.28464939419743557
+ },
+ "7": {
+  "feasible": true,
+  "L_m": 0.34196058239349586,
+  "core_m": 0.07483762756467055,
+  "web_burnout_s": 51.792227243281424,
+  "peak_Pc_bar": 142.6053146954675,
+  "fixed_impulse_Ns(approx, Pa(t) from N=7 run)": 837063.6147754778,
+  "Isp_s": 309.3228100975067,
+  "diff_vs_report_834625_pct": 0.2921688762389024
+ },
+ "8": {
+  "feasible": true,
+  "L_m": 0.3002664283498512,
+  "core_m": 0.07532634793354549,
+  "web_burnout_s": 51.7292452182279,
+  "peak_Pc_bar": 156.92818796717603,
+  "fixed_impulse_Ns(approx, Pa(t) from N=7 run)": 837149.6181035328,
+  "Isp_s": 309.3545911839643,
+  "diff_vs_report_834625_pct": 0.302473302508257
+ },
+ "9": {
+  "feasible": true,
+  "L_m": 0.26815288128839543,
+  "core_m": 0.07596981835568711,
+  "web_burnout_s": 51.657052731630635,
+  "peak_Pc_bar": 172.25567881215696,
+  "fixed_impulse_Ns(approx, Pa(t) from N=7 run)": 837256.7769669225,
+  "Isp_s": 309.39418994344385,
+  "diff_vs_report_834625_pct": 0.31531246387419626
+ },
+ "10": {
+  "feasible": true,
+  "L_m": 0.24276723124102698,
+  "core_m": 0.07677166622361709,
+  "web_burnout_s": 51.573999610858934,
+  "peak_Pc_bar": 188.18611268066152,
+  "fixed_impulse_Ns(approx, Pa(t) from N=7 run)": 837384.1515525088,
+  "Isp_s": 309.44125908377333,
+  "diff_vs_report_834625_pct": 0.33057375730838207
+ },
+ "11": {
+  "feasible": true,
+  "L_m": 0.2222973373040093,
+  "core_m": 0.07773471354263217,
+  "web_burnout_s": 51.47790801740225,
+  "peak_Pc_bar": 204.6448165521036,
+  "fixed_impulse_Ns(approx, Pa(t) from N=7 run)": 837530.4298626014,
+  "Isp_s": 309.49531377822603,
+  "diff_vs_report_834625_pct": 0.34809998676069925
+ },
+ "12": {
+  "feasible": true,
+  "L_m": 0.2055380066115993,
+  "core_m": 0.07886060068258835,
+  "web_burnout_s": 51.36580713524563,
+  "peak_Pc_bar": 221.56659249584942,
+  "fixed_impulse_Ns(approx, Pa(t) from N=7 run)": 837694.1057538346,
+  "Isp_s": 309.55579745679927,
+  "diff_vs_report_834625_pct": 0.3677106947579956
+ },
+ "13": {
+  "feasible": true,
+  "L_m": 0.19165731299419256,
+  "core_m": 0.0801493093996146,
+  "web_burnout_s": 51.23348509582732,
+  "peak_Pc_bar": 238.88175762418032,
+  "fixed_impulse_Ns(approx, Pa(t) from N=7 run)": 837873.5940362869,
+  "Isp_s": 309.6221243391625,
+  "diff_vs_report_834625_pct": 0.3892159529214917
+ },
+ "14": {
+  "feasible": true,
+  "L_m": 0.1800627783084862,
+  "core_m": 0.08159857278379092,
+  "web_burnout_s": 51.074660997494554,
+  "peak_Pc_bar": 256.51822993290165,
+  "fixed_impulse_Ns(approx, Pa(t) from N=7 run)": 838066.229692135,
+  "Isp_s": 309.69330961270697,
+  "diff_vs_report_834625_pct": 0.41229645407681
+ }
+}

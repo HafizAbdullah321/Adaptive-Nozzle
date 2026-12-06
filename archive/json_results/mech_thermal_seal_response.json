@@ -1,0 +1,147 @@
+{
+ "D_heat_load": {
+  "method": "Dittus-Boelter 0.023 Re^0.8 Pr^0.4 k/D with local diameter, CEA exit-state transport properties, isentropic local state; order-of-magnitude screening (typically +-30-50%)",
+  "deployed_duration_s": 52.884456972344516,
+  "stations": {
+   "root (AR0)": {
+    "h_peak_W_m2K": 3585.1577317188653,
+    "h_median_W_m2K": 2967.877814900237,
+    "Taw_median_K(code recovery 0.9)": 3660.82519514207,
+    "Taw_median_K(recovery=Pr^1/3)": 3362.833342217592,
+    "q_peak_cold_wall_MW_m2": 12.177934984811156,
+    "q_median_cold_wall_MW_m2": 9.974518536419907,
+    "Q_cold_wall_MJ_m2": 541.4461388092484,
+    "Q_wall_1200K_MJ_m2": 396.80791274114284,
+    "Q_wall_1500K_MJ_m2": 348.595170718441,
+    "Q_cold_wall_recovery_Pr13_MJ_m2": 493.7966910408387,
+    "Re_median": 675153.7926515454,
+    "gas_static_T_median_K": 2159.5627207347975
+   },
+   "mid": {
+    "h_peak_W_m2K": 3450.3255739225892,
+    "h_median_W_m2K": 834.1998102129919,
+    "Taw_median_K(code recovery 0.9)": 3635.231610445554,
+    "Taw_median_K(recovery=Pr^1/3)": 3347.3296342608483,
+    "q_peak_cold_wall_MW_m2": 11.718522319541345,
+    "q_median_cold_wall_MW_m2": 2.7822495764500528,
+    "Q_cold_wall_MJ_m2": 300.0830408980326,
+    "Q_wall_1200K_MJ_m2": 220.07877485523346,
+    "Q_wall_1500K_MJ_m2": 193.41068617430037,
+    "Q_cold_wall_recovery_Pr13_MJ_m2": 273.7694028987979,
+    "Re_median": 415628.13794211793,
+    "gas_static_T_median_K": 1903.6268737696387
+   },
+   "tip (current AR)": {
+    "h_peak_W_m2K": 3365.457884626671,
+    "h_median_W_m2K": 346.55805523855645,
+    "Taw_median_K(code recovery 0.9)": 3606.674233404501,
+    "Taw_median_K(recovery=Pr^1/3)": 3347.320255458879,
+    "q_peak_cold_wall_MW_m2": 11.396408602980804,
+    "q_median_cold_wall_MW_m2": 1.1459545916361085,
+    "Q_cold_wall_MJ_m2": 214.56816750233176,
+    "Q_wall_1200K_MJ_m2": 157.40190556948696,
+    "Q_wall_1500K_MJ_m2": 138.34648492520535,
+    "Q_cold_wall_recovery_Pr13_MJ_m2": 196.0561236411648,
+    "Re_median": 316774.4125456115,
+    "gas_static_T_median_K": 1630.3896455270703
+   }
+  }
+ },
+ "D_transient_conduction_mid_station": {
+  "aluminium-class (rho 2700, cp 900, k 170, limit ~900 K) [GENERAL] | t=1.2 mm": {
+   "hot_face_T_at_burnout_K": 3568.115029850932,
+   "back_face_T_K": 3568.2284038404687,
+   "time_to_reach_limit_s_after_deployment": 0.14999999999999997
+  },
+  "aluminium-class (rho 2700, cp 900, k 170, limit ~900 K) [GENERAL] | t=3.0 mm": {
+   "hot_face_T_at_burnout_K": 3598.4024473805976,
+   "back_face_T_K": 3598.70559968006,
+   "time_to_reach_limit_s_after_deployment": 0.3499999999999999
+  },
+  "aluminium-class (rho 2700, cp 900, k 170, limit ~900 K) [GENERAL] | t=5.0 mm": {
+   "hot_face_T_at_burnout_K": 3614.7795836114997,
+   "back_face_T_K": 3615.3085730267157,
+   "time_to_reach_limit_s_after_deployment": 0.5499999999999998
+  },
+  "steel-class (rho 7900, cp 500, k 16, limit ~1500 K) [GENERAL] | t=1.2 mm": {
+   "hot_face_T_at_burnout_K": 3583.612813887629,
+   "back_face_T_K": 3584.8814444504123,
+   "time_to_reach_limit_s_after_deployment": 0.49999999999999994
+  },
+  "steel-class (rho 7900, cp 500, k 16, limit ~1500 K) [GENERAL] | t=3.0 mm": {
+   "hot_face_T_at_burnout_K": 3611.0966855135675,
+   "back_face_T_K": 3614.7942964644058,
+   "time_to_reach_limit_s_after_deployment": 0.9499999999999997
+  },
+  "steel-class (rho 7900, cp 500, k 16, limit ~1500 K) [GENERAL] | t=5.0 mm": {
+   "hot_face_T_at_burnout_K": 3551.7835638592687,
+   "back_face_T_K": 3556.7404556677775,
+   "time_to_reach_limit_s_after_deployment": 1.0499999999999998
+  },
+  "generic non-ablating insulator (rho 1700, cp 1500, k 0.4) | t=2 mm": {
+   "hot_face_T_at_burnout_K": 3516.9643821065415,
+   "back_face_T_K": 3552.403637375247,
+   "mass_per_area_kg_m2": 3.4
+  },
+  "generic non-ablating insulator (rho 1700, cp 1500, k 0.4) | t=5 mm": {
+   "hot_face_T_at_burnout_K": 3036.9354211212476,
+   "back_face_T_K": 1727.188995570687,
+   "mass_per_area_kg_m2": 8.5
+  },
+  "generic non-ablating insulator (rho 1700, cp 1500, k 0.4) | t=10 mm": {
+   "hot_face_T_at_burnout_K": 2991.50208048304,
+   "back_face_T_K": 404.5444583067692,
+   "mass_per_area_kg_m2": 17.0
+  },
+  "generic non-ablating insulator (rho 1700, cp 1500, k 0.4) | t=20 mm": {
+   "hot_face_T_at_burnout_K": 3009.556412140304,
+   "back_face_T_K": 300.01427771581575,
+   "mass_per_area_kg_m2": 34.0
+  }
+ },
+ "D_liner_requirement": {
+  "model_liner_mass_allowance_kg": 2.2299276511791715,
+  "model_liner_areal_mass_kg_m2": 8.28998452715338,
+  "equivalent_thickness_mm_at_rho_1700": 4.876461486560811,
+  "heat_load_to_1500K_surface_MJ_m2(mid)": 193.41068617430037,
+  "ablated_mass_required_kg_m2": {
+   "H_eff 5 MJ/kg [GENERAL range]": 38.68213723486007,
+   "H_eff 10 MJ/kg [GENERAL range]": 19.341068617430036,
+   "H_eff 15 MJ/kg [GENERAL range]": 12.894045744953358
+  },
+  "allowance_over_requirement": {
+   "H_eff 5 MJ/kg": 0.21431040577774754,
+   "H_eff 10 MJ/kg": 0.4286208115554951,
+   "H_eff 15 MJ/kg": 0.6429312173332425
+  },
+  "note": "surface recession would also change the area ratio (not modelled)"
+ },
+ "E_seal_leakage_per_1mm_gap": {
+  "model": "6 longitudinal seam edges x current stroke; Cd = 0.6 [GENERAL assumption]; compressible orifice with local insert pressure vs ambient; gap height unspecified in the model",
+  "peak_leak_kg_s_per_mm_gap": 0.06371704695615439,
+  "time_of_peak_s": 26.940000000000023,
+  "peak_fraction_of_mdot_per_mm_gap": 0.012132087903854366,
+  "median_fraction_of_mdot_per_mm_gap": 0.011499926770226765,
+  "gap_mm_for_0.1pct_of_mdot_at_peak": 0.08242604306240642,
+  "gap_mm_for_1pct_of_mdot_at_peak": 0.8242604306240642,
+  "ambient_to_gas_pressure_inward_flow": "none while deployed (tip never below ambient with CEA-consistent pressure)",
+  "hot_gas_static_T_in_seam_K(median root/tip)": [
+   2159.5627207347975,
+   1630.3896455270703
+  ],
+  "seam_length_at_full_stroke_m": 2.2606229233436324,
+  "seal_geometry_in_model": "3 mm seal width and 2 mm overlap used for MASS only"
+ },
+ "F_actuator_response": {
+  "first_order_lag_tau_s": 0.005,
+  "bandwidth_3dB_Hz": 31.830988618379067,
+  "max_abs_tracking_error_frac_of_range": 3.627238086890163e-05,
+  "frac_time_error_gt_5pct": 0.0,
+  "frac_time_error_gt_20pct": 0.0,
+  "target_signal_power_fraction_above_0.5Hz": 0.010684304084179537,
+  "above_1Hz": 0.005208949747287881,
+  "above_5Hz": 0.0008238426284532846,
+  "hardware_rate_saturated_frac": 0.42097488921713444,
+  "conclusion": "the lag (32 Hz) is not limiting; tracking error comes from rate/torque limits"
+ }
+}

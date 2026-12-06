@@ -1,0 +1,323 @@
+{
+ "mode": "1dof",
+ "AR0": 15.125331569720577,
+ "dry_fixed_baseline_kg": 60.0,
+ "dry_with_hardware_kg": 65.01145709326143,
+ "maxRate_used_for_step_ramp_m2s": 0.02,
+ "shell_mass_model_kg": {
+  "15.125331569720577": 0.0,
+  "20": 0.17857314830093962,
+  "30": 0.5443513089842531,
+  "40": 0.9096744167625692,
+  "45": 1.0922205451317373,
+  "50": 1.2747067206576825,
+  "55": 1.457141745369336,
+  "60": 1.6395324575676122,
+  "70": 2.004201668073658,
+  "85": 2.550980477739431,
+  "100": 3.097550196402395
+ },
+ "mechanism_only_kg": 1.9139068968590323,
+ "cases": {
+  "step hi70.0 ts15.0": {
+   "spec": {
+    "label": "step hi70.0 ts15.0",
+    "kind": "step",
+    "hi": 70.0,
+    "ts": 15.0,
+    "dry": 65.01145709326143
+   },
+   "dry_used_kg": 65.01145709326143,
+   "apogee_km": 1263.7194439091932,
+   "impulse_Ns": 870245.6473528108,
+   "isp_s": 321.58467333035156,
+   "vmax": 4348.784188938544,
+   "v_burnout": 4345.131181111794,
+   "h_burnout_km": 93.27257959803012,
+   "picard_passes": 4,
+   "final_rel_residual": 2.2275842245298162e-05,
+   "pct_burn_separated": 0.07471823244730713,
+   "backend": "1dof_isa_sweep"
+  },
+  "step hi70.0 ts17.5": {
+   "spec": {
+    "label": "step hi70.0 ts17.5",
+    "kind": "step",
+    "hi": 70.0,
+    "ts": 17.5,
+    "dry": 65.01145709326143
+   },
+   "dry_used_kg": 65.01145709326143,
+   "apogee_km": 1264.8655396170484,
+   "impulse_Ns": 870614.0160547841,
+   "isp_s": 321.72079780170003,
+   "vmax": 4350.35523711832,
+   "v_burnout": 4346.810762988032,
+   "h_burnout_km": 93.32725546214549,
+   "picard_passes": 4,
+   "final_rel_residual": 1.5409573873912876e-05,
+   "pct_burn_separated": 0.07471823244730713,
+   "backend": "1dof_isa_sweep"
+  },
+  "step hi70.0 ts20.0": {
+   "spec": {
+    "label": "step hi70.0 ts20.0",
+    "kind": "step",
+    "hi": 70.0,
+    "ts": 20.0,
+    "dry": 65.01145709326143
+   },
+   "dry_used_kg": 65.01145709326143,
+   "apogee_km": 1262.493407850079,
+   "impulse_Ns": 869831.0869851343,
+   "isp_s": 321.431479504194,
+   "vmax": 4347.092178784915,
+   "v_burnout": 4343.338004745365,
+   "h_burnout_km": 93.21102879343165,
+   "picard_passes": 4,
+   "final_rel_residual": 1.0476448703450823e-05,
+   "pct_burn_separated": 0.07471823244730713,
+   "backend": "1dof_isa_sweep"
+  },
+  "step hi70.0 ts22.5": {
+   "spec": {
+    "label": "step hi70.0 ts22.5",
+    "kind": "step",
+    "hi": 70.0,
+    "ts": 22.5,
+    "dry": 65.01145709326143
+   },
+   "dry_used_kg": 65.01145709326143,
+   "apogee_km": 1256.834862589496,
+   "impulse_Ns": 868101.6962403018,
+   "isp_s": 320.79241217943434,
+   "vmax": 4338.972252634102,
+   "v_burnout": 4334.992503870934,
+   "h_burnout_km": 92.95208916215674,
+   "picard_passes": 4,
+   "final_rel_residual": 7.490918332850126e-06,
+   "pct_burn_separated": 0.07471823244730713,
+   "backend": "1dof_isa_sweep"
+  },
+  "step hi70.0 ts25.0": {
+   "spec": {
+    "label": "step hi70.0 ts25.0",
+    "kind": "step",
+    "hi": 70.0,
+    "ts": 25.0,
+    "dry": 65.01145709326143
+   },
+   "dry_used_kg": 65.01145709326143,
+   "apogee_km": 1248.3045499328289,
+   "impulse_Ns": 865683.8342296442,
+   "isp_s": 319.8989318532524,
+   "vmax": 4325.531006986209,
+   "v_burnout": 4322.2980067017825,
+   "h_burnout_km": 92.58786297742583,
+   "picard_passes": 4,
+   "final_rel_residual": 5.084075792195844e-06,
+   "pct_burn_separated": 0.07471823244730713,
+   "backend": "1dof_isa_sweep"
+  },
+  "step hi85.0 ts15.0": {
+   "spec": {
+    "label": "step hi85.0 ts15.0",
+    "kind": "step",
+    "hi": 85.0,
+    "ts": 15.0,
+    "dry": 65.01145709326143
+   },
+   "dry_used_kg": 65.01145709326143,
+   "apogee_km": 1275.1218414338957,
+   "impulse_Ns": 871530.4630753268,
+   "isp_s": 322.05945541707825,
+   "vmax": 4364.8025655511365,
+   "v_burnout": 4362.743460215375,
+   "h_burnout_km": 93.38476813382762,
+   "picard_passes": 4,
+   "final_rel_residual": 3.536133371183351e-05,
+   "pct_burn_separated": 0.07471823244730713,
+   "backend": "1dof_isa_sweep"
+  },
+  "step hi85.0 ts17.5": {
+   "spec": {
+    "label": "step hi85.0 ts17.5",
+    "kind": "step",
+    "hi": 85.0,
+    "ts": 17.5,
+    "dry": 65.01145709326143
+   },
+   "dry_used_kg": 65.01145709326143,
+   "apogee_km": 1278.3773769047841,
+   "impulse_Ns": 872581.5024545843,
+   "isp_s": 322.4478493797071,
+   "vmax": 4368.955517452867,
+   "v_burnout": 4367.477435342085,
+   "h_burnout_km": 93.54088029058147,
+   "picard_passes": 4,
+   "final_rel_residual": 2.3899445264515277e-05,
+   "pct_burn_separated": 0.07471823244730713,
+   "backend": "1dof_isa_sweep"
+  },
+  "step hi85.0 ts20.0": {
+   "spec": {
+    "label": "step hi85.0 ts20.0",
+    "kind": "step",
+    "hi": 85.0,
+    "ts": 20.0,
+    "dry": 65.01145709326143
+   },
+   "dry_used_kg": 65.01145709326143,
+   "apogee_km": 1277.1486945047964,
+   "impulse_Ns": 872156.3797531736,
+   "isp_s": 322.29075242038954,
+   "vmax": 4367.402303271679,
+   "v_burnout": 4365.700418968716,
+   "h_burnout_km": 93.47813665752555,
+   "picard_passes": 4,
+   "final_rel_residual": 1.5483683315977214e-05,
+   "pct_burn_separated": 0.07471823244730713,
+   "backend": "1dof_isa_sweep"
+  },
+  "step hi85.0 ts22.5": {
+   "spec": {
+    "label": "step hi85.0 ts22.5",
+    "kind": "step",
+    "hi": 85.0,
+    "ts": 22.5,
+    "dry": 65.01145709326143
+   },
+   "dry_used_kg": 65.01145709326143,
+   "apogee_km": 1271.804353432417,
+   "impulse_Ns": 870534.4170203162,
+   "isp_s": 321.69138331445197,
+   "vmax": 4360.481433148178,
+   "v_burnout": 4357.885868011046,
+   "h_burnout_km": 93.23533587666134,
+   "picard_passes": 4,
+   "final_rel_residual": 9.995766681858933e-06,
+   "pct_burn_separated": 0.07471823244730713,
+   "backend": "1dof_isa_sweep"
+  },
+  "step hi85.0 ts25.0": {
+   "spec": {
+    "label": "step hi85.0 ts25.0",
+    "kind": "step",
+    "hi": 85.0,
+    "ts": 25.0,
+    "dry": 65.01145709326143
+   },
+   "dry_used_kg": 65.01145709326143,
+   "apogee_km": 1262.926562136089,
+   "impulse_Ns": 868048.2686345099,
+   "isp_s": 320.7726689044089,
+   "vmax": 4348.465851438761,
+   "v_burnout": 4344.786887392797,
+   "h_burnout_km": 92.86080148563875,
+   "picard_passes": 4,
+   "final_rel_residual": 6.545342255465522e-06,
+   "pct_burn_separated": 0.07471823244730713,
+   "backend": "1dof_isa_sweep"
+  },
+  "step hi100.0 ts15.0": {
+   "spec": {
+    "label": "step hi100.0 ts15.0",
+    "kind": "step",
+    "hi": 100.0,
+    "ts": 15.0,
+    "dry": 65.01145709326143
+   },
+   "dry_used_kg": 65.01145709326143,
+   "apogee_km": 1282.6245100304245,
+   "impulse_Ns": 872119.1564738259,
+   "isp_s": 322.27699718223846,
+   "vmax": 4374.986953757557,
+   "v_burnout": 4374.370745646358,
+   "h_burnout_km": 93.40967388264582,
+   "picard_passes": 4,
+   "final_rel_residual": 5.101247177811722e-05,
+   "pct_burn_separated": 0.07471823244730713,
+   "backend": "1dof_isa_sweep"
+  },
+  "step hi100.0 ts17.5": {
+   "spec": {
+    "label": "step hi100.0 ts17.5",
+    "kind": "step",
+    "hi": 100.0,
+    "ts": 17.5,
+    "dry": 65.01145709326143
+   },
+   "dry_used_kg": 65.01145709326143,
+   "apogee_km": 1288.0789391342216,
+   "impulse_Ns": 873867.124253078,
+   "isp_s": 322.92292933828276,
+   "vmax": 4382.264716000786,
+   "v_burnout": 4382.264716000786,
+   "h_burnout_km": 93.66943866208858,
+   "picard_passes": 4,
+   "final_rel_residual": 3.365978426130788e-05,
+   "pct_burn_separated": 0.07471823244730713,
+   "backend": "1dof_isa_sweep"
+  },
+  "step hi100.0 ts20.0": {
+   "spec": {
+    "label": "step hi100.0 ts20.0",
+    "kind": "step",
+    "hi": 100.0,
+    "ts": 20.0,
+    "dry": 65.01145709326143
+   },
+   "dry_used_kg": 65.01145709326143,
+   "apogee_km": 1288.1060354818067,
+   "impulse_Ns": 873819.609612486,
+   "isp_s": 322.90537110030743,
+   "vmax": 4382.31988377747,
+   "v_burnout": 4382.31988377747,
+   "h_burnout_km": 93.66324078683843,
+   "picard_passes": 4,
+   "final_rel_residual": 2.1165808913741344e-05,
+   "pct_burn_separated": 0.07471823244730713,
+   "backend": "1dof_isa_sweep"
+  },
+  "step hi100.0 ts22.5": {
+   "spec": {
+    "label": "step hi100.0 ts22.5",
+    "kind": "step",
+    "hi": 100.0,
+    "ts": 22.5,
+    "dry": 65.01145709326143
+   },
+   "dry_used_kg": 65.01145709326143,
+   "apogee_km": 1283.2104687368883,
+   "impulse_Ns": 872336.2896627487,
+   "isp_s": 322.35723510797965,
+   "vmax": 4375.71147341559,
+   "v_burnout": 4375.211765859599,
+   "h_burnout_km": 93.44132238598607,
+   "picard_passes": 4,
+   "final_rel_residual": 1.3229335163416999e-05,
+   "pct_burn_separated": 0.07471823244730713,
+   "backend": "1dof_isa_sweep"
+  },
+  "step hi100.0 ts25.0": {
+   "spec": {
+    "label": "step hi100.0 ts25.0",
+    "kind": "step",
+    "hi": 100.0,
+    "ts": 25.0,
+    "dry": 65.01145709326143
+   },
+   "dry_used_kg": 65.01145709326143,
+   "apogee_km": 1274.179351618289,
+   "impulse_Ns": 869825.8242309184,
+   "isp_s": 321.42953474170025,
+   "vmax": 4364.15105606268,
+   "v_burnout": 4361.974661332816,
+   "h_burnout_km": 93.06314732427667,
+   "picard_passes": 4,
+   "final_rel_residual": 8.453146989411462e-06,
+   "pct_burn_separated": 0.07471823244730713,
+   "backend": "1dof_isa_sweep"
+  }
+ }
+}

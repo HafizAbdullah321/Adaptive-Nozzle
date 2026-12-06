@@ -1,0 +1,510 @@
+1206c1206,1207
+<                           "lookahead": True, "skirt_areal_density": 8.5}
+---
+>                           "lookahead": True, "skirt_areal_density": 8.5,
+>                           "ve_eff": 1.0}
+1212c1213,1214
+<            "controlLookahead": "lookahead", "skirtArealDensity": "skirt_areal_density"}
+---
+>            "controlLookahead": "lookahead", "skirtArealDensity": "skirt_areal_density",
+>            "nozzleVeEfficiency": "ve_eff"}
+1465c1467
+<         Ve[i] = m * math.sqrt(gamma * R * Tc * isentropic_temperature_ratio(m, gamma))
+---
+>         Ve[i] = m * math.sqrt(gamma * R * Tc * isentropic_temperature_ratio(m, gamma)) * NOZZLE_MODEL.get("ve_eff", 1.0)   # v4-evidence: efficiency factor, default 1.0
+1477c1479
+<                 Ve_s = m_s * math.sqrt(g_s * R_s * T_s * isentropic_temperature_ratio(m_s, g_s))
+---
+>                 Ve_s = m_s * math.sqrt(g_s * R_s * T_s * isentropic_temperature_ratio(m_s, g_s)) * NOZZLE_MODEL.get("ve_eff", 1.0)
+1486c1488
+<                 Ve_s = m_s * math.sqrt(gamma * R * Tc * isentropic_temperature_ratio(m_s, gamma))
+---
+>                 Ve_s = m_s * math.sqrt(gamma * R * Tc * isentropic_temperature_ratio(m_s, gamma)) * NOZZLE_MODEL.get("ve_eff", 1.0)
+1684c1686,1687
+<                    "At": 0.0008, "Tc": 2860.0, "gamma": 1.2, "gasConst": 300.0, "diameter": 0.35, "isp": 230.0}
+---
+>                    "At": 0.0008, "Tc": 2860.0, "gamma": 1.2, "gasConst": 300.0, "diameter": 0.35, "isp": 230.0,
+>                    "fixed_N": None}   # v4-evidence: motorGrainCount pins the BATES grain count (None = legacy first-call lock)
+1689c1692,1693
+<                  "At": "At", "Tc": "Tc", "gamma": "gamma", "gasConst": "gasConst", "diameter": "diameter", "isp": "isp"}
+---
+>                  "At": "At", "Tc": "Tc", "gamma": "gamma", "gasConst": "gasConst", "diameter": "diameter", "isp": "isp",
+>                  "motorGrainCount": "fixed_N"}
+1769a1774,1775
+>         if cfg.get("fixed_N"):                      # v4-evidence: an explicit pin overrides the first-call lock
+>             n_candidates = [int(cfg["fixed_N"])]
+10175a10182,10620
+> # =============================================================================
+> # SECTION 10 -- EVIDENCE AUDIT (v4-evidence; ADDITIVE: reporting, classification and NEW independent checks only)
+> # Nothing above this section was modified: no physics, parameter, existing check or existing result changes.
+> # Purpose: say, for every check, what KIND of evidence it is, and keep any NEW independent validation cases
+> # (origin "NEW_INDEPENDENT") strictly separate from the existing suite. A component is never reported as
+> # VALIDATED on the strength of passing tests: that needs reference-data (REF) or hardware (HW) evidence, and
+> # none exists in this repository.
+> # =============================================================================
+> EVIDENCE_CLASSES = {
+>     "SW": "Software unit or regression test",
+>     "INT": "Internal conservation or numerical-consistency check",
+>     "ANA": "Comparison against an independent analytical solution",
+>     "REF": "Comparison against published experimental or trusted reference data",
+>     "HW": "Hardware experiment",
+>     "UNV": "Unvalidated model prediction",
+> }
+> 
+> # First matching keyword wins; unmatched checks default to SW. (keyword, class, note). Notes flag checks that cannot
+> # meaningfully fail. No existing check is ANA or REF: none compares against an external solution or data.
+> _EVIDENCE_RULES = (
+>     ("No hidden propellant-mass adjustment", "SW", "hard-coded True: cannot fail"),
+>     ("severity tracked for both nozzles", "SW", "hard-coded True: cannot fail"),
+>     ("dynamic pressure (Max-Q) diagnostics recorded", "SW", "hard-coded True: cannot fail"),
+>     ("No negative propellant mass", "SW", "tests the sizing inputs only"),
+>     ("total propellant mass expelled equals the grain mass", "INT", "true by construction (mdot is rescaled to the grain mass)"),
+>     ("RAW (pre-normalisation) mass out", "INT", "non-circular mass balance"),
+>     ("BATES motor: Pc(t) follows", "INT", "two solutions of the same model; does not test the burn-rate law or propellant"),
+>     ("BATES motor: chamber pressure responds", "INT", "same model, same equation"),
+>     ("Derived AR0", "INT", "restates how AR0 was derived"),
+>     ("Exhaust velocity never exceeds", "SW", "range check"),
+>     ("bounded within physical range", "SW", "wide envelope: a ~20% error would pass"),
+>     ("Dynamic Cf stays", "SW", "wide envelope"),
+>     ("Van Driest II", "INT", "limit/trend of a formula implemented in the same file"),
+>     ("Parity test", "SW", "verifies both branches share one implementation, not that the physics is right"),
+>     ("Schmucker", "SW", "implementation matches its own criterion"),
+>     ("Lookahead", "SW", "function-level test on synthetic inputs"),
+>     ("Max-Q", "SW", "function-level test on synthetic inputs"),
+>     ("Picard coupling converged", "INT", "numerical convergence of the coupled loop"),
+>     ("trajectory backend", "SW", ""),
+>     ("gravity equals the shared", "INT", "backend parity: both backends use one gravity model"),
+>     ("Burn-window mean thrust", "INT", "post-processing arithmetic"),
+>     ("Regional propellant masses", "INT", "post-processing arithmetic"),
+>     ("I_total", "INT", "post-processing arithmetic"),
+>     ("dI_total", "INT", "post-processing arithmetic"),
+> )
+> 
+> 
+> def classify_evidence(name: str):
+>     """(evidence class, note) of one existing check, by name. Never returns ANA/REF/HW for the existing suite."""
+>     for key, cls, note in _EVIDENCE_RULES:
+>         if key in name:
+>             return cls, note
+>     return "SW", ""
+> 
+> 
+> def component_status(has_reference_data: bool, has_hardware: bool, has_analytic: bool, internally_consistent: bool) -> str:
+>     """VALIDATED only with reference-data or hardware evidence. Passing tests alone can never give it."""
+>     if has_hardware or has_reference_data:
+>         return "VALIDATED (against reference data or hardware)"
+>     if has_analytic:
+>         return "VERIFIED against analytic solution (not validated against data)"
+>     if internally_consistent:
+>         return "INTERNALLY CONSISTENT (unvalidated)"
+>     return "UNVALIDATED"
+> 
+> 
+> def _independent_atmosphere_layers(h_geopot_m: float):
+>     """Independent USSA-76 (0-86 km) from the published layer definitions: base temperatures and lapse rates plus
+>     hydrostatic balance. Constants: g0 9.80665, R* 8.31432, M0 28.9644 g/mol, sea level 288.15 K and 101325 Pa."""
+>     g0, rstar, m0 = 9.80665, 8.31432, 28.9644e-3
+>     r_air = rstar / m0
+>     layers = ((0.0, -6.5e-3), (11000.0, 0.0), (20000.0, 1.0e-3), (32000.0, 2.8e-3), (47000.0, 0.0),
+>               (51000.0, -2.8e-3), (71000.0, -2.0e-3))
+>     tb, pb = 288.15, 101325.0
+>     for i, (hb, lapse) in enumerate(layers):
+>         ht = layers[i + 1][0] if i + 1 < len(layers) else 84852.0
+>         dh = min(h_geopot_m, ht) - hb
+>         if lapse == 0.0:
+>             tn, pn = tb, pb * math.exp(-g0 * dh / (r_air * tb))
+>         else:
+>             tn = tb + lapse * dh
+>             pn = pb * (tn / tb) ** (-g0 / (r_air * lapse))
+>         if h_geopot_m <= ht:
+>             return tn, pn, pn / (r_air * tn)
+>         tb, pb = tn, pn
+>     return tb, pb, pb / (r_air * tb)
+> 
+> 
+> def run_independent_analytic_checks(result: Optional[dict] = None, atm_tables: Optional[dict] = None) -> list:
+>     """NEW independent checks (origin 'NEW_INDEPENDENT', class ANA). Kept separate from run_validation_checks.
+>     Each compares the simulator's implementation with a DIFFERENT derivation of the same published relation.
+>     `atm_tables` (keys z_km, T, p, rho) lets a test substitute a corrupted table to show the check can fail."""
+>     from scipy.optimize import brentq
+>     checks = []
+> 
+>     def add(cid, name, ok, detail):
+>         checks.append({"id": cid, "name": name, "passed": bool(ok), "detail": detail, "class": "ANA", "origin": "NEW_INDEPENDENT"})
+> 
+>     # N1: isentropic area-Mach and pressure ratio vs continuity-based re-derivation + root finding
+>     worst, n = 0.0, 0
+>     for g in (1.1, 1.2, 1.25, 1.4):
+>         for ar in (2.0, 6.48, 15.0, 50.0, 100.0):
+>             mc = solve_exit_mach(ar, g)
+>             mi = brentq(lambda M: (1.0 / M) * ((2.0 / (g + 1.0)) * (1.0 + 0.5 * (g - 1.0) * M * M)) ** ((g + 1.0) / (2.0 * (g - 1.0))) - ar,
+>                         1.0000001, 80.0)
+>             t_ratio = 1.0 / (1.0 + 0.5 * (g - 1.0) * mi * mi)
+>             rho_ratio = t_ratio ** (1.0 / (g - 1.0))
+>             ar_cont = ((2.0 / (g + 1.0)) ** (1.0 / (g - 1.0)) * math.sqrt(2.0 / (g + 1.0))) / (rho_ratio * mi * math.sqrt(t_ratio))
+>             worst = max(worst, abs(mc / mi - 1.0), abs(ar_cont / ar - 1.0),
+>                         abs(isentropic_pressure_ratio(mc, g) / t_ratio ** (g / (g - 1.0)) - 1.0))
+>             n += 1
+>     m2 = solve_exit_mach(2.0, 1.4)
+>     pr2 = isentropic_pressure_ratio(2.0, 1.4)
+>     add("N1", "Isentropic A/A*-M and p/p0 relations equal an independent continuity/root-finding derivation (gamma 1.1-1.4, A/A* 2-100)",
+>         worst < 1e-8 and abs(m2 / 2.197 - 1.0) < 5e-4 and abs(pr2 / 0.1278 - 1.0) < 5e-4,
+>         f"max rel. deviation {worst:.2e} over {n} cases; gamma=1.4: M(A/A*=2)={m2:.4f} (textbook 2.197), p/p0(M=2)={pr2:.4f} (textbook 0.1278)")
+> 
+>     # N2: embedded USSA-76 nodes below 84 km vs the analytic layer definition (geometric -> geopotential altitude)
+>     t = atm_tables or {"z_km": _USSA76_Z_KM, "T": _USSA76_T_K, "p": _USSA76_P_PA, "rho": _USSA76_RHO}
+>     r0 = 6356766.0
+>     dp = drho = dT = 0.0
+>     n_nodes = 0
+>     for zk, tt, pp, rr in zip(t["z_km"], t["T"], t["p"], t["rho"]):
+>         if zk * 1000.0 > 84000.0:
+>             break
+>         ta, pa, ra = _independent_atmosphere_layers(r0 * zk * 1000.0 / (r0 + zk * 1000.0))
+>         dp, drho, dT = max(dp, abs(pp / pa - 1.0)), max(drho, abs(rr / ra - 1.0)), max(dT, abs(tt - ta))
+>         n_nodes += 1
+>     add("N2", "Embedded USSA-76 table nodes (0-84 km) equal the analytic USSA-76 layer formulas",
+>         n_nodes > 50 and dp < 5e-5 and drho < 5e-5 and dT < 0.05,
+>         f"{n_nodes} nodes: max |dp/p| {dp:.2e}, max |drho/rho| {drho:.2e}, max |dT| {dT:.3f} K. NOT tested: interpolation between nodes, "
+>         f"values above 86 km, the exponential continuation above 1000 km (outside USSA-76)")
+> 
+>     # N3: modified-Newtonian Cp,max limit and normal-shock route vs the code's Rayleigh-pitot expression
+>     g = _CD_GAMMA_AIR
+>     lim_analytic = (4.0 / (g + 1.0)) * ((g + 1.0) ** 2 / (4.0 * g)) ** (g / (g - 1.0))
+>     dev = abs(float(_cp_max_newtonian(1.0e6)) / lim_analytic - 1.0)
+>     for M in (1.5, 2.0, 5.0, 10.0):
+>         m2sq = ((g - 1.0) * M * M + 2.0) / (2.0 * g * M * M - (g - 1.0))
+>         p2_p1 = 1.0 + 2.0 * g / (g + 1.0) * (M * M - 1.0)
+>         p02_p1 = p2_p1 * (1.0 + 0.5 * (g - 1.0) * m2sq) ** (g / (g - 1.0))
+>         cp_ns = 2.0 / (g * M * M) * (p02_p1 - 1.0)
+>         dev = max(dev, abs(float(_cp_max_newtonian(M)) / cp_ns - 1.0))
+>     add("N3", "Stagnation Cp,max (hypersonic drag formula) equals the normal-shock derivation and its M->inf limit",
+>         dev < 1e-6, f"max rel. deviation {dev:.2e}; M->inf limit {lim_analytic:.4f} (gamma 1.4). This checks the formula only, NOT the Cd(M) curve against data")
+> 
+>     # N4: coast phase = vacuum inverse-square energy solution from the burnout state (needs a result)
+>     if result is not None:
+>         try:
+>             ds = result["dataset"]
+>             tb = float(ds["time"][-1])
+>             mu = G0 * EARTH_RADIUS_M ** 2
+>             for side in ("fixed", "adaptive"):
+>                 fl = result[side]["flight"]
+>                 alt_b = float(np.interp(tb, fl["t"], fl["altitude"]))
+>                 v_b = float(np.interp(tb, fl["t"], fl["velocity"]))
+>                 r_b = EARTH_RADIUS_M + alt_b
+>                 inv = 1.0 / r_b - v_b * v_b / (2.0 * mu)
+>                 apo_energy = (1.0 / inv - EARTH_RADIUS_M) if inv > 0 else float("inf")
+>                 apo_sim = float(result[side]["apogee"])
+>                 one_dof = str(result["backends"][side]).startswith("1dof")
+>                 dev_pct = 100.0 * (apo_sim / apo_energy - 1.0)
+>                 # 1-DOF is vertical: must match to <0.5%. 6-DOF has horizontal velocity: energy apogee is an upper bound.
+>                 ok = (abs(dev_pct) < 0.5) if one_dof else (apo_sim <= apo_energy * 1.005)
+>                 add(f"N4-{side}", f"Coast from burnout ({side}) agrees with the vacuum inverse-square energy solution",
+>                     ok, f"simulated apogee {apo_sim / 1e3:.1f} km, energy apogee from burnout state {apo_energy / 1e3:.1f} km ({dev_pct:+.3f}%), "
+>                         f"backend {result['backends'][side]}. Says nothing about whether the burnout state is right")
+>         except Exception as _e:   # visible, never silent
+>             add("N4", "Coast-phase energy check executed", False, f"{type(_e).__name__}: {_e}")
+>     return checks
+> 
+> 
+> def _textbook_cf_ideal(gamma: float, eps: float, pa_over_pc: float):
+>     """Ideal thrust coefficient from the classical textbook relations (independent of the simulator's mdot*Ve + (Pe-Pa)Ae form):
+>     eps(pr) = (2/(g+1))^(1/(g-1)) pr^(-1/g) / sqrt((g+1)/(g-1) (1 - pr^((g-1)/g))),  pr = Pe/Pc,
+>     CF = sqrt(2 g^2/(g-1) (2/(g+1))^((g+1)/(g-1)) (1 - pr^((g-1)/g))) + (pr - Pa/Pc) eps."""
+>     from scipy.optimize import brentq
+>     g = gamma
+>     crit = (2.0 / (g + 1.0)) ** (g / (g - 1.0))
+>     eps_of = lambda pr: ((2.0 / (g + 1.0)) ** (1.0 / (g - 1.0)) * pr ** (-1.0 / g)) / math.sqrt((g + 1.0) / (g - 1.0) * (1.0 - pr ** ((g - 1.0) / g)))
+>     pr = brentq(lambda x: eps_of(x) - eps, 1e-14, crit * (1.0 - 1e-12), xtol=1e-16, rtol=1e-14)
+>     cf = math.sqrt(2.0 * g * g / (g - 1.0) * (2.0 / (g + 1.0)) ** ((g + 1.0) / (g - 1.0)) * (1.0 - pr ** ((g - 1.0) / g))) + (pr - pa_over_pc) * eps
+>     return cf, pr
+> 
+> 
+> def run_extended_independent_checks(result: Optional[dict] = None, params: Optional[dict] = None) -> list:
+>     """More NEW independent checks (origin NEW_INDEPENDENT). N5: the simulator's attached-flow thrust equals the textbook thrust
+>     coefficient relation. N6: the CEA-grid spline reproduces direct RocketCEA calls at OFF-grid points (interpolation fidelity; it
+>     does not test CEA against a real propellant)."""
+>     checks = []
+> 
+>     def add(cid, name, ok, detail, cls="ANA"):
+>         checks.append({"id": cid, "name": name, "passed": bool(ok), "detail": detail, "class": cls, "origin": "NEW_INDEPENDENT"})
+> 
+>     if THERMO is None:
+>         return checks
+>     # N5: attached ideal thrust vs textbook CF (separation off; frictionless terms momentum + pressure)
+>     at = 0.01
+>     worst, n = 0.0, 0
+>     saved = dict(NOZZLE_MODEL)
+>     try:
+>         NOZZLE_MODEL.update({"separation": "off"})
+>         for pc in (40e5, 80e5, 120e5):
+>             for eps in (5.0, 15.0, 60.0):
+>                 for pa in (101325.0, 20e3, 1e3):
+>                     g, R, tc = (float(x) for x in THERMO.props(pc, eps))
+>                     gam_fn = math.sqrt(g) * (2.0 / (g + 1.0)) ** ((g + 1.0) / (2.0 * (g - 1.0)))
+>                     cstar = math.sqrt(R * tc) / gam_fn
+>                     mdot = pc * at / cstar
+>                     st = compute_variable_nozzle_state([mdot], [pa], [eps * at], at, [pc], tc, R, g)
+>                     f_code = float(st["momentumThrust"][0] + st["pressureThrust"][0])
+>                     cf, _ = _textbook_cf_ideal(g, eps, pa / pc)
+>                     worst = max(worst, abs(f_code / (cf * pc * at) - 1.0))
+>                     n += 1
+>     finally:
+>         NOZZLE_MODEL.clear(); NOZZLE_MODEL.update(saved)
+>     add("N5", "Attached-flow thrust equals the textbook thrust-coefficient relation CF*Pc*At (Pc 40-120 bar, eps 5-60, Pa 1 kPa-1 atm)",
+>         worst < 1e-6, f"max rel. deviation {worst:.2e} over {n} cases (gamma, R, Tc from the CEA grid; mdot from the analytic c*). "
+>                       f"Tests the nozzle-state equations only; says nothing about whether the CEA gas properties match a real propellant")
+>     # N6: spline vs direct RocketCEA at off-grid points
+>     try:
+>         import hashlib
+>         from rocketcea.cea_obj import CEA_Obj, add_new_propellant
+>         pname = "EVID_PROP_" + hashlib.md5(THERMO.card.encode()).hexdigest()[:10]
+>         add_new_propellant(pname, THERMO.card)
+>         cea = CEA_Obj(propName=pname)
+>         dv = dc = dtc = 0.0
+>         pts = ((37.0, 7.3), (63.0, 22.0), (110.0, 3.5), (145.0, 60.0), (9.0, 12.0))
+>         for pc_bar, eps in pts:
+>             psia = pc_bar * _PSI_PER_BAR
+>             ivac, cstar_fts, tc_r = cea.get_IvacCstrTc(Pc=psia, eps=eps)
+>             pe_pc = 1.0 / float(cea.get_PcOvPe(Pc=psia, eps=eps))
+>             cstar_ms = float(cstar_fts) * _FT_TO_M
+>             ve_cea = G0 * float(ivac) - pe_pc * eps * cstar_ms
+>             g, R, tc = (float(x) for x in THERMO.props(pc_bar * 1e5, eps))
+>             m = solve_exit_mach(eps, g)
+>             ve_model = m * math.sqrt(g * R * tc * isentropic_temperature_ratio(m, g))
+>             dv = max(dv, abs(ve_model / ve_cea - 1.0))
+>             dc = max(dc, abs(THERMO.cstar(pc_bar * 1e5) / cstar_ms - 1.0))
+>             dtc = max(dtc, abs(tc / (float(tc_r) * _RANKINE_TO_K) - 1.0))
+>         add("N6", "CEA-grid spline reproduces direct RocketCEA exhaust velocity, c* and Tc at off-grid (Pc, eps) points",
+>             max(dv, dc, dtc) < 0.01, f"max rel. deviation: Ve {dv:.2e}, c* {dc:.2e}, Tc {dtc:.2e} over {len(pts)} points. Interpolation fidelity only; "
+>             f"the propellant card is assumed and CEA is not compared with measurements", cls="INT")
+>     except Exception as _e:
+>         add("N6", "Direct RocketCEA comparison executed", False, f"{type(_e).__name__}: {_e}", cls="INT")
+>     return checks
+> 
+> 
+> def run_stage1_verification_checks(result: dict, params: dict) -> list:
+>     """Stage 1 of the validation plan (verify units, mass balance, thrust integration), independent of the code's own integration
+>     idiom. V1: impulse by trapezoid vs Simpson vs the reported impulse. V2: propellant mass by Simpson vs the sizing mass.
+>     V3: momentum balance. Burnout speed cannot exceed the thrust-only velocity gain integral(F/m dt); for the vertical 1-DOF backend
+>     the remainder must also be at least the gravity loss integral(g dt) (i.e. drag loss >= 0)."""
+>     from scipy.integrate import simpson
+>     checks = []
+> 
+>     def add(cid, name, ok, detail):
+>         checks.append({"id": cid, "name": name, "passed": bool(ok), "detail": detail, "class": "INT", "origin": "NEW_INDEPENDENT"})
+> 
+>     ds = result["dataset"]
+>     t = np.asarray(ds["time"], dtype=np.float64)
+>     mdot = np.asarray(ds["massFlowRate"], dtype=np.float64)
+>     m_prop = params["impulse"] / (params["isp"] * G0)
+>     dev_rule = dev_rep = 0.0
+>     for side, key in (("fixed", "impulseFixed"), ("adaptive", "impulseAdaptive")):
+>         F = np.asarray(ds[f"{side}TotalThrust"], dtype=np.float64)
+>         i_tr, i_si = float(np.trapezoid(F, t)) if hasattr(np, "trapezoid") else float(np.trapz(F, t)), float(simpson(F, x=t))
+>         dev_rule = max(dev_rule, abs(i_tr / i_si - 1.0))
+>         dev_rep = max(dev_rep, abs(i_tr / float(result[key]) - 1.0))
+>     add("V1", "Impulse: trapezoid and Simpson agree on the non-uniform grid, and equal the reported impulse", dev_rule < 1e-4 and dev_rep < 1e-6,
+>         f"max rel. difference trapezoid vs Simpson {dev_rule:.2e}; trapezoid vs reported impulse {dev_rep:.2e}")
+>     m_tr = float(np.trapezoid(mdot, t)) if hasattr(np, "trapezoid") else float(np.trapz(mdot, t))
+>     m_si = float(simpson(mdot, x=t))
+>     add("V2", "Propellant mass: integral of mdot (trapezoid and Simpson) equals the sizing mass impulse/(Isp g0)",
+>         abs(m_tr / m_prop - 1.0) < 2e-3 and abs(m_si / m_prop - 1.0) < 2e-3,
+>         f"trapezoid {m_tr:.4f} kg, Simpson {m_si:.4f} kg, sizing {m_prop:.4f} kg (rel. {m_tr / m_prop - 1.0:+.2e})")
+>     burned = np.concatenate([[0.0], np.cumsum(0.5 * (mdot[1:] + mdot[:-1]) * np.diff(t))])
+>     act = float(result.get("actuatorMass", 0.0))
+>     ok_all, notes = True, []
+>     for side, dry in (("fixed", float(params["dryMass"])), ("adaptive", float(params["dryMass"]) + act)):
+>         F = np.asarray(ds[f"{side}TotalThrust"], dtype=np.float64)
+>         m = dry + np.clip(m_prop - burned, 0.0, m_prop)
+>         dv_thrust = float(np.trapezoid(F / m, t)) if hasattr(np, "trapezoid") else float(np.trapz(F / m, t))
+>         fl = result[side]["flight"]
+>         tb = float(t[-1])
+>         v_b = float(np.interp(tb, fl["t"], fl["velocity"]))
+>         alt = np.interp(t, fl["t"], fl["altitude"])
+>         g_loss = float(np.trapezoid(np.array([gravity_at(h) for h in alt]), t)) if hasattr(np, "trapezoid") else float(np.trapz(np.array([gravity_at(h) for h in alt]), t))
+>         one_dof = str(result["backends"][side]).startswith("1dof")
+>         drag_loss = dv_thrust - g_loss - v_b
+>         ok = (v_b <= dv_thrust * 1.001) and (drag_loss >= -1e-3 * dv_thrust if one_dof else True)
+>         ok_all &= ok
+>         notes.append(f"{side}: thrust-only dv {dv_thrust:.1f} m/s, burnout speed {v_b:.1f}, gravity loss {g_loss:.1f}, residual drag loss {drag_loss:.1f} m/s"
+>                      + ("" if one_dof else " (6-DOF: residual includes tilt effects)"))
+>     add("V3", "Momentum balance: burnout speed <= integral(F/m dt); on the vertical 1-DOF backend the residual is a non-negative drag loss",
+>         ok_all, "; ".join(notes))
+>     return checks
+> 
+> 
+> def audit_actuator_dimensional_consistency(params: dict, ar0: float, armax: float) -> list:
+>     """D1: the flight actuator converts exit-area rate to insert stroke rate with totalPanelArea/stroke (actuator_feasibility.py).
+>     The exit area changes with stroke as dAe/ds, obtained here by differentiating the code's OWN AR->stroke map (and analytically,
+>     2 pi r sin(alpha)). A ratio far from 1 means stroke-rate, shaft speed and power are mis-scaled. Diagnostic only: nothing is changed."""
+>     out = []
+>     at = float(params["at"] if "at" in params else params["At"])
+>     alpha = math.radians(float(params.get("skirtHalfAngleDeg", 15.0)))
+>     rows, worst = [], 1.0
+>     for ar in np.linspace(ar0 * 1.3, armax, 5):
+>         h = 1e-3 * ar
+>         s = lambda a: compute_three_insert_geometry(params, ar0, a)["slantStrokeM"]
+>         d_num = at * 2.0 * h / (s(ar + h) - s(ar - h))
+>         r = math.sqrt(ar * at / math.pi)
+>         d_ana = 2.0 * math.pi * r * math.sin(alpha)
+>         g = compute_three_insert_geometry(params, ar0, ar)
+>         code = g["totalPanelAreaM2"] / g["slantStrokeM"]
+>         worst = max(worst, code / d_num, d_num / code)
+>         rows.append(f"AR {ar:.0f}: code {code:.4f} vs true dAe/ds {d_num:.4f} (analytic {d_ana:.4f}) m = x{code / d_num:.2f}")
+>     out.append({"id": "D1", "name": "Flight-actuator area-rate to stroke-rate conversion equals dAe/ds of the model's own geometry", "passed": worst < 1.05,
+>                 "detail": "FINDING (diagnostic, flight model unchanged): " + "; ".join(rows) + ". A factor above 1 makes the required stroke rate, shaft speed and power too small by that factor",
+>                 "class": "ANA", "origin": "NEW_INDEPENDENT"})
+>     return out
+> 
+> 
+> def build_evidence_audit(validation: dict, regime_valid: dict, physics_audit: list, independent: list) -> dict:
+>     """Evidence matrix over the EXISTING checks (classified by name) plus the NEW independent checks, kept apart."""
+>     rows = []
+>     for c in validation["checks"]:
+>         cls, note = classify_evidence(c["name"])
+>         rows.append({"source": "run_validation_checks", "name": c["name"], "passed": c["passed"], "class": cls, "note": note})
+>     for c in regime_valid["checks"]:
+>         cls, note = classify_evidence(c["name"])
+>         rows.append({"source": "validate_ar_regime_analysis", "name": c["name"], "passed": c["ok"], "class": cls, "note": note})
+>     counts = {k: 0 for k in EVIDENCE_CLASSES}
+>     for r in rows:
+>         counts[r["class"]] += 1
+>     st = {it["name"]: it["status"] for it in physics_audit}
+>     has_ref = st.get("Reference-data comparison", "NOT_DONE") != "NOT_DONE"
+>     has_hw = st.get("Experimental validation", "NOT_DONE") != "NOT_DONE"
+>     ind = {c["id"].split("-")[0]: c["passed"] for c in independent}
+>     ind_all = lambda k: all(c["passed"] for c in independent if c["id"].startswith(k))
+>     cannot_fail = [r["name"] for r in rows if "cannot fail" in r["note"] or "by construction" in r["note"]]
+>     components = [
+>         ("Isentropic relations", component_status(has_ref, has_hw, ind_all("N1"), True)),
+>         ("Atmosphere below 86 km (table nodes)", component_status(has_ref, has_hw, ind_all("N2"), True)),
+>         ("Hypersonic drag formula (Cp,max only)", component_status(has_ref, has_hw, ind_all("N3"), True)),
+>         ("Coast integration from burnout", component_status(has_ref, has_hw, ind_all("N4"), True)),
+>         ("Nozzle ideal-thrust equations (CF relation)", component_status(has_ref, has_hw, ind_all("N5"), True)),
+>         ("CEA-grid interpolation vs direct RocketCEA (interpolation only)", component_status(has_ref, has_hw, False, ind_all("N6"))),
+>         ("Impulse integration, mass balance, momentum balance (independent re-integration)", component_status(has_ref, has_hw, False, ind_all("V"))),
+>         ("Motor and thermochemistry (assumed propellant, burn rate, ideal CEA)", component_status(has_ref, has_hw, False, True)),
+>         ("Nozzle loss and separation (Schmucker, Van Driest II)", component_status(has_ref, has_hw, False, True)),
+>         ("Aerodynamics: Cd(M) build-up", component_status(has_ref, has_hw, False, True)),
+>         ("Adaptive actuator and mechanism" + (" (unit-conversion finding D1 flagged)" if not ind_all("D1") else ""), component_status(has_ref, has_hw, False, False)),
+>         ("Coupled system: absolute apogee", component_status(has_ref, has_hw, False, True)),
+>     ]
+>     return {"rows": rows, "counts": counts, "independent": independent, "referenceDataComparisonDone": has_ref,
+>             "hardwareExperimentDone": has_hw, "cannotFailOrByConstruction": cannot_fail, "components": components,
+>             "independentAllPassed": all(c["passed"] for c in independent)}
+> 
+> 
+> EVIDENCE_REPORT_TIERS = (
+>     ("Working simulation prototype", "supported", "runs end to end and produces the fixed-vs-adaptive comparison"),
+>     ("Internal verification", "supported, with limits", "software, conservation and consistency checks pass; backend agreement shows integrator consistency only"),
+>     ("Independent model validation", "partial", "only the analytic cases listed under NEW independent checks; NOT motor, nozzle-loss, aerodynamic or actuator models"),
+>     ("Experimental demonstration", "not supported", "no reference-data comparison and no hardware experiment exist"),
+> )
+> 
+> EVIDENCE_CLAIMS_TO_QUALIFY = (
+>     "Withdraw until evidence exists: any statement that thrust, Isp, chamber pressure, impulse or apogee is validated or physically verified.",
+>     "Withdraw: absolute apogees as predictions (they are model outputs under assumed propellant, drag and atmosphere models).",
+>     "Withdraw: 'backend agreement confirms the physics' (both backends share thrust, atmosphere, Cd table and gravity).",
+>     "Withdraw: the passing test count as evidence of physical correctness (the suite passed while known defects existed).",
+>     "Withdraw: actuator feasibility PASS from the static screening model; the flight model gives FAIL and the two are inconsistent.",
+>     "Withdraw: thermal and structural screening margins (they compare assumed numbers).",
+>     "Qualify: the fixed-vs-adaptive gain is conditional on unvalidated motor, aerodynamic, friction and separation models and on an actuator that fails its torque criterion.",
+>     "Qualify: delivered Isp is ideal equilibrium CEA for an assumed propellant with no efficiency factors.",
+>     "Qualify: atmosphere above 1000 km is an extrapolation outside USSA-76 (negligible effect on apogee; the 85-150 km density near burnout is the real exposure).",
+> )
+> 
+> 
+> def print_evidence_audit(audit: dict) -> None:
+>     print("14b. EVIDENCE AUDIT (what kind of evidence each check is; added in v4-evidence, existing results unchanged)")
+>     print("    Existing checks by evidence class:")
+>     for k, label in EVIDENCE_CLASSES.items():
+>         if k == "UNV":
+>             continue
+>         print(f"      {k:<4}{audit['counts'][k]:>4}  {label}")
+>     print(f"    Existing checks that are hard-coded or true by construction (cannot meaningfully fail): {len(audit['cannotFailOrByConstruction'])}")
+>     print(f"    Reference-data comparison done: {'YES' if audit['referenceDataComparisonDone'] else 'NO'}; "
+>           f"hardware experiment done: {'YES' if audit['hardwareExperimentDone'] else 'NO'}")
+>     print("    NEW independent analytic checks (origin NEW_INDEPENDENT; separate from the suite above):")
+>     for c in audit["independent"]:
+>         print(f"      [{'PASS' if c['passed'] else 'FAIL'}] {c['id']}: {c['name']} -- {c['detail']}")
+>     print("    Component status (VALIDATED requires reference data or hardware; passing tests never suffices):")
+>     for comp, status in audit["components"]:
+>         print(f"      {comp}: {status}")
+>     print("    Report-language tiers:")
+>     for tier, status, why in EVIDENCE_REPORT_TIERS:
+>         print(f"      {tier}: {status} ({why})")
+>     print("    Claims to qualify or withdraw until further evidence exists:")
+>     for s in EVIDENCE_CLAIMS_TO_QUALIFY:
+>         print(f"      - {s}")
+> 
+> 
+> 
+> def print_motor_provenance(params: dict) -> None:
+>     """Which motor actually flew, and what the 230 s sizing value is (and is not). Reporting only."""
+>     pinned = MOTOR_MODEL.get("fixed_N")
+>     print("14c. MOTOR PROVENANCE AND DEFINITIONS (added in v4-evidence; reporting only)")
+>     print(f"    BATES grain count N = {_BATES_LOCK['N']} ({'pinned by motorGrainCount' if pinned else 'chosen by the FIRST motor design in this process and then locked; a different first call can give a different N and a different burnout altitude and delivered impulse'})")
+>     print(f"    sizing Isp = {sizing_isp(params):.1f} s: converts the 'impulse' input into PROPELLANT MASS (m = impulse / (Isp g0)) and labels the nominal thrust F = mdot * Isp * g0. It does not limit the thrust the nozzle model produces.")
+>     print("    mdot(t) comes from the burn-rate law and burning area (normalised to the grain mass); delivered thrust = mdot * exhaust velocity from CEA + (Pe - Pa) Ae - friction.")
+>     print("    'effective Isp' = delivered impulse / (propellant mass * g0): an OUTPUT. The 'impulse' parameter is NOT the delivered impulse.")
+> 
+> 
+> def write_provenance_manifest(params: dict, path: str) -> dict:
+>     """Stage 0 of the validation plan: record what produced a result (file hash, library versions, parameters, motor
+>     model) so a reported number can be traced. Writes JSON; changes nothing in the simulation."""
+>     import hashlib, json, platform
+>     versions = {"python": platform.python_version(), "numpy": np.__version__}
+>     for mod in ("scipy", "rocketpy", "rocketcea", "sklearn", "matplotlib"):
+>         try:
+>             versions[mod] = getattr(__import__(mod), "__version__", "unknown")
+>         except Exception:
+>             versions[mod] = "not installed"
+>     try:
+>         with open(os.path.abspath(__file__), "rb") as fh:
+>             digest = hashlib.sha256(fh.read()).hexdigest()
+>     except Exception:
+>         digest = "unavailable"
+>     manifest = {"sourceFile": os.path.basename(__file__), "sourceSha256": digest, "versions": versions,
+>                 "params": params, "motorModel": dict(MOTOR_MODEL), "bates_grain_count": _BATES_LOCK["N"], "bates_grain_count_pinned": MOTOR_MODEL.get("fixed_N"),
+>                 "note": "BATES grain count is locked on the first motor design of a process; a fresh process may build a different motor "
+>                         "(see run_physics_model_audit 'Hidden solver state'). Compare reported numbers only against a run with the same prelude."}
+>     with open(path, "w") as fh:
+>         json.dump(manifest, fh, indent=2, default=str)
+>     return manifest
+> 
+> 
+10479c10924
+<             f"the static factor is ~{result['hardwareModel'].get('linkageTransmissionRatio', float('nan')):.4f}, "
+---
+>             f"the static factor is ~{float(result['hardwareModel'].get('requiredTorqueNm', float('nan'))) / float(result['hardwareModel'].get('hingeMomentPerInsertNm', float('nan'))):.4f} (static torque / hinge moment), "
+10720a11166,11191
+>     # v4-evidence: classify every check by evidence type and run the NEW independent checks (separate from the suite above)
+>     independent_checks = []
+>     for _fn, _args in ((run_independent_analytic_checks, (result,)), (run_extended_independent_checks, (result, params)),
+>                        (run_stage1_verification_checks, (result, params)),
+>                        (audit_actuator_dimensional_consistency, (params, result["AR0"], result["ARmax"]))):
+>         try:
+>             independent_checks.extend(_fn(*_args))
+>         except Exception as _e:   # a failure here must be visible, never silent
+>             independent_checks.append({"id": _fn.__name__, "name": f"{_fn.__name__} executed", "passed": False,
+>                                        "detail": f"{type(_e).__name__}: {_e}", "class": "ANA", "origin": "NEW_INDEPENDENT"})
+>     evidence_audit = build_evidence_audit(validation, regime_valid, physics_audit, independent_checks)
+>     print_evidence_audit(evidence_audit)
+>     print_motor_provenance(params)
+>     try:   # mechanical feasibility gate (separate module; reporting only; can never return 'feasible')
+>         from adaptive_feasibility_gate import evaluate_feasibility_gate, print_feasibility_gate
+>         _gate = evaluate_feasibility_gate(result, params, sys.modules[__name__], params.get("mechanicalInputs"))
+>         print_feasibility_gate(_gate)
+>         evidence_audit["feasibilityGate"] = _gate
+>     except ImportError:
+>         print("    [14d feasibility gate not run: adaptive_feasibility_gate.py not found next to the simulation]")
+>     except Exception as _e:
+>         print(f"    [14d feasibility gate FAILED visibly: {type(_e).__name__}: {_e}]")
+>     try:
+>         write_provenance_manifest(params, f"{out_prefix}_provenance.json")
+>     except Exception as _e:
+>         print(f"    [provenance manifest not written: {_e}]")
+10776c11247
+<         "hardwareMass": hw_mass, "separationAudit": sep_audit,
+---
+>         "hardwareMass": hw_mass, "separationAudit": sep_audit, "evidenceAudit": evidence_audit,

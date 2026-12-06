@@ -1,0 +1,18 @@
+{
+ "Pc_motor_model(scaled ODE)_vs_Pc_nozzle_model(mdot c*/At)_max_rel_diff_active": 2.7016506067259636e-06,
+ "first_active_sample_s": 0.02,
+ "inactive_sample_times_s": [
+  0.0
+ ],
+ "thrust_at_t0_N": 0.0,
+ "arithmetic_only: propellant mass that would deliver the SIZING impulse at the delivered Isp (kg)  fixed/adaptive": [
+  205.18409279700992,
+  195.77632362417066
+ ],
+ "arithmetic_only: Isp that would make delivered = sizing impulse (s)": 229.99999999999997,
+ "mean_Pc_over_web_burn_bar": 114.28664970493858,
+ "impulse_fraction_in_first_1s_and_last_tail": {
+  "after_web_burnout_Ns_fixed": 3271.376324114055
+ },
+ "old_wording_in_code: normalisation 'removes the ~0.2 % initial-gas offset'; measured normalisation (%)": -0.022349
+}

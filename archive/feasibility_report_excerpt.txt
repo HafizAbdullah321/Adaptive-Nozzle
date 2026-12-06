@@ -1,0 +1,47 @@
+   ideal_required_AR (Pe = Pa) peaks at 86671.68; law command peaks at 34820.56. HARDWARE LIMITED: command clamped at ARmax for 44.2% of the burn -- Pe = Pa NOT achieved there. GEOMETRY LIMITED: ideal_required_AR > physical_ARmax for 45.1% of the burn.
+10. ACTUATOR TORQUE VALIDATION (per insert; missing/NaN data is reported UNVERIFIED, never PASS)
+   Insert 1: FAIL; peak raw torque=67.305 N*m; required (x safety factor)=134.609 N*m; available=80.000 N*m; torque margin=0.594
+   Insert 2: FAIL; peak raw torque=67.305 N*m; required (x safety factor)=134.609 N*m; available=80.000 N*m; torque margin=0.594
+   Insert 3: FAIL; peak raw torque=67.305 N*m; required (x safety factor)=134.609 N*m; available=80.000 N*m; torque margin=0.594
+   Worst-case actuator torque: 67.305 N*m
+   Available actuator torque: 80.000 N*m
+   Safety factor: 2.00
+   Required actuator rate: 0.0120211 m^2/s
+   Rate limit used by the flight actuator model (configured maxRate): 0.02 m^2/s; servo-limited rate of the static screening model: 0.00133863 m^2/s
+   Required power: 121.588 W
+   Available power: 2880.000 W
+   Required current: 2.533 A
+   Selected hinge position: 0.000000 m
+   Mechanism feasibility: FAIL
+   Flight actuator feasibility: FAIL
+   *** MODEL INCONSISTENCY: static screening model torque margin 1.904 (PASS; uniform 101325 Pa, horn/lever transmission) vs flight actuator model margin 0.594 (FAIL; time-resolved gas load, crank-linkage Jacobian).  Root cause: the two models use DIFFERENT linkage transmission formulas -- the static factor is ~0.0142 (static torque / hinge moment), the flight factor is ~0.1333 (1/(eta*reduction)).  The flight model result (FAIL) is the primary verdict; the static result cannot override it. ***
+   Hardware constraints screening (ONE OR MORE FAIL) -- SCREENING_ONLY_REQUIRES_STRUCTURAL_THERMAL_TEST_DATA:
+     [PASS] structuralStress: 31813558.0 Pa vs allowable 180000000.0 Pa; margin=5.658
+     [PASS] actuatorTorque: 23.6 N*m vs allowable 45.0 N*m; margin=1.904
+     [PASS] actuatorPower: 43.9 W vs allowable 2880.0 W; margin=65.573
+     [FAIL] thermal: 3578.3 K vs allowable 1600.0 K; margin=0.447 | adiabaticWallTemp from CEA/isentropic (authoritative)
+10. THRUST COMPARISON: simulated apogee difference = +91 km (gain), +7.71% (model output; relative comparison is the meaningful quantity)
+    QUALIFICATION 1: APPROXIMATE-HARDWARE-MASS RESULT: the explicit allowances are included, but the mechanism is not design-certified and the headline gain is not a strong real-world claim.
+
+14d. ADAPTIVE-NOZZLE MECHANICAL FEASIBILITY GATE (added in v4-evidence; reporting only; the code can never return 'feasible')
+    OVERALL: FAIL
+      [COMPUTED_CONSISTENT] G1.1 Actuator data present and finite: all required arrays present and finite
+      [COMPUTED_CONSISTENT] G1.2 Load is non-vacuous (a zero load cannot pass): peak raw insert torque 67.305 N*m
+      [COMPUTED_CONSISTENT] G1.3 Schedule stays inside the travel envelope: AR in [15.125, 100.000] vs [15.125, 100.000]; slant stroke at ARmax 0.3768 m; 53.9% of samples at ARmax (hardware limit then governs, not the law)
+      [FINDING] G1.4 Three inserts follow one schedule simultaneously: the three torque columns are identical: simultaneity and equal loading hold BY CONSTRUCTION (one schedule, one load, identical panels). Mismatch, backlash, unequal loads and a stuck insert are not modelled
+      [COMPUTED_CONSISTENT] G1.5 Required per-insert stroke rate (requirement, from the model's own geometry): peak 46.7 mm/s at AR 98.5 for an exit-area rate of 0.01202 m^2/s; drivetrain capability is NOT assessed unless supplied (S2/S7)
+      [FAIL] G1.8 Flight-actuator area-rate to stroke-rate conversion matches the geometry: the flight actuator divides by totalPanelArea/stroke; over the deployed samples (AR >= 1.3 AR0) the model's own dAe/ds is smaller by a factor 2.75 to 4.06, so coded stroke rate, shaft speed and power are too small by that factor. Verified defect (not applied to the flight model here)
+      [FAIL] G1.6 Flight-model torque margin: margin 0.594 < 1 (usable 80.0 N*m vs peak raw 67.30 N*m x SF 2)
+      [INCONSISTENT] G1.7 Static screening and flight models agree: static margin 1.904 (PASS) vs flight margin 0.594 (FAIL); they use different load cases (uniform design pressure vs time-resolved gas load), linkage formulas and capacities; neither is a measured mechanism. The unfavourable result is not overridden
+      [FINDING] G1.9 Insert load uses the same gas state as the thrust model: actuator load model uses a fixed gamma 1.200; the thrust model's CEA-derived effective gamma is 1.131-1.139 (6.1% apart). A lower gamma raises insert pressure, so the coded loads are low
+      [FINDING] G1.10 Hinge position is an optimum: the stored optimisation was evaluated at zero load (force per insert 0 N), so 'selected hinge position 0.0 m' is a tie-break, not an optimum, and no physical hinge location was specified
+    Stages that need evidence the code does not have:
+      S2 Mechanism geometry and kinematics -> NOT_ASSESSED; resolved by: CAD / kinematic layout; missing inputs: mechanism_type, pivot_coordinates, link_lengths, insert_planform, insert_thickness, clearances_and_backlash, drivetrain_lead_or_gear_ratio
+      S3 Load cases -> NOT_ASSESSED; resolved by: CFD or cold-flow / hot-fire pressure data; load definition; missing inputs: insert_pressure_distribution_source, ignition_transient_load, asymmetric_and_stuck_insert_cases, side_force_arm_to_cg, required_safety_factors
+      S4 Structure -> NOT_ASSESSED; resolved by: FEA / hand stress analysis with material data; missing inputs: insert_material, allowables_at_temperature, insert_stiffening_design, mount_and_case_load_path, fatigue_spectrum
+      S5 Thermal protection -> NOT_ASSESSED; resolved by: Aerothermal analysis with material data; thermal test; missing inputs: wall_heat_flux_method, thermal_protection_design, material_thermal_properties, temperature_limits, recession_model
+      S6 Seals and leakage -> NOT_ASSESSED; resolved by: Seal design, tolerance stack, leak test; missing inputs: gap_tolerance_and_thermal_growth, seal_material_and_design, leakage_acceptance_limit, hot_gas_ingestion_assessment
+      S7 Actuator and drivetrain -> NOT_ASSESSED; resolved by: Component datasheet; bench test; missing inputs: actuator_datasheet_torque_speed_curve, duty_cycle_and_thermal_derating, backdrive_and_holding_load, failure_mode_behaviour
+      S8 Dynamics and vibration -> NOT_ASSESSED; resolved by: Modal analysis; vibration and combustion-instability data; missing inputs: structural_modes, excitation_spectrum, actuator_structure_interaction, closed_loop_stability_analysis
+      S9 Test evidence -> NOT_ASSESSED; resolved by: Physical test; missing inputs: cold_flow_results, hot_fire_results, thermal_cycle_results, lifecycle_and_failure_test_results
+    The code can show internal computational consistency only. It cannot show mechanical feasibility: stages S2-S9 need CAD, analysis, component data or test and none is performed here.

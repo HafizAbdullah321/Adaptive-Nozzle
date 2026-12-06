@@ -1,0 +1,106 @@
+1154c1154
+< _NOZZLE_MODEL_DEFAULTS = {"separation": "schmucker", "separation_thrust_cap": "attached", "cf": 0.003, "half_angle_deg": 15.0, "friction_cap": 0.05,
+---
+> _NOZZLE_MODEL_DEFAULTS = {"separation": "schmucker", "separation_thrust_cap": "attached_net", "cf": 0.003, "half_angle_deg": 15.0, "friction_cap": 0.05,
+1175a1176,1177
+>     if NOZZLE_MODEL["separation_thrust_cap"] not in ("attached_net", "attached", "none"):
+>         raise ValueError("separationThrustCap must be 'attached_net' (default), 'attached' (legacy, friction-free reference) or 'none'")
+1418a1421
+>         mom_att0, prs_att0 = mom, prs        # attached-flow terms, kept before the separated branch overwrites mom/prs
+1446c1449,1456
+<         if separated[i] and NOZZLE_MODEL["separation_thrust_cap"] == "attached":
+---
+>         if separated[i] and NOZZLE_MODEL["separation_thrust_cap"] == "attached_net":
+>             # v3: cap at the NET attached-flow thrust (attached momentum + pressure MINUS the attached-flow skin friction,
+>             # friction capped like everywhere else). The legacy "attached" cap below compares the friction-reduced separated
+>             # total with a friction-FREE attached total, so separated thrust could still exceed the attached-flow equation.
+>             f_att = nozzle_friction_force(Pc[i], At, ar, gamma)
+>             f_att = min(f_att, NOZZLE_MODEL["friction_cap"] * mom_att0) if mom_att0 > 0.0 else 0.0
+>             total_thrust[i] = min(total_thrust[i], max(mom_att0 + prs_att0 - f_att, 0.0))
+>         elif separated[i] and NOZZLE_MODEL["separation_thrust_cap"] == "attached":
+4851,4853c4861,4863
+<     """Vertical 1-DOF trajectory: ISA atmosphere, Mach-dependent Cd (if `drag_table` is given, else the scalar
+<     `cd`), inverse-square gravity, and propellant burned in proportion to delivered thrust (the same rule
+<     RocketPy's GenericMotor uses). Used as the fast backend for sweeps/sizing and as the fallback whenever
+---
+>     """Vertical 1-DOF trajectory: USSA-76 atmosphere (exponential continuation above 1000 km), Mach-dependent Cd (if
+>     `drag_table` is given, else the scalar `cd`), inverse-square gravity, and propellant burned at the BATES grain's mdot(t)
+>     when `propellant_mdot` is given (v2; None restores the legacy rule of burning in proportion to delivered thrust). Used as the fast backend for sweeps/sizing and as the fallback whenever
+6600c6610
+<     "separationThrustCap": "attached",  # conservative: separated truncation cannot manufacture extra thrust
+---
+>     "separationThrustCap": "attached_net",  # v3: cap at NET attached thrust (with friction); "attached" = legacy friction-free reference
+9619,9622c9629,9641
+<     add("Actuator feasibility", "WARN" if (not hm.get("powerSufficient", True) or hm.get("torqueMargin", 1.0) < 1.0) else "PASS",
+<         f"rate saturation on {sat:.1f}% of samples; physical servo model gives torque margin {hm.get('torqueMargin', float('nan')):.2f}, "
+<         f"required power {hm.get('requiredPowerW', float('nan')):.1f} W vs rating {hm.get('servoPowerW', float('nan')):.1f} W, "
+<         f"effective maxRate {hm.get('effectiveMaxRateM2PerS', float('nan')):.4g} m^2/s")
+---
+>     _fa3 = hm.get("flightActuator", {})
+>     _T3 = np.asarray(_fa3.get("insertTorqueNm", []), dtype=float); _A3 = np.asarray(_fa3.get("availableTorqueNm", []), dtype=float)
+>     _sf3 = float(_fa3.get("safetyFactor", 2.0))
+>     _flight_margin = (float(np.min(_A3)) / (float(np.max(_T3)) * _sf3)) if (_T3.size and _A3.size and float(np.max(_T3)) > 0.0) else float("nan")
+>     _flight_flags = [_fa3.get(k) for k in ("torqueValidation", "powerValidation", "currentValidation")]
+>     _flight_state3 = "UNVERIFIED" if (any(x is None for x in _flight_flags) or not math.isfinite(_flight_margin)) else ("PASS" if all(_flight_flags) else "FAIL")
+>     add("Actuator feasibility",
+>         "WARN" if (_flight_state3 != "PASS" or not hm.get("powerSufficient", True) or hm.get("torqueMargin", 1.0) < 1.0) else "PASS",
+>         f"FLIGHT actuator model (time-resolved gas load, peak case): {_flight_state3}, torque margin {_flight_margin:.2f} (required x SF vs usable torque); "
+>         f"STATIC screening model (design pressure {hm.get('loadDesignPressurePa', float('nan')):.0f} Pa, rated torque; a DIFFERENT load case and linkage formula) "
+>         f"gives torque margin {hm.get('torqueMargin', float('nan')):.2f}, required power {hm.get('requiredPowerW', float('nan')):.1f} W vs rating "
+>         f"{hm.get('servoPowerW', float('nan')):.1f} W, servo-limited maxRate {hm.get('effectiveMaxRateM2PerS', float('nan')):.4g} m^2/s (the flight model uses the "
+>         f"configured maxRate); rate saturation flag (area-rate limit only) on {sat:.1f}% of samples")
+10250c10269
+<           "(RocketPy atmosphere model valid to ~85-90 km AGL; clamped above that -- see limitations).")
+---
+>           "(USSA-76 tables 0-1000 km handed to both backends, exponential continuation above 1000 km -- see limitations).")
+10276c10295,10297
+<     _torque = np.asarray(_fa.get("actuatorInsertTorqueNm", []), dtype=float)
+---
+>     # v3 FIX: the flight actuator dict stores the per-insert torque under "insertTorqueNm" (the report previously read
+>     # "actuatorInsertTorqueNm", a dataset key, from this dict, got an empty array and printed NaN for every insert).
+>     _torque = np.asarray(_fa.get("insertTorqueNm", result["dataset"].get("actuatorInsertTorqueNm", [])), dtype=float)
+10280,10281c10301,10302
+<     _torque_pass = bool(_fa.get("torqueValidation", False))
+<     _power_pass = bool(_fa.get("powerValidation", False))
+---
+>     _flag = lambda k: (None if _fa.get(k) is None else bool(_fa.get(k)))
+>     _torque_pass, _power_pass, _current_pass = _flag("torqueValidation"), _flag("powerValidation"), _flag("currentValidation")
+10283c10304,10307
+<     print("10. ACTUATOR TORQUE VALIDATION")
+---
+>     _sf = float(_fa.get("safetyFactor", params.get("actuatorLoadSafetyFactor", 2.0)))
+>     _avail_min = float(np.min(_available_torque)) if _available_torque.size else float("nan")
+>     print("10. ACTUATOR TORQUE VALIDATION (per insert; missing/NaN data is reported UNVERIFIED, never PASS)")
+>     _insert_verdicts = []
+10285,10286c10309,10315
+<         _peak = float(np.max(_torque[:, _insert])) if _torque.ndim == 2 and _torque.size else float("nan")
+<         print(f"   Insert {_insert + 1}: {'PASS' if _torque_pass else 'FAIL'}; peak required torque={_peak:.3f} N*m")
+---
+>         _peak = float(np.max(_torque[:, _insert])) if (_torque.ndim == 2 and _torque.size and _torque.shape[1] > _insert) else float("nan")
+>         _req = _peak * _sf
+>         _margin = _avail_min / _req if (math.isfinite(_req) and _req > 0.0 and math.isfinite(_avail_min)) else float("nan")
+>         _verdict = "UNVERIFIED" if not math.isfinite(_margin) else ("PASS" if _margin >= 1.0 else "FAIL")
+>         _insert_verdicts.append(_verdict)
+>         print(f"   Insert {_insert + 1}: {_verdict}; peak raw torque={_peak:.3f} N*m; required (x safety factor)={_req:.3f} N*m; "
+>               f"available={_avail_min:.3f} N*m; torque margin={_margin:.3f}")
+10288,10289c10317,10318
+<     print(f"   Available actuator torque: {float(np.min(_available_torque)) if _available_torque.size else float('nan'):.3f} N*m")
+<     print(f"   Safety factor: {float(_fa.get('safetyFactor', params.get('actuatorLoadSafetyFactor', 2.0))):.2f}")
+---
+>     print(f"   Available actuator torque: {_avail_min:.3f} N*m")
+>     print(f"   Safety factor: {_sf:.2f}")
+10291c10320,10321
+<     print(f"   Available actuator rate: {float(params['maxRate']):.6g} m^2/s")
+---
+>     print(f"   Rate limit used by the flight actuator model (configured maxRate): {float(params['maxRate']):.6g} m^2/s; "
+>           f"servo-limited rate of the static screening model: {float(result['hardwareModel'].get('effectiveMaxRateM2PerS', float('nan'))):.6g} m^2/s")
+10296,10298c10326,10330
+<     _current_pass = bool(_fa.get("currentValidation", False))
+<     print(f"   Mechanism feasibility: {'PASS' if _torque_pass and _power_pass and _current_pass else 'FAIL'}")
+<     print(f"   Flight actuator feasibility: {'PASS' if _torque_pass and _power_pass and _current_pass and _rate_pass else 'FAIL'}")
+---
+>     _unver = ("UNVERIFIED" in _insert_verdicts) or any(x is None for x in (_torque_pass, _power_pass, _current_pass))
+>     _mech_state = "UNVERIFIED" if _unver else ("PASS" if (_torque_pass and _power_pass and _current_pass) else "FAIL")
+>     _flight_state = "UNVERIFIED" if _unver else ("PASS" if (_mech_state == "PASS" and _rate_pass) else "FAIL")
+>     print(f"   Mechanism feasibility: {_mech_state}")
+>     print(f"   Flight actuator feasibility: {_flight_state}")

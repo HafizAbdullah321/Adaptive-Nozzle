@@ -1,0 +1,21 @@
+{
+  "sizing_impulse_Ns": 548429.0,
+  "sizing_isp_s": 230.0,
+  "propellant_mass_kg": 243.14867085533578,
+  "dry_mass_fixed_kg": 60.0,
+  "dry_mass_adaptive_kg": 68.48,
+  "actuator_mass_kg": 8.48,
+  "burn_time_s": 45.0,
+  "delivered_impulse_fixed_Ns": 737219.8275645872,
+  "delivered_impulse_adaptive_Ns": 768063.8293606116,
+  "eff_isp_fixed_s": 309.17504424429603,
+  "eff_isp_adaptive_s": 322.1103930553283,
+  "fixed_burnout_alt_km": 68.21825675600105,
+  "fixed_burnout_vel_ms": 3942.2497555924683,
+  "fixed_apogee_km": 993.8738922353144,
+  "adaptive_burnout_alt_km": 67.46943242971895,
+  "adaptive_burnout_vel_ms": 3914.284807300491,
+  "adaptive_apogee_km": 977.9647453717305,
+  "gain_km": -15.90914686358394,
+  "gain_pct": -1.6007208749394548
+}

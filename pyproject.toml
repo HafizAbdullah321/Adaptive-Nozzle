@@ -1,0 +1,146 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "adaptive-nozzle"
+version = "0.1.0"
+description = "Adaptive 3-sliding-petal rocket nozzle flight-mechanics, aerothermal, mechanical & V&V/UQ simulation suite"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "matplotlib>=3.7",
+    "pandas>=2.0",
+    "rocketcea>=1.1",
+    "rocketpy>=1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.4",
+    "mypy>=1.10",
+]
+ui = [
+    "streamlit>=1.57",
+    "plotly>=6.0",
+]
+
+[project.scripts]
+adaptive-nozzle = "adaptive_nozzle.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", ".", "tests/core", "tests/subsystems", "tests/legacy_phases"]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+    "core: core V&V, UQ, Stage-1 gate, and primary nozzle physics suites",
+    "subsystems: subsystem mechanics, thermal, sealing, and aero parity suites",
+    "legacy: historical phase, remediation, and baseline reproduction suites",
+    "rocketpy_6dof: tests invoking RocketPy 6-DOF flight integration",
+    "slow: tests taking more than ~15 seconds",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+extend-exclude = ["archive", "scratch", "outputs"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"streamlit_app.py" = ["E402"]
+"nozzle_sim_21_v4_evidence.py" = ["E402", "F401", "F403", "F822", "I001", "W293"]
+"actuator_feasibility.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
+"actuator_kinematics_model.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
+"actuator_model_rework.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
+"actuator_performance_scenarios.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
+"adaptive_feasibility_gate.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
+"advanced_*.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
+"altitude_*.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
+"asymmetric_*.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
+"comprehensive_*.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
+"controller_*.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
+"corrected_*.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
+"experimental_*.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
+"flight_*.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
+"full_burn_*.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
+"lock_probe.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
+"maxq_*.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
+"mechanical_*.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
+"motor_*.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
+"performance_*.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
+"petal_*.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
+"primary_mission_config.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
+"run_*.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
+"sliding_*.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
+"thermal_*.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
+"vehicle_*.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
+"vv_uq_*.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
+"src/adaptive_nozzle/config/**" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
+"src/adaptive_nozzle/physics/**" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
+"src/adaptive_nozzle/reporting/**" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
+"src/adaptive_nozzle/simulation/**" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
+"src/adaptive_nozzle/subsystems/**" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
+"src/adaptive_nozzle/verification/**" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
+"src/adaptive_nozzle/mission_runner.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
+"tests/**" = ["E401", "E402", "E702", "E712", "E731", "E741", "F401", "F841", "I001", "W293"]
+
+[tool.mypy]
+python_version = "3.10"
+follow_imports = "silent"
+ignore_missing_imports = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+check_untyped_defs = false
+exclude = "^(archive|scratch|outputs)/"
+
+[[tool.mypy.overrides]]
+module = [
+    "adaptive_nozzle.config.*",
+    "adaptive_nozzle.physics.*",
+    "adaptive_nozzle.reporting.*",
+    "adaptive_nozzle.simulation.*",
+    "adaptive_nozzle.subsystems.*",
+    "adaptive_nozzle.verification.*",
+    "adaptive_nozzle.mission_runner",
+    "actuator_feasibility",
+    "actuator_kinematics_model",
+    "actuator_model_rework",
+    "actuator_performance_scenarios",
+    "adaptive_feasibility_gate",
+    "advanced_3d_thermal_and_sealing_rigor",
+    "altitude_compensation_physical_solutions",
+    "asymmetric_fault_and_envelope_model",
+    "comprehensive_vv_audit",
+    "controller_aerodynamics_audit",
+    "corrected_comparison",
+    "experimental_validation_plan",
+    "flight_performance_reconciliation",
+    "full_burn_thermal_protection",
+    "lock_probe",
+    "maxq_protection_controller",
+    "mechanical_supplier_and_structural_rigor",
+    "motor_balance",
+    "motor_mass_balance_and_depletion_audit",
+    "motor_performance_audit",
+    "nozzle_sim_21_v4_evidence",
+    "performance_comparison",
+    "petal_rail_structural_analysis",
+    "primary_mission_config",
+    "run_maxq_mass_matrix",
+    "sliding_petal_mass_model",
+    "sliding_petal_sealing_system",
+    "thermal_seal_feasibility",
+    "thermal_structural_convergence",
+    "vehicle_scaling_and_architectural_study",
+    "vv_uq_credibility",
+]
+ignore_errors = true
