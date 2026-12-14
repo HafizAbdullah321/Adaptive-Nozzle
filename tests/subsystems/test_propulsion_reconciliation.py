@@ -8,8 +8,7 @@ Automated regression suite verifying:
 5. Impact of the 8.48 kg actuator penalty on apogee.
 """
 import math
-import numpy as np
-import pytest
+
 import nozzle_sim_21_v4_evidence as ns
 
 
@@ -19,12 +18,12 @@ def test_propellant_mass_conservation_identity():
     sizing_isp = 230.0
     g0 = 9.80665
     m_prop = sizing_impulse / (sizing_isp * g0)
-    
+
     tc = ns._bates_thrust_curve(sizing_impulse, 45.0)
     # Check that nominal thrust integral equals sizing impulse
     nominal_impulse = ns.trapz(tc["F"], tc["t"])
     assert math.isclose(nominal_impulse, sizing_impulse, rel_tol=1e-5)
-    
+
     # Check that propellant mass is conserved
     # The BATES grain mass matches m_prop
     assert math.isclose(tc["design"]["m_prop"], m_prop, rel_tol=1e-5)
@@ -36,19 +35,19 @@ def test_impulse_ratio_matches_isp_ratio_identity():
     sizing_isp = 230.0
     g0 = 9.80665
     m_prop = sizing_impulse / (sizing_isp * g0)
-    
+
     # Stated delivered values from simulation
     i_fixed = 737219.8
     i_adaptive = 768063.8
-    
+
     isp_eff_fixed = i_fixed / (m_prop * g0)
     isp_eff_adaptive = i_adaptive / (m_prop * g0)
-    
+
     ratio_imp_fixed = i_fixed / sizing_impulse
     ratio_isp_fixed = isp_eff_fixed / sizing_isp
     assert math.isclose(ratio_imp_fixed, ratio_isp_fixed, rel_tol=1e-7)
     assert math.isclose(ratio_imp_fixed, 1.34424, rel_tol=1e-4)  # +34.4%
-    
+
     ratio_imp_ad = i_adaptive / sizing_impulse
     ratio_isp_ad = isp_eff_adaptive / sizing_isp
     assert math.isclose(ratio_imp_ad, ratio_isp_ad, rel_tol=1e-7)
@@ -60,7 +59,7 @@ def test_sizing_discrepancy_exceeds_warn_threshold():
     warn_frac = ns.IMPULSE_SIZING_VS_SIMULATED_WARN_FRAC  # 0.10
     disc_fixed = (737219.8 - 548429.0) / 548429.0
     disc_adaptive = (768063.8 - 548429.0) / 548429.0
-    
+
     assert disc_fixed > warn_frac, f"Fixed discrepancy {disc_fixed:.3f} must exceed warning threshold {warn_frac}"
     assert disc_adaptive > warn_frac, f"Adaptive discrepancy {disc_adaptive:.3f} must exceed warning threshold {warn_frac}"
 
@@ -73,7 +72,7 @@ def test_adaptive_8_48kg_mass_penalty_results_in_negative_net_apogee():
     apo_fix = 993.87
     apo_ad = 977.96
     delta_apo = apo_ad - apo_fix
-    
+
     assert delta_apo < 0.0, "Net apogee gain must be negative due to the 8.48 kg penalty"
     assert math.isclose(delta_apo, -15.91, abs_tol=0.5)
 

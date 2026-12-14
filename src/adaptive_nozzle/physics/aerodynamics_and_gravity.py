@@ -5,7 +5,8 @@ aeroelastic flutter, Newtonian gravity, trim drag, PIBLS recirculation, OASPL, a
 """
 
 import math
-from typing import Dict, Any, Tuple, Optional, Union
+from typing import Any, Dict, Optional, Tuple, Union
+
 import numpy as np
 
 # =============================================================================
@@ -170,7 +171,7 @@ def compute_skirt_flare_wave_drag(
     flare_half_angle_deg: float = DEFAULT_SKIRT_FLARE_HALF_ANGLE_DEG,
     k_visc: float = DEFAULT_SKIRT_FLARE_VISC_FACTOR,
     enable_flare: bool = True,
-) -> Union[float, np.ndarray]:
+) -> Any:
     """
     Computes supersonic conical flare wave drag coefficient Delta_Cd_flare(M) referenced to vehicle body area.
 
@@ -285,7 +286,7 @@ def compute_skirt_critical_flutter_q(
     youngs_modulus_pa: float = DEFAULT_SKIRT_YOUNGS_MODULUS_PA,
     poisson_ratio: float = DEFAULT_SKIRT_POISSON_RATIO,
     k_curv: float = SKIRT_CURVATURE_STIFFENING_FACTOR,
-) -> Union[float, np.ndarray]:
+) -> Any:
     """
     Computes critical freestream flutter dynamic pressure q_crit(M) (Pa) for an axisymmetric
     conical/cylindrical thin-walled shell per Bisplinghoff & Ashley (1962) and NASA SP-8022.
@@ -417,7 +418,7 @@ def compute_newtonian_gravity(
     model: str = DEFAULT_GRAVITATIONAL_MODEL,
     r_earth: float = EARTH_RADIUS_MEAN_M,
     g0: float = STANDARD_GRAVITY,
-) -> Union[float, np.ndarray]:
+) -> Any:
     """
     Computes local gravitational acceleration g(z) (m/s^2) as a function of geometric
     altitude ASL per USSA-1976, Newton, and WGS-84.
@@ -497,7 +498,6 @@ def compute_keplerian_apogee(
     if spec_energy >= 0.0:
         return float("inf")
 
-    r_apogee = -float(mu) / (2.0 * spec_energy) if spec_energy < -1e-6 else float("inf")
     # For a radial trajectory, r_apogee = r_b / [1 - r_b * v_b^2 / (2 * mu)]
     denom = 1.0 - (r_b * (v_b ** 2)) / (2.0 * float(mu))
     if denom <= 1e-6:
@@ -725,7 +725,6 @@ def compute_alpha_trim_drag_and_vectoring(
     denom = np.maximum(thrust * l_gimbal, 1.0)
     sin_delta = np.where(z > float(rail_length_m), np.clip(m_aero / denom, -1.0, 1.0), 0.0)
     delta_rad = np.arcsin(sin_delta)
-    delta_deg = np.rad2deg(delta_rad)
 
     # Maximum gimbal angle authority clamp
     delta_max_deg = max(float(max_gimbal_deg), 0.5)
@@ -1165,7 +1164,6 @@ def compute_pibls_and_plume_recirculation(
         }
 
     z = np.asarray(altitude_series, dtype=np.float64)
-    v = np.asarray(velocity_series, dtype=np.float64)
     m_inf = np.asarray(mach_inf_series, dtype=np.float64)
     pa = np.asarray(pa_series, dtype=np.float64)
     pc = np.asarray(pc_series, dtype=np.float64)
@@ -1297,7 +1295,7 @@ def compute_jet_acoustic_sound_power(
     mdot_kg_s: Union[float, np.ndarray],
     ve_m_s: Union[float, np.ndarray],
     eta_oa: float = DEFAULT_ACOUSTIC_EFFICIENCY_ETA_OA,
-) -> Tuple[Union[float, np.ndarray], Union[float, np.ndarray]]:
+) -> Tuple[Any, Any]:
     """
     Computes jet mechanical kinetic power P_mech (W) and radiated acoustic sound power W_acoust (W)
     per NASA SP-8072 and Lighthill's acoustic analogy:
@@ -1324,7 +1322,7 @@ def compute_near_field_acoustic_pressure_and_oaspl(
     r_near_m: float = DEFAULT_NEAR_FIELD_STANDOFF_DISTANCE_M,
     directivity_factor: float = DEFAULT_ACOUSTIC_DIRECTIVITY_FACTOR,
     p_ref_pa: float = DEFAULT_REFERENCE_ACOUSTIC_PRESSURE_PA,
-) -> Tuple[Union[float, np.ndarray], Union[float, np.ndarray], Union[float, np.ndarray]]:
+) -> Tuple[Any, Any, Any]:
     """
     Computes near-field acoustic intensity I_acoust (W/m^2), root-mean-square acoustic pressure p'_rms (Pa),
     and Overall Sound Pressure Level (OASPL, in dB re 20 uPa) per Eldred (1971) and NASA SP-8072.

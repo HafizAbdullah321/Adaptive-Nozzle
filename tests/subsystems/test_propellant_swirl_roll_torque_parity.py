@@ -11,12 +11,11 @@ Governing Aerospace Literature:
 5. NASA-STD-5001B: "Structural Design and Test Factors of Safety for Spaceflight Hardware", 2014.
 """
 
-import math
 import numpy as np
 import pytest
 
-import primary_mission_config as pmc
 import nozzle_sim_21_v4_evidence as nse
+import primary_mission_config as pmc
 
 
 def test_propellant_swirl_torque_scaling_physics():

@@ -17,22 +17,14 @@ References:
 """
 
 import math
-import numpy as np
-import pytest
 
+import nozzle_sim_21_v4_evidence as sim
 from primary_mission_config import (
     AEROELASTIC_FLUTTER_SAFETY_FACTOR,
     MAXQ_DYNAMIC_PRESSURE_NOMINAL_PA,
     MAXQ_FLIGHT_MACH_NOMINAL,
-    PETAL_TITANIUM_MODULUS_PA,
-    PETAL_TITANIUM_POISSON,
-    PETAL_SKIN_THICKNESS_NOMINAL_M,
-    PETAL_HAT_STIFFENER_COUNT,
-    MAX_ALLOWABLE_FSI_TIP_DEFLECTION_MM,
     compute_aeroelastic_panel_flutter_boundary,
 )
-import nozzle_sim_21_v4_evidence as sim
-from test_phase1_remediation import get_base_params
 
 
 def test_disc10_retracted_panel_flutter_immunity():

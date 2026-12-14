@@ -19,12 +19,8 @@ Defines:
 3. Detailed Test Protocols, Sensors, Uncertainty Limits, Safety Interlocks, and Model Error Quantification.
 """
 
-import math
-import os
 import json
-import numpy as np
-from typing import Dict, Any, List
-
+from typing import Any, Dict
 
 # -----------------------------------------------------------------------------
 # 1. Verification & Validation Status Taxonomy
@@ -44,7 +40,7 @@ STATUS_NOT_STARTED = "NOT_STARTED"
 # -----------------------------------------------------------------------------
 # 2. Detailed Test Specifications & Acceptance Criteria
 # -----------------------------------------------------------------------------
-EXPERIMENTAL_TEST_SUITE = {
+EXPERIMENTAL_TEST_SUITE: Dict[str, Dict[str, Any]] = {
     # -------------------------------------------------------------------------
     # STAGE 1: Ambient Kinematic & Actuator Bench Test (Dry Rig)
     # -------------------------------------------------------------------------
@@ -357,7 +353,7 @@ def evaluate_experimental_validation_gate() -> Dict[str, Any]:
     # Tier 1 & Tier 2: Numerical & Analytical checks are complete -> PASS
     # Tier 3, 4, 5: Ground hardware tests have detailed test plans, equipment, safety interlocks,
     #               and simulated pre-test predictions, but require physical hot-fire execution -> PLANNED_EXPERIMENTAL
-    
+
     tier_summary = {
         TIER_1_NUMERICAL: {
             "description": "Code verification, convergence, Picard loops, and area ratio hierarchy",
@@ -411,7 +407,7 @@ if __name__ == "__main__":
     print(f"Cold-Flow Testing:      {rep['tier_summary'][TIER_4_COLD_FLOW]['status']}")
     print(f"Hot-Fire Testing:       {rep['tier_summary'][TIER_5_HOT_FIRE]['status']}")
     print("-" * 80)
-    for exp_id, test in rep["test_suite"].items():
+    for test in rep["test_suite"].values():
         print(f"[{test['tier']}] {test['id']}: {test['title']}")
         print(f"  Criteria: {json.dumps(test['acceptance_criteria'])}")
     print("-" * 80)

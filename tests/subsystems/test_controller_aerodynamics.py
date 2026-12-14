@@ -5,9 +5,9 @@ area ratio hierarchy, dynamic Schmucker separation, and 3D petal step aerodynami
 """
 
 import numpy as np
-import pytest
-import nozzle_sim_21_v4_evidence as ns
+
 import controller_aerodynamics_audit as caa
+import nozzle_sim_21_v4_evidence as ns
 
 
 def test_area_ratio_hierarchy_and_bounds():

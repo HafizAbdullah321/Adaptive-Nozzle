@@ -10,14 +10,11 @@ Automated test suite addressing the follow-up verification points:
 import math
 import os
 import sys
-import numpy as np
-import pandas as pd
 
 HERE = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
-import nozzle_sim_21_v4_evidence as ns
 
 
 def test_1_kinematic_speed_exact_derivation():
@@ -104,7 +101,6 @@ def test_3_actuator_screw_compatibility():
     V_bus = 48.0     # V
     T_usable = 80.0  # N*m rated usable
     rpm_rated = 300.0
-    P_usable = 2880.0
 
     # 1. Operating point inside motor envelope:
     assert T_op <= T_usable * 0.10, "Required torque is < 10% of rated torque"

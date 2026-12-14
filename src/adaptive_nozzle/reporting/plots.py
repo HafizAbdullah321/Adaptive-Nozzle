@@ -2,21 +2,17 @@
 from __future__ import annotations
 
 import warnings
+
 warnings.filterwarnings("ignore", category=RuntimeWarning, module="rocketpy")
 
-import math
 import os
-import sys
-import random
-import csv as csv_module
-from dataclasses import dataclass
-from numbers import Real
-from typing import Optional
+from typing import Any, Optional
 
 os.environ.setdefault("MPLBACKEND", "Agg")
 
 import numpy as np
 
+pmc: Any
 try:
     import primary_mission_config as pmc
 except ImportError:
@@ -41,7 +37,6 @@ from adaptive_nozzle.verification.design_chains_and_sweeps import (
     resolve_mission_design_point,
 )
 from adaptive_nozzle.verification.diagnostics_and_metrics import run_pressure_matching_diagnostics
-
 
 
 def plot_mission_ideal_ar_vs_altitude(curve: dict, out_path: str = "mission_ideal_ar_vs_altitude.png") -> str:
@@ -69,7 +64,8 @@ def plot_mission_ideal_ar_vs_altitude(curve: dict, out_path: str = "mission_idea
             if np.any(exceeds):
                 ax.fill_between(h_km, armax_ref, ar, where=exceeds, color=COLORS["fixed"], alpha=0.12,
                                  label=f"AR_ideal(h) > {armax_ref:.0f}")
-        ax.set_xlabel("Altitude [km]"); ax.set_ylabel("Ideal required area ratio, Ae/At")
+        ax.set_xlabel("Altitude [km]")
+        ax.set_ylabel("Ideal required area ratio, Ae/At")
         ax.grid(True, linestyle=":", alpha=0.5)
         if use_log:
             ax.set_yscale("log")
@@ -122,8 +118,11 @@ def render_pressure_matching_diagnostics_plots(diagnostics: dict, out_prefix: st
     ax.plot(t, ds["adaptiveExitPressure"], color=COLORS["adaptive"], label="Pe, adaptive")
     ax.plot(t, ds["atmosphericPressureBurn"], color=COLORS["adaptive"], linestyle="--", label="Pa, adaptive")
     _shade_nonpowered(ax)
-    ax.set_xlabel("Time [s]"); ax.set_ylabel("Pressure [Pa]"); ax.set_title("Exit and ambient pressure vs. time")
-    ax.legend(fontsize=8); ax.grid(True, linestyle=":", alpha=0.5)
+    ax.set_xlabel("Time [s]")
+    ax.set_ylabel("Pressure [Pa]")
+    ax.set_title("Exit and ambient pressure vs. time")
+    ax.legend(fontsize=8)
+    ax.grid(True, linestyle=":", alpha=0.5)
     save(fig, "01_pe_pa_vs_time")
 
     # 2. Pe/Pa vs time
@@ -136,8 +135,11 @@ def render_pressure_matching_diagnostics_plots(diagnostics: dict, out_prefix: st
     for lvl in (0.90, 1.10):
         ax.axhline(lvl, color="#ccc", linestyle=":", linewidth=0.6)
     _shade_nonpowered(ax)
-    ax.set_xlabel("Time [s]"); ax.set_ylabel("Pe/Pa"); ax.set_title("Pressure ratio Pe/Pa vs. time (+/-5%/+/-10% bands shown)")
-    ax.legend(fontsize=8); ax.grid(True, linestyle=":", alpha=0.5)
+    ax.set_xlabel("Time [s]")
+    ax.set_ylabel("Pe/Pa")
+    ax.set_title("Pressure ratio Pe/Pa vs. time (+/-5%/+/-10% bands shown)")
+    ax.legend(fontsize=8)
+    ax.grid(True, linestyle=":", alpha=0.5)
     save(fig, "02_pe_over_pa_vs_time")
 
     # 3. Ideal AR vs actual AR
@@ -149,9 +151,13 @@ def render_pressure_matching_diagnostics_plots(diagnostics: dict, out_prefix: st
     ax.plot([_lo, _hi], [_lo, _hi], color="#888", linestyle="--", linewidth=1.0, label="Ideal = Actual")
     ax.scatter(ar["fixedIdealAR"][mask], ar["fixedActualAR"][mask], s=8, color=COLORS["fixed"], alpha=0.6, label="Fixed")
     ax.scatter(ar["adaptiveIdealAR"][mask], ar["adaptiveActualAR"][mask], s=8, color=COLORS["adaptive"], alpha=0.6, label="Adaptive")
-    ax.set_xscale("log"); ax.set_yscale("log")
-    ax.set_xlabel("Ideal required AR (Pe=Pa)"); ax.set_ylabel("Actual AR"); ax.set_title("Ideal AR vs. actual AR (powered flight)")
-    ax.legend(fontsize=8); ax.grid(True, linestyle=":", alpha=0.5)
+    ax.set_xscale("log")
+    ax.set_yscale("log")
+    ax.set_xlabel("Ideal required AR (Pe=Pa)")
+    ax.set_ylabel("Actual AR")
+    ax.set_title("Ideal AR vs. actual AR (powered flight)")
+    ax.legend(fontsize=8)
+    ax.grid(True, linestyle=":", alpha=0.5)
     save(fig, "03_ideal_ar_vs_actual_ar")
 
     # 4. Pressure mismatch vs altitude (powered-flight only -- companion to existing plot #21, which is unfiltered)
@@ -160,13 +166,16 @@ def render_pressure_matching_diagnostics_plots(diagnostics: dict, out_prefix: st
     alt_a = np.asarray(res["adaptive"]["flight"].get("altitude"))
     alt_f_burn = np.asarray(ds.get("fixedAltitudeBurn", np.interp(t, res["fixed"]["flight"]["t"], alt_f)))
     alt_a_burn = np.asarray(ds.get("adaptiveAltitudeBurn", np.interp(t, res["adaptive"]["flight"]["t"], alt_a)))
-    of = np.argsort(alt_f_burn[mask]); oa = np.argsort(alt_a_burn[mask])
+    of = np.argsort(alt_f_burn[mask])
+    oa = np.argsort(alt_a_burn[mask])
     ax.plot(alt_f_burn[mask][of] / 1000, df["deltaPPa"][mask][of], color=COLORS["fixed"], label="Fixed (powered only)")
     ax.plot(alt_a_burn[mask][oa] / 1000, da["deltaPPa"][mask][oa], color=COLORS["adaptive"], label="Adaptive (powered only)")
     ax.axhline(0.0, color="#888", linewidth=1.0, label="Zero mismatch (Pe = Pa)")
-    ax.set_xlabel("Altitude [km]"); ax.set_ylabel("Pressure mismatch (Pe - Pa) [Pa]")
+    ax.set_xlabel("Altitude [km]")
+    ax.set_ylabel("Pressure mismatch (Pe - Pa) [Pa]")
     ax.set_title("Pressure mismatch vs. altitude -- POWERED FLIGHT ONLY (cf. existing plot #21, unfiltered)")
-    ax.legend(fontsize=8); ax.grid(True, linestyle=":", alpha=0.5)
+    ax.legend(fontsize=8)
+    ax.grid(True, linestyle=":", alpha=0.5)
     save(fig, "04_pressure_mismatch_vs_altitude_powered")
 
     # 5. Limitation flags vs altitude (adaptive only -- fixed has no hardware/geometry-limited concept)
@@ -178,10 +187,14 @@ def render_pressure_matching_diagnostics_plots(diagnostics: dict, out_prefix: st
                     color="#f39c12", label="Hardware limited (command clamped at ARmax)")
     ax.fill_between(alt_a_burn[oa_full] / 1000, 0, geo[oa_full].astype(float) * 1.05, step="mid", alpha=0.5,
                     color="#e74c3c", label="Geometry limited (ideal AR > physical ARmax)")
-    ax.set_ylim(0, 1.2); ax.set_yticks([0, 1]); ax.set_yticklabels(["No", "Yes"])
-    ax.set_xlabel("Altitude [km]"); ax.set_ylabel("Flag active")
+    ax.set_ylim(0, 1.2)
+    ax.set_yticks([0, 1])
+    ax.set_yticklabels(["No", "Yes"])
+    ax.set_xlabel("Altitude [km]")
+    ax.set_ylabel("Flag active")
     ax.set_title("Adaptive nozzle limitation flags vs. altitude")
-    ax.legend(fontsize=8); ax.grid(True, linestyle=":", alpha=0.5)
+    ax.legend(fontsize=8)
+    ax.grid(True, linestyle=":", alpha=0.5)
     save(fig, "05_limitation_flags_vs_altitude")
 
     return written
@@ -217,7 +230,8 @@ def render_ar_chain_comparison_diagnostic(result: dict, params: dict, out_path: 
         ax.axhline(configured_armax, color="#7d3c98", linestyle=":", linewidth=1.0,
                    label=f"Configured ARmax = {configured_armax:.1f}")
     ax.set_yscale("log")
-    ax.set_xlabel("Time [s]"); ax.set_ylabel("Area ratio (log scale)")
+    ax.set_xlabel("Time [s]")
+    ax.set_ylabel("Area ratio (log scale)")
     ax.set_title("AR chain comparison (observational only -- not fed back into the trajectory/controller)")
     ax.legend(fontsize=7.5, loc="upper left")
     ax.grid(True, linestyle=":", alpha=0.5)
@@ -251,69 +265,95 @@ def render_mission_plots(result: dict, mission: dict, out_prefix: str) -> list:
     ax.plot(t_f, alt_f / 1000, color=COLORS["fixed"], label=fixed_label)
     ax.plot(t_a, alt_a / 1000, color=COLORS["adaptive"], label="Adaptive")
     ax.axhline(MISSION_MIN_ALTITUDE_M / 1000, color=COLORS["target"], linestyle=":", label="75 km mission reference altitude")
-    ax.set_xlabel("Time [s]"); ax.set_ylabel("Altitude [km]"); ax.set_title("Altitude vs. time")
-    ax.legend(); ax.grid(True, linestyle=":", alpha=0.5)
+    ax.set_xlabel("Time [s]")
+    ax.set_ylabel("Altitude [km]")
+    ax.set_title("Altitude vs. time")
+    ax.legend()
+    ax.grid(True, linestyle=":", alpha=0.5)
     save(fig, "01_altitude_vs_time")
 
     # 2. Velocity vs time
     fig, ax = plt.subplots(figsize=(7, 4))
     ax.plot(t_f, v_f, color=COLORS["fixed"], label=fixed_label)
     ax.plot(t_a, v_a, color=COLORS["adaptive"], label="Adaptive")
-    ax.set_xlabel("Time [s]"); ax.set_ylabel("Velocity [m/s]"); ax.set_title("Velocity vs. time")
-    ax.legend(); ax.grid(True, linestyle=":", alpha=0.5)
+    ax.set_xlabel("Time [s]")
+    ax.set_ylabel("Velocity [m/s]")
+    ax.set_title("Velocity vs. time")
+    ax.legend()
+    ax.grid(True, linestyle=":", alpha=0.5)
     save(fig, "02_velocity_vs_time")
 
     # 3. Acceleration vs time
     fig, ax = plt.subplots(figsize=(7, 4))
     ax.plot(t_f, a_f, color=COLORS["fixed"], label=fixed_label)
     ax.plot(t_a, a_a, color=COLORS["adaptive"], label="Adaptive")
-    ax.set_xlabel("Time [s]"); ax.set_ylabel("Acceleration [m/s^2]"); ax.set_title("Acceleration vs. time")
-    ax.legend(); ax.grid(True, linestyle=":", alpha=0.5)
+    ax.set_xlabel("Time [s]")
+    ax.set_ylabel("Acceleration [m/s^2]")
+    ax.set_title("Acceleration vs. time")
+    ax.legend()
+    ax.grid(True, linestyle=":", alpha=0.5)
     save(fig, "03_acceleration_vs_time")
 
     # 4. Atmospheric pressure vs altitude
     fig, ax = plt.subplots(figsize=(7, 4))
-    order_f = np.argsort(alt_f); order_a = np.argsort(alt_a)
+    order_f = np.argsort(alt_f)
+    order_a = np.argsort(alt_a)
     ax.plot(alt_f[order_f] / 1000, p_f[order_f], color=COLORS["fixed"], label="Along fixed-nozzle trajectory")
     ax.plot(alt_a[order_a] / 1000, p_a[order_a], color=COLORS["adaptive"], label="Along adaptive-nozzle trajectory")
     _mark_boundaries(ax, list(alt_f) + list(alt_a), is_altitude=True)
-    ax.set_xlabel("Altitude [km]"); ax.set_ylabel("Atmospheric pressure Pa [Pa]")
-    ax.set_title("Atmospheric pressure vs. altitude"); ax.legend(); ax.grid(True, linestyle=":", alpha=0.5)
+    ax.set_xlabel("Altitude [km]")
+    ax.set_ylabel("Atmospheric pressure Pa [Pa]")
+    ax.set_title("Atmospheric pressure vs. altitude")
+    ax.legend()
+    ax.grid(True, linestyle=":", alpha=0.5)
     save(fig, "04_pressure_vs_altitude")
 
     # 5. Atmospheric pressure vs time
     fig, ax = plt.subplots(figsize=(7, 4))
     ax.plot(t_f, p_f, color=COLORS["fixed"], label="Fixed-nozzle flight")
     ax.plot(t_a, p_a, color=COLORS["adaptive"], label="Adaptive-nozzle flight")
-    ax.set_xlabel("Time [s]"); ax.set_ylabel("Atmospheric pressure Pa [Pa]")
-    ax.set_title("Atmospheric pressure vs. time"); ax.legend(); ax.grid(True, linestyle=":", alpha=0.5)
+    ax.set_xlabel("Time [s]")
+    ax.set_ylabel("Atmospheric pressure Pa [Pa]")
+    ax.set_title("Atmospheric pressure vs. time")
+    ax.legend()
+    ax.grid(True, linestyle=":", alpha=0.5)
     save(fig, "05_pressure_vs_time")
 
     # 6. Area ratio vs altitude
     fig, ax = plt.subplots(figsize=(7, 4))
     alt_burn_f, alt_burn_a = ds["fixedAltitudeBurn"], ds["adaptiveAltitudeBurn"]
-    of = np.argsort(alt_burn_f); oa = np.argsort(alt_burn_a)
+    of = np.argsort(alt_burn_f)
+    oa = np.argsort(alt_burn_a)
     ax.plot(alt_burn_f[of] / 1000, ds["fixedAreaRatio"][of], color=COLORS["fixed"], label=f"Fixed (AR={ar0:.1f})")
     ax.plot(alt_burn_a[oa] / 1000, ds["adaptiveAreaRatio"][oa], color=COLORS["adaptive"], label="Adaptive")
     ax.axhline(ar0, color=COLORS["fixed"], linestyle="--", linewidth=0.8, alpha=0.6)
-    ax.set_xlabel("Altitude [km] (burn phase)"); ax.set_ylabel("Expansion ratio Ae/At")
-    ax.set_title("Expansion ratio vs. altitude"); ax.legend(); ax.grid(True, linestyle=":", alpha=0.5)
+    ax.set_xlabel("Altitude [km] (burn phase)")
+    ax.set_ylabel("Expansion ratio Ae/At")
+    ax.set_title("Expansion ratio vs. altitude")
+    ax.legend()
+    ax.grid(True, linestyle=":", alpha=0.5)
     save(fig, "06_area_ratio_vs_altitude")
 
     # 7. Area ratio vs time
     fig, ax = plt.subplots(figsize=(7, 4))
     ax.plot(t_burn, ds["fixedAreaRatio"], color=COLORS["fixed"], label=f"Fixed (AR={ar0:.1f})")
     ax.plot(t_burn, ds["adaptiveAreaRatio"], color=COLORS["adaptive"], label="Adaptive")
-    ax.set_xlabel("Time [s]"); ax.set_ylabel("Expansion ratio Ae/At")
-    ax.set_title("Expansion ratio vs. time (burn phase)"); ax.legend(); ax.grid(True, linestyle=":", alpha=0.5)
+    ax.set_xlabel("Time [s]")
+    ax.set_ylabel("Expansion ratio Ae/At")
+    ax.set_title("Expansion ratio vs. time (burn phase)")
+    ax.legend()
+    ax.grid(True, linestyle=":", alpha=0.5)
     save(fig, "07_area_ratio_vs_time")
 
     # 8. Exit area vs altitude
     fig, ax = plt.subplots(figsize=(7, 4))
     ax.plot(alt_burn_f[of] / 1000, ds["fixedExitArea"][of] * 1e4, color=COLORS["fixed"], label="Fixed")
     ax.plot(alt_burn_a[oa] / 1000, ds["adaptiveExitArea"][oa] * 1e4, color=COLORS["adaptive"], label="Adaptive")
-    ax.set_xlabel("Altitude [km] (burn phase)"); ax.set_ylabel("Exit area Ae [cm^2]")
-    ax.set_title("Exit area vs. altitude"); ax.legend(); ax.grid(True, linestyle=":", alpha=0.5)
+    ax.set_xlabel("Altitude [km] (burn phase)")
+    ax.set_ylabel("Exit area Ae [cm^2]")
+    ax.set_title("Exit area vs. altitude")
+    ax.legend()
+    ax.grid(True, linestyle=":", alpha=0.5)
     save(fig, "08_exit_area_vs_altitude")
 
     # 9. Exit area vs time
@@ -321,8 +361,11 @@ def render_mission_plots(result: dict, mission: dict, out_prefix: str) -> list:
     ax.plot(t_burn, ds["fixedExitArea"] * 1e4, color=COLORS["fixed"], label="Fixed")
     ax.plot(t_burn, ds["adaptiveTargetExitArea"] * 1e4, color=COLORS["target"], linestyle="--", label="Adaptive target (law)")
     ax.plot(t_burn, ds["adaptiveExitArea"] * 1e4, color=COLORS["adaptive"], label="Adaptive actual (actuator)")
-    ax.set_xlabel("Time [s]"); ax.set_ylabel("Exit area Ae [cm^2]")
-    ax.set_title("Exit area vs. time (burn phase)"); ax.legend(); ax.grid(True, linestyle=":", alpha=0.5)
+    ax.set_xlabel("Time [s]")
+    ax.set_ylabel("Exit area Ae [cm^2]")
+    ax.set_title("Exit area vs. time (burn phase)")
+    ax.legend()
+    ax.grid(True, linestyle=":", alpha=0.5)
     save(fig, "09_exit_area_vs_time")
 
     # 10. Exit pressure vs ambient pressure
@@ -331,16 +374,22 @@ def render_mission_plots(result: dict, mission: dict, out_prefix: str) -> list:
     ax.scatter(ds["atmosphericPressureBurn"], ds["adaptiveExitPressure"], s=10, color=COLORS["adaptive"], label="Adaptive")
     lims = [0, max(float(np.max(ds["atmosphericPressureBurn"])), 1.0)]
     ax.plot(lims, lims, color="#888", linestyle=":", linewidth=1, label="Pe = Pa (perfectly expanded)")
-    ax.set_xlabel("Ambient pressure Pa [Pa]"); ax.set_ylabel("Exit pressure Pe [Pa]")
-    ax.set_title("Exit pressure vs. ambient pressure"); ax.legend(); ax.grid(True, linestyle=":", alpha=0.5)
+    ax.set_xlabel("Ambient pressure Pa [Pa]")
+    ax.set_ylabel("Exit pressure Pe [Pa]")
+    ax.set_title("Exit pressure vs. ambient pressure")
+    ax.legend()
+    ax.grid(True, linestyle=":", alpha=0.5)
     save(fig, "10_exit_pressure_vs_ambient_pressure")
 
     # 11. Momentum thrust vs time
     fig, ax = plt.subplots(figsize=(7, 4))
     ax.plot(t_burn, ds["fixedMomentumThrust"], color=COLORS["fixed"], label="Fixed")
     ax.plot(t_burn, ds["adaptiveMomentumThrust"], color=COLORS["adaptive"], label="Adaptive")
-    ax.set_xlabel("Time [s]"); ax.set_ylabel("Momentum thrust [N]")
-    ax.set_title("Momentum thrust (mdot*Ve) vs. time"); ax.legend(); ax.grid(True, linestyle=":", alpha=0.5)
+    ax.set_xlabel("Time [s]")
+    ax.set_ylabel("Momentum thrust [N]")
+    ax.set_title("Momentum thrust (mdot*Ve) vs. time")
+    ax.legend()
+    ax.grid(True, linestyle=":", alpha=0.5)
     save(fig, "11_momentum_thrust_vs_time")
 
     # 12. Pressure thrust vs time
@@ -348,24 +397,33 @@ def render_mission_plots(result: dict, mission: dict, out_prefix: str) -> list:
     ax.plot(t_burn, ds["fixedPressureThrust"], color=COLORS["fixed"], label="Fixed")
     ax.plot(t_burn, ds["adaptivePressureThrust"], color=COLORS["adaptive"], label="Adaptive")
     ax.axhline(0, color="#888", linewidth=0.8)
-    ax.set_xlabel("Time [s]"); ax.set_ylabel("Pressure thrust (Pe-Pa)*Ae [N]")
-    ax.set_title("Pressure thrust vs. time"); ax.legend(); ax.grid(True, linestyle=":", alpha=0.5)
+    ax.set_xlabel("Time [s]")
+    ax.set_ylabel("Pressure thrust (Pe-Pa)*Ae [N]")
+    ax.set_title("Pressure thrust vs. time")
+    ax.legend()
+    ax.grid(True, linestyle=":", alpha=0.5)
     save(fig, "12_pressure_thrust_vs_time")
 
     # 13. Total thrust vs time
     fig, ax = plt.subplots(figsize=(7, 4))
     ax.plot(t_burn, ds["fixedTotalThrust"], color=COLORS["fixed"], label="Fixed")
     ax.plot(t_burn, ds["adaptiveTotalThrust"], color=COLORS["adaptive"], label="Adaptive")
-    ax.set_xlabel("Time [s]"); ax.set_ylabel("Total thrust F [N]")
-    ax.set_title("Total thrust vs. time"); ax.legend(); ax.grid(True, linestyle=":", alpha=0.5)
+    ax.set_xlabel("Time [s]")
+    ax.set_ylabel("Total thrust F [N]")
+    ax.set_title("Total thrust vs. time")
+    ax.legend()
+    ax.grid(True, linestyle=":", alpha=0.5)
     save(fig, "13_total_thrust_vs_time")
 
     # 14. Adaptive target vs actual actuator area
     fig, ax = plt.subplots(figsize=(7, 4))
     ax.plot(t_burn, ds["adaptiveTargetExitArea"] * 1e4, color=COLORS["target"], linestyle="--", label="Target (governing law)")
     ax.plot(t_burn, ds["adaptiveExitArea"] * 1e4, color=COLORS["adaptive"], label="Actual (actuator dynamics)")
-    ax.set_xlabel("Time [s]"); ax.set_ylabel("Exit area [cm^2]")
-    ax.set_title("Adaptive nozzle: target vs. actual actuator area"); ax.legend(); ax.grid(True, linestyle=":", alpha=0.5)
+    ax.set_xlabel("Time [s]")
+    ax.set_ylabel("Exit area [cm^2]")
+    ax.set_title("Adaptive nozzle: target vs. actual actuator area")
+    ax.legend()
+    ax.grid(True, linestyle=":", alpha=0.5)
     save(fig, "14_target_vs_actual_actuator_area")
 
     # 15. Area-ratio difference (adaptive - fixed)
@@ -373,8 +431,10 @@ def render_mission_plots(result: dict, mission: dict, out_prefix: str) -> list:
     diff = ds["adaptiveAreaRatio"] - ds["fixedAreaRatio"]
     ax.plot(t_burn, diff, color=COLORS["adaptive"])
     ax.axhline(0, color="#888", linewidth=0.8)
-    ax.set_xlabel("Time [s]"); ax.set_ylabel("AR_adaptive - AR_fixed")
-    ax.set_title("Area-ratio difference (adaptive minus fixed)"); ax.grid(True, linestyle=":", alpha=0.5)
+    ax.set_xlabel("Time [s]")
+    ax.set_ylabel("AR_adaptive - AR_fixed")
+    ax.set_title("Area-ratio difference (adaptive minus fixed)")
+    ax.grid(True, linestyle=":", alpha=0.5)
     save(fig, "15_area_ratio_difference")
 
     # Real-engine comparison (separate visual style: distinct hatch + color)
@@ -411,7 +471,8 @@ def render_mission_plots(result: dict, mission: dict, out_prefix: str) -> list:
     ax.set_xlabel("Time [s]")
     ax.set_ylabel("Instantaneous Isp [s]")
     ax.set_title("Pressure-coupled instantaneous Isp(t) vs. time")
-    ax.legend(); ax.grid(True, linestyle=":", alpha=0.5)
+    ax.legend()
+    ax.grid(True, linestyle=":", alpha=0.5)
     save(fig, "17_isp_vs_time")
 
     # 18. Cd(M) vs. Mach number -- analytical curve + trajectory sample overlay
@@ -434,11 +495,12 @@ def render_mission_plots(result: dict, mission: dict, out_prefix: str) -> list:
     ax.set_xlabel("Mach number M")
     ax.set_ylabel("Drag coefficient Cd(M)")
     ax.set_title("Mach-dependent drag: subsonic to hypersonic build-up model")
-    ax.legend(); ax.grid(True, linestyle=":", alpha=0.5)
+    ax.legend()
+    ax.grid(True, linestyle=":", alpha=0.5)
     save(fig, "18_cd_vs_mach")
 
     # ==================== NEW PLOTS 19-23: PRESSURE DIAGNOSTIC GRAPHS ====================
-    
+
     # 19. Exit pressure (Pe) vs altitude for fixed and adaptive nozzles, with ambient pressure reference
     fig, ax = plt.subplots(figsize=(8, 5))
     alt_burn_f = ds.get("fixedAltitudeBurn")
@@ -447,7 +509,7 @@ def render_mission_plots(result: dict, mission: dict, out_prefix: str) -> list:
     pe_adaptive = ds.get("adaptiveExitPressure")
     pa_fixed_array = ds.get("fixedAmbientPressure")
     pa_adaptive = ds.get("atmosphericPressureBurn")  # adaptive uses converged ambient pressure
-    
+
     if all(x is not None for x in [alt_burn_f, alt_burn_a, pe_fixed, pe_adaptive, pa_fixed_array, pa_adaptive]):
         of = np.argsort(alt_burn_f)
         oa = np.argsort(alt_burn_a)
@@ -470,7 +532,7 @@ def render_mission_plots(result: dict, mission: dict, out_prefix: str) -> list:
     fig, ax = plt.subplots(figsize=(8, 5))
     pe_pa_fixed = ds.get("fixedPressureRatio")
     pe_pa_adaptive = ds.get("adaptivePressureRatio")
-    
+
     if all(x is not None for x in [alt_burn_f, alt_burn_a, pe_pa_fixed, pe_pa_adaptive]):
         of = np.argsort(alt_burn_f)
         oa = np.argsort(alt_burn_a)
@@ -490,7 +552,7 @@ def render_mission_plots(result: dict, mission: dict, out_prefix: str) -> list:
     fig, ax = plt.subplots(figsize=(8, 5))
     mismatch_fixed = ds.get("fixedPressureMismatch")
     mismatch_adaptive = ds.get("adaptivePressureMismatch")
-    
+
     if all(x is not None for x in [alt_burn_f, alt_burn_a, mismatch_fixed, mismatch_adaptive]):
         of = np.argsort(alt_burn_f)
         oa = np.argsort(alt_burn_a)
@@ -514,7 +576,7 @@ def render_mission_plots(result: dict, mission: dict, out_prefix: str) -> list:
     ar_adaptive = ds.get("adaptiveAreaRatio")
     ar_ideal = ds.get("adaptiveIdealRequiredAreaRatio")
     phys_armax = result.get("physicalARmax", np.max(ar_adaptive) if ar_adaptive is not None else 100)
-    
+
     if all(x is not None for x in [alt_burn_f, alt_burn_a, ar_fixed, ar_adaptive, ar_ideal]):
         of = np.argsort(alt_burn_f)
         oa = np.argsort(alt_burn_a)
@@ -537,11 +599,11 @@ def render_mission_plots(result: dict, mission: dict, out_prefix: str) -> list:
     # 23. Expansion state classification: under/ideal/over-expanded based on pressure mismatch
     fig, ax = plt.subplots(figsize=(10, 5))
     TOLERANCE_PA = 5000.0  # Tolerance band for "approximately ideal" expansion
-    
+
     if all(x is not None for x in [alt_burn_f, alt_burn_a, mismatch_fixed, mismatch_adaptive]):
         of = np.argsort(alt_burn_f)
         oa = np.argsort(alt_burn_a)
-        
+
         # Classify fixed nozzle: over-expanded (-), ideal (~), under-expanded (+)
         state_fixed = np.where(
             mismatch_fixed[of] > TOLERANCE_PA, 1,  # under-expanded
@@ -552,20 +614,20 @@ def render_mission_plots(result: dict, mission: dict, out_prefix: str) -> list:
             mismatch_adaptive[oa] > TOLERANCE_PA, 1,  # under-expanded
             np.where(mismatch_adaptive[oa] < -TOLERANCE_PA, -1, 0)  # over-expanded : ideal
         )
-        
+
         alt_f_sorted = alt_burn_f[of] / 1000
         alt_a_sorted = alt_burn_a[oa] / 1000
-        
+
         # Plot state as a step function using fill_between for clarity
         ax.fill_between(alt_f_sorted, state_fixed - 0.4, state_fixed + 0.4, alpha=0.4,
                         color=COLORS["fixed"], step="mid", label="Fixed nozzle")
         ax.fill_between(alt_a_sorted, state_adaptive - 0.4, state_adaptive + 0.4, alpha=0.4,
                         color=COLORS["adaptive"], step="mid", label="Adaptive nozzle")
-        
+
         ax.axhline(-1, color="#e74c3c", linestyle=":", linewidth=0.8, alpha=0.6)
         ax.axhline(0, color="#27ae60", linestyle=":", linewidth=0.8, alpha=0.6)
         ax.axhline(1, color="#f39c12", linestyle=":", linewidth=0.8, alpha=0.6)
-    
+
     ax.set_yticks([-1, 0, 1])
     ax.set_yticklabels(["Over-expanded\n(Pe < Pa)", "Ideally-expanded\n(Pe ≈ Pa)", "Under-expanded\n(Pe > Pa)"])
     ax.set_xlabel("Altitude [km]")
@@ -676,7 +738,6 @@ def render_ar_regime_plots(result: dict, regime: dict, stats: dict, out_prefix: 
     pe_a = np.asarray(ds.get("adaptiveExitPressure", np.zeros_like(t)))
     pe_f = np.asarray(ds.get("fixedExitPressure", np.zeros_like(t)))
     pa_a = np.asarray(ds.get("atmosphericPressureBurn", np.zeros_like(t)))
-    pa_f = np.asarray(ds.get("fixedAmbientPressure", np.zeros_like(t)))
 
     ar_max = float(result["ARmax"])
     ar0 = float(result["AR0"])
@@ -709,9 +770,11 @@ def render_ar_regime_plots(result: dict, regime: dict, stats: dict, out_prefix: 
         ax.axvspan(t_trans, t[-1], color="#e74c3c", alpha=0.12, label="Region 2: Saturated at $AR_{max}$")
     else:
         ax.axvspan(t[0], t[-1], color="#3498db", alpha=0.12, label="Region 1: Active Expansion (Entire burn)")
-    ax.set_xlabel("Burn Time [s]"); ax.set_ylabel("Area Ratio $(A_e / A_t)$")
+    ax.set_xlabel("Burn Time [s]")
+    ax.set_ylabel("Area Ratio $(A_e / A_t)$")
     ax.set_title("(a) Area Ratio Evolution & Operating Regimes")
-    ax.legend(fontsize=8, loc="upper left"); ax.grid(True, linestyle=":", alpha=0.5)
+    ax.legend(fontsize=8, loc="upper left")
+    ax.grid(True, linestyle=":", alpha=0.5)
 
     # Panel (b): Altitude Comparison
     ax = axs[0, 1]
@@ -723,9 +786,11 @@ def render_ar_regime_plots(result: dict, regime: dict, stats: dict, out_prefix: 
         ax.plot(t_trans, alt_trans_km, 'o', color="#8e44ad", markersize=6)
         ax.axvspan(t[0], t_trans, color="#3498db", alpha=0.12)
         ax.axvspan(t_trans, t[-1], color="#e74c3c", alpha=0.12)
-    ax.set_xlabel("Burn Time [s]"); ax.set_ylabel("Altitude AGL [km]")
+    ax.set_xlabel("Burn Time [s]")
+    ax.set_ylabel("Altitude AGL [km]")
     ax.set_title("(b) Burn-Phase Altitude vs Time")
-    ax.legend(fontsize=8, loc="upper left"); ax.grid(True, linestyle=":", alpha=0.5)
+    ax.legend(fontsize=8, loc="upper left")
+    ax.grid(True, linestyle=":", alpha=0.5)
 
     # Panel (c): Thrust Comparison
     ax = axs[1, 0]
@@ -735,9 +800,11 @@ def render_ar_regime_plots(result: dict, regime: dict, stats: dict, out_prefix: 
         ax.axvline(t_trans, color="#8e44ad", linestyle="-.", linewidth=1.5)
         ax.axvspan(t[0], t_trans, color="#3498db", alpha=0.12)
         ax.axvspan(t_trans, t[-1], color="#e74c3c", alpha=0.12)
-    ax.set_xlabel("Burn Time [s]"); ax.set_ylabel("Thrust [kN]")
+    ax.set_xlabel("Burn Time [s]")
+    ax.set_ylabel("Thrust [kN]")
     ax.set_title("(c) Delivered Thrust vs Time")
-    ax.legend(fontsize=8, loc="lower right"); ax.grid(True, linestyle=":", alpha=0.5)
+    ax.legend(fontsize=8, loc="lower right")
+    ax.grid(True, linestyle=":", alpha=0.5)
 
     # Panel (d): Specific Impulse (Isp)
     ax = axs[1, 1]
@@ -747,9 +814,11 @@ def render_ar_regime_plots(result: dict, regime: dict, stats: dict, out_prefix: 
         ax.axvline(t_trans, color="#8e44ad", linestyle="-.", linewidth=1.5)
         ax.axvspan(t[0], t_trans, color="#3498db", alpha=0.12)
         ax.axvspan(t_trans, t[-1], color="#e74c3c", alpha=0.12)
-    ax.set_xlabel("Burn Time [s]"); ax.set_ylabel("Instantaneous $I_{sp}$ [s]")
+    ax.set_xlabel("Burn Time [s]")
+    ax.set_ylabel("Instantaneous $I_{sp}$ [s]")
     ax.set_title("(d) Instantaneous Specific Impulse vs Time")
-    ax.legend(fontsize=8, loc="lower right"); ax.grid(True, linestyle=":", alpha=0.5)
+    ax.legend(fontsize=8, loc="lower right")
+    ax.grid(True, linestyle=":", alpha=0.5)
 
     fig.suptitle("Combined Full-Flight Operating Regime Analysis", fontsize=14, fontweight="bold")
     save(fig, "01_full_flight_regimes")
@@ -761,37 +830,49 @@ def render_ar_regime_plots(result: dict, regime: dict, stats: dict, out_prefix: 
     if np.any(m1):
         fig, axs = plt.subplots(2, 2, figsize=(12, 8))
         t1 = t[m1]
-        
+
         # 2a. Area Ratio in Region 1
         ax = axs[0, 0]
         ax.plot(t1, ar_actual[m1], color=COLORS["adaptive"], linewidth=2.0, label="Actual $AR_{actual}$")
         ax.plot(t1, ar_command[m1], color="#e67e22", linestyle="-.", label="Command $AR_{cmd}$")
         ax.plot(t1, ar_ideal[m1], color="#7f8c8d", linestyle="--", label="Ideal $AR_{ideal}$")
         ax.axhline(ar0, color="#27ae60", linestyle=":", label=f"Fixed $AR_0$ ({ar0:.2f})")
-        ax.set_xlabel("Time [s]"); ax.set_ylabel("Area Ratio"); ax.set_title("Region 1: Area Ratio Expansion")
-        ax.legend(fontsize=8); ax.grid(True, linestyle=":", alpha=0.5)
+        ax.set_xlabel("Time [s]")
+        ax.set_ylabel("Area Ratio")
+        ax.set_title("Region 1: Area Ratio Expansion")
+        ax.legend(fontsize=8)
+        ax.grid(True, linestyle=":", alpha=0.5)
 
         # 2b. Thrust in Region 1
         ax = axs[0, 1]
         ax.plot(t1, thr_f[m1] / 1000.0, color=COLORS["fixed"], label="Fixed Thrust")
         ax.plot(t1, thr_a[m1] / 1000.0, color=COLORS["adaptive"], label="Adaptive Thrust")
-        ax.set_xlabel("Time [s]"); ax.set_ylabel("Thrust [kN]"); ax.set_title("Region 1: Thrust Comparison")
-        ax.legend(fontsize=8); ax.grid(True, linestyle=":", alpha=0.5)
+        ax.set_xlabel("Time [s]")
+        ax.set_ylabel("Thrust [kN]")
+        ax.set_title("Region 1: Thrust Comparison")
+        ax.legend(fontsize=8)
+        ax.grid(True, linestyle=":", alpha=0.5)
 
         # 2c. Isp in Region 1
         ax = axs[1, 0]
         ax.plot(t1, isp_f[m1], color=COLORS["fixed"], label="Fixed $I_{sp}$")
         ax.plot(t1, isp_a[m1], color=COLORS["adaptive"], label="Adaptive $I_{sp}$")
-        ax.set_xlabel("Time [s]"); ax.set_ylabel("Specific Impulse [s]"); ax.set_title("Region 1: $I_{sp}$ Comparison")
-        ax.legend(fontsize=8); ax.grid(True, linestyle=":", alpha=0.5)
+        ax.set_xlabel("Time [s]")
+        ax.set_ylabel("Specific Impulse [s]")
+        ax.set_title("Region 1: $I_{sp}$ Comparison")
+        ax.legend(fontsize=8)
+        ax.grid(True, linestyle=":", alpha=0.5)
 
         # 2d. Pressures in Region 1
         ax = axs[1, 1]
         ax.plot(t1, pe_f[m1] / 1000.0, color=COLORS["fixed"], label="Fixed $P_e$")
         ax.plot(t1, pe_a[m1] / 1000.0, color=COLORS["adaptive"], label="Adaptive $P_e$")
         ax.plot(t1, pa_a[m1] / 1000.0, color="#555", linestyle="--", label="Ambient $P_a$")
-        ax.set_xlabel("Time [s]"); ax.set_ylabel("Pressure [kPa]"); ax.set_title("Region 1: Pressure Matching ($P_e$ vs $P_a$)")
-        ax.legend(fontsize=8); ax.grid(True, linestyle=":", alpha=0.5)
+        ax.set_xlabel("Time [s]")
+        ax.set_ylabel("Pressure [kPa]")
+        ax.set_title("Region 1: Pressure Matching ($P_e$ vs $P_a$)")
+        ax.legend(fontsize=8)
+        ax.grid(True, linestyle=":", alpha=0.5)
 
         fig.suptitle("Region 1 (Adaptive Expansion) Detailed Performance", fontsize=13, fontweight="bold")
         save(fig, "02_region1_expansion_comparison")
@@ -809,30 +890,42 @@ def render_ar_regime_plots(result: dict, regime: dict, stats: dict, out_prefix: 
         ax.plot(t2, ar_actual[m2], color=COLORS["adaptive"], linewidth=2.0, label=f"Actual ($AR_{{max}}={ar_max:.1f}$)")
         ax.plot(t2, ar_ideal[m2], color="#7f8c8d", linestyle="--", label="Ideal $AR_{ideal}$ ($P_e=P_a$)")
         ax.axhline(ar_max, color="#c0392b", linestyle=":", label="Ceiling $AR_{max}$")
-        ax.set_xlabel("Time [s]"); ax.set_ylabel("Area Ratio"); ax.set_title("Region 2: Saturated Area Ratio")
-        ax.legend(fontsize=8); ax.grid(True, linestyle=":", alpha=0.5)
+        ax.set_xlabel("Time [s]")
+        ax.set_ylabel("Area Ratio")
+        ax.set_title("Region 2: Saturated Area Ratio")
+        ax.legend(fontsize=8)
+        ax.grid(True, linestyle=":", alpha=0.5)
 
         # 3b. Thrust in Region 2
         ax = axs[0, 1]
         ax.plot(t2, thr_f[m2] / 1000.0, color=COLORS["fixed"], label="Fixed Thrust ($AR_0$)")
         ax.plot(t2, thr_a[m2] / 1000.0, color=COLORS["adaptive"], label="Adaptive Thrust ($AR_{max}$)")
-        ax.set_xlabel("Time [s]"); ax.set_ylabel("Thrust [kN]"); ax.set_title("Region 2: Thrust Advantage at $AR_{max}$")
-        ax.legend(fontsize=8); ax.grid(True, linestyle=":", alpha=0.5)
+        ax.set_xlabel("Time [s]")
+        ax.set_ylabel("Thrust [kN]")
+        ax.set_title("Region 2: Thrust Advantage at $AR_{max}$")
+        ax.legend(fontsize=8)
+        ax.grid(True, linestyle=":", alpha=0.5)
 
         # 3c. Isp in Region 2
         ax = axs[1, 0]
         ax.plot(t2, isp_f[m2], color=COLORS["fixed"], label="Fixed $I_{sp}$ ($AR_0$)")
         ax.plot(t2, isp_a[m2], color=COLORS["adaptive"], label="Adaptive $I_{sp}$ ($AR_{max}$)")
-        ax.set_xlabel("Time [s]"); ax.set_ylabel("Specific Impulse [s]"); ax.set_title("Region 2: $I_{sp}$ Advantage at $AR_{max}$")
-        ax.legend(fontsize=8); ax.grid(True, linestyle=":", alpha=0.5)
+        ax.set_xlabel("Time [s]")
+        ax.set_ylabel("Specific Impulse [s]")
+        ax.set_title("Region 2: $I_{sp}$ Advantage at $AR_{max}$")
+        ax.legend(fontsize=8)
+        ax.grid(True, linestyle=":", alpha=0.5)
 
         # 3d. Pressures in Region 2
         ax = axs[1, 1]
         ax.plot(t2, pe_f[m2], color=COLORS["fixed"], label="Fixed $P_e$")
         ax.plot(t2, pe_a[m2], color=COLORS["adaptive"], label="Adaptive $P_e$ ($AR_{max}$)")
         ax.plot(t2, pa_a[m2], color="#555", linestyle="--", label="Ambient $P_a$")
-        ax.set_xlabel("Time [s]"); ax.set_ylabel("Pressure [Pa]"); ax.set_title("Region 2: Upper Atmosphere Exit Pressures")
-        ax.legend(fontsize=8); ax.grid(True, linestyle=":", alpha=0.5)
+        ax.set_xlabel("Time [s]")
+        ax.set_ylabel("Pressure [Pa]")
+        ax.set_title("Region 2: Upper Atmosphere Exit Pressures")
+        ax.legend(fontsize=8)
+        ax.grid(True, linestyle=":", alpha=0.5)
 
         fig.suptitle("Region 2 (ARmax Saturated) Detailed Performance", fontsize=13, fontweight="bold")
         save(fig, "03_region2_saturated_comparison")

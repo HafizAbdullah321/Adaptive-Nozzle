@@ -5,7 +5,8 @@ radiation, pogo thrust oscillation, compartment venting, propellant swirl, and s
 """
 
 import math
-from typing import Dict, Any, Tuple, Optional, Union
+from typing import Any, Dict, Optional, Tuple, Union
+
 import numpy as np
 
 from adaptive_nozzle.config.constants import PETAL_WIDTH_MID_M, SLANT_STROKE_M
@@ -253,7 +254,7 @@ def compute_ablative_mass_depletion(
     total_ablation_mass_kg: float = NOMINAL_ABLATIVE_MASS_LOSS_KG,
     burned_fraction: Optional[Union[float, np.ndarray]] = None,
     enable_coupling: bool = True,
-) -> Dict[str, Union[float, np.ndarray]]:
+) -> Dict[str, Any]:
     """
     Computes dynamic continuous ablative mass loss depletion throughout the motor burn.
 
@@ -553,7 +554,8 @@ def compute_thrust_oscillation(
     a_pogo = np.abs(f_osc) / m_clamped
     g_pogo = a_pogo / g0
 
-    peak_idx = int(np.argmax(dmf)) if len(dmf) else 0
+    dmf_arr = np.atleast_1d(dmf)
+    peak_idx = int(np.argmax(dmf_arr)) if dmf_arr.size else 0
     t_res = float(t[peak_idx]) if len(t) else 0.0
 
     return {
@@ -1079,7 +1081,7 @@ def compute_internal_radiation_and_thermal_margins(
         # 3. Solve coupled radiation-convection wall equilibrium temperature
         t_w, q_r, q_c, q_out = compute_coupled_nozzle_wall_equilibrium_temperature(
             t_gas_k=t_rad, t_aw_k=t_aw, h_conv_w_m2_k=h_conv,
-            eps_cloud=eps_c, eps_wall_in=eps_wall_in, eps_wall_ext=eps_wall_ext
+            eps_cloud=float(eps_c), eps_wall_in=eps_wall_in, eps_wall_ext=eps_wall_ext
         )
 
         t_wall_arr[i] = t_w
@@ -1159,7 +1161,7 @@ def compute_propellant_swirl_roll_torque(
     thrust_n: Union[float, np.ndarray],
     throat_radius_m: Union[float, np.ndarray],
     k_swirl: float = DEFAULT_SWIRL_TORQUE_COEFFICIENT_K,
-) -> Union[float, np.ndarray]:
+) -> Any:
     """
     Computes solid propellant combustion gas residual swirl roll reaction torque T_swirl (N*m)
     per NASA SP-8071 and Saderholm et al. (1969):
@@ -1238,7 +1240,7 @@ def compute_propellant_swirl_and_roll_dynamics(
         # Default AR75 first bending mode ~ 28 Hz = 175.9 rad/s
         omega_struct = np.full(n_pts, 28.0 * (2.0 * math.pi), dtype=np.float64)
 
-    t_swirl_arr = compute_propellant_swirl_roll_torque(thrust, rt, k_swirl=k_sw)
+    t_swirl_arr = np.atleast_1d(compute_propellant_swirl_roll_torque(thrust, rt, k_swirl=k_sw))
     t_damp_arr = np.zeros(n_pts, dtype=np.float64)
     p_arr = np.zeros(n_pts, dtype=np.float64)
     ms_res_arr = np.zeros(n_pts, dtype=np.float64)

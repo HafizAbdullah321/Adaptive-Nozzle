@@ -1,6 +1,10 @@
 """Tests for the v4-evidence additions (nozzle_sim_21_v4_evidence.py). They test the NEW evidence-audit code only;
 they do not re-run the simulation. Run: python -m pytest test_evidence_audit.py -q"""
-import importlib.util, json, math, os, sys
+import importlib.util
+import json
+import os
+import sys
+
 import numpy as np
 import pytest
 
@@ -59,10 +63,13 @@ def _synthetic_result(apogee_scale=1.0):
     mu = ns.G0 * ns.EARTH_RADIUS_M ** 2
     out = {"dataset": {"time": np.array([0.0, 50.0])}, "backends": {"fixed": "1dof_isa", "adaptive": "1dof_isa"}}
     for side, (alt0, v0) in {"fixed": (92.1e3, 4257.7), "adaptive": (94.2e3, 4402.0)}.items():
-        f = lambda t, y: [y[1], -mu / (ns.EARTH_RADIUS_M + y[0]) ** 2]
+        def f(t, y):
+            return [y[1], -mu / (ns.EARTH_RADIUS_M + y[0]) ** 2]
         sol = solve_ivp(f, (50.0, 3000.0), [alt0, v0], rtol=1e-10, atol=1e-6, dense_output=True, max_step=2.0)
         apo = float(np.max(sol.y[0]))
-        t = np.array([0.0, 50.0, 100.0]); alt = np.array([0.0, alt0, float(sol.sol(100.0)[0])]); vel = np.array([0.0, v0, float(sol.sol(100.0)[1])])
+        t = np.array([0.0, 50.0, 100.0])
+        alt = np.array([0.0, alt0, float(sol.sol(100.0)[0])])
+        vel = np.array([0.0, v0, float(sol.sol(100.0)[1])])
         out[side] = {"flight": {"t": t, "altitude": alt, "velocity": vel}, "apogee": apo * apogee_scale}
     return out
 
@@ -91,7 +98,7 @@ def test_audit_never_reports_validated_without_reference_data():
 
 def test_provenance_manifest_records_hash_versions_and_params(tmp_path):
     p = tmp_path / "prov.json"
-    m = ns.write_provenance_manifest({"ARmax": 100.0, "tau": 0.005}, str(p))
+    ns.write_provenance_manifest({"ARmax": 100.0, "tau": 0.005}, str(p))
     data = json.loads(p.read_text())
     assert len(data["sourceSha256"]) == 64 and data["versions"]["numpy"] == np.__version__
     assert data["params"]["ARmax"] == 100.0 and "motorModel" in data
@@ -135,7 +142,8 @@ def test_ve_efficiency_default_is_bitwise_neutral_and_scales_momentum_thrust(con
         ns.NOZZLE_MODEL["ve_eff"] = 0.9
         low = ns.compute_variable_nozzle_state(*args)
     finally:
-        ns.NOZZLE_MODEL.clear(); ns.NOZZLE_MODEL.update(saved)
+        ns.NOZZLE_MODEL.clear()
+        ns.NOZZLE_MODEL.update(saved)
     assert np.array_equal(base["totalThrust"], same["totalThrust"]) and np.array_equal(base["momentumThrust"], same["momentumThrust"])
     assert np.allclose(low["momentumThrust"], 0.9 * base["momentumThrust"], rtol=1e-12)
     assert np.array_equal(low["pressureThrust"], base["pressureThrust"])      # pressure term untouched
@@ -149,9 +157,10 @@ def _synthetic_burn(scale_v=1.0, scale_impulse=1.0, scale_mdot=1.0):
     F = np.full_like(t, F0)
     burned = np.concatenate([[0.0], np.cumsum(0.5 * (mdot[1:] + mdot[:-1]) * np.diff(t))])
     m = dry + np.clip(m_prop - burned, 0, m_prop)
-    mf = lambda tt: np.interp(tt, t, m)
+    def mf(tt):
+        return np.interp(tt, t, m)
     sol = solve_ivp(lambda tt, y: [y[1], F0 / mf(tt) - ns.gravity_at(y[0])], (0, t[-1]), [0.0, 0.0], t_eval=t, rtol=1e-10, atol=1e-9)
-    imp = float(np.trapz(F, t)) if not hasattr(np, "trapezoid") else float(np.trapezoid(F, t))
+    imp = float(np.trapezoid(F, t))
     out = {"dataset": {"time": t, "massFlowRate": mdot, "fixedTotalThrust": F, "adaptiveTotalThrust": F},
            "impulseFixed": imp * scale_impulse, "impulseAdaptive": imp * scale_impulse, "actuatorMass": 0.0,
            "backends": {"fixed": "1dof_isa", "adaptive": "1dof_isa"}}

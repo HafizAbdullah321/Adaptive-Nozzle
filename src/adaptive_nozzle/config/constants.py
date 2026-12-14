@@ -5,8 +5,7 @@ specifications, 24-component bottom-up mass catalog, and configuration validator
 """
 
 import math
-from typing import Dict, Any, Tuple, Optional, Union
-import numpy as np
+from typing import Any, Dict, Tuple
 
 G0 = 9.80665  # Standard gravitational acceleration (m/s^2)
 
@@ -133,7 +132,7 @@ BRAKE_RESPONSE_TIME_MS = 25.0              # 25 ms engagement
 # =============================================================================
 # 4. COMPREHENSIVE BOTTOM-UP MASS MODEL (24 RECONCILED COMPONENTS)
 # =============================================================================
-COMPONENTS_24_CATALOG = {
+COMPONENTS_24_CATALOG: Dict[str, Dict[str, Any]] = {
     "S-01": {"name": "Sliding Petal Skin Panels", "qty": 3, "material": "Ti-6Al-4V (1.0 mm) / C/SiC Isogrid", "subsystem": "Petal Structure", "optimized_composite": 0.850, "optimistic": 1.745, "nominal": 1.920, "conservative": 2.304, "source": "Analytical Sheet Sizing"},
     "S-02": {"name": "Longitudinal Hat Stiffeners", "qty": 12, "material": "Ti-6Al-4V (1.2 mm) / C/SiC Ribs", "subsystem": "Petal Structure", "optimized_composite": 0.400, "optimistic": 0.880, "nominal": 1.150, "conservative": 1.495, "source": "Section Modulus Sizing"},
     "S-03": {"name": "Petal Forward Drive Lugs", "qty": 3, "material": "Ti-6Al-4V Machined", "subsystem": "Petal Structure", "optimized_composite": 0.090, "optimistic": 0.210, "nominal": 0.270, "conservative": 0.351, "source": "CAD Solid Volume"},
@@ -160,7 +159,7 @@ COMPONENTS_24_CATALOG = {
     "W-01": {"name": "Harnessing, Sensors & Connectors", "qty": 1, "material": "Aerospace MIL-Spec Lightweight", "subsystem": "Avionics & Electrical", "optimized_composite": 0.070, "optimistic": 0.140, "nominal": 0.200, "conservative": 0.300, "source": "MIL-DTL-38999 Harness"}
 }
 
-RL10B2_MASTER_BELT_OVERRIDES = {
+RL10B2_MASTER_BELT_OVERRIDES: Dict[str, Dict[str, Any]] = {
     "A-01": {
         "name": "Master BLDC Actuator Motor (RL10B-2 Single Master)",
         "qty": 1,
@@ -290,14 +289,20 @@ def compute_detailed_bottom_up_mass(
         "components": components_breakdown
     }
 
-# Pre-computed reference masses for the three tiers
+# Pre-computed reference masses across tiers & drivetrains
 MASS_MODEL_OPTIMISTIC = compute_detailed_bottom_up_mass("optimistic")
 MASS_MODEL_NOMINAL = compute_detailed_bottom_up_mass("nominal")
 MASS_MODEL_CONSERVATIVE = compute_detailed_bottom_up_mass("conservative")
 MASS_MODEL_OPTIMIZED_COMPOSITE = compute_detailed_bottom_up_mass("optimized_composite")
+MASS_MODEL_OPTIMIZED_RL10B2 = compute_detailed_bottom_up_mass("optimized_composite", "rl10b2_master_belt")
 
+# Legacy nominal 3-motor catalog reference (preserved for historical V&V parity tests)
 AUTHORITATIVE_MECHANISM_MASS_KG = MASS_MODEL_NOMINAL["total_mechanism_mass_kg"]  # 13.392 kg
 AUTHORITATIVE_VEHICLE_DRY_MASS_KG = MASS_MODEL_NOMINAL["total_vehicle_dry_mass_kg"]  # 73.392 kg
+
+# Active flight-weight RL10B-2 baseline dry mass (60.0 kg core + 4.320 kg mechanism)
+AUTHORITATIVE_FLIGHT_MECHANISM_MASS_KG = MASS_MODEL_OPTIMIZED_RL10B2["total_mechanism_mass_kg"]  # 4.320 kg
+AUTHORITATIVE_FLIGHT_DRY_MASS_KG = MASS_MODEL_OPTIMIZED_RL10B2["total_vehicle_dry_mass_kg"]  # 64.320 kg
 
 # Dynamic translating assembly mass properties (Petals + Liners + Carriages + Seals + Nuts)
 TRANSLATING_ASSEMBLY_MASS_NOMINAL_KG = 6.476  # kg (translating petal carriage assembly at burnout)
@@ -363,7 +368,6 @@ def validate_configuration(params: Dict[str, Any], caller_module: str = "") -> N
     Raises a ValueError if stale AR50 or AR100 values are detected.
     """
     armax = float(params.get("ARmax", params.get("armax", ARMAX_PRIMARY)))
-    ar0 = float(params.get("AR0", params.get("ar0", AR0_PRIMARY)))
 
     if abs(armax - 75.0) > 0.01 and abs(armax - 15.125) > 0.01:
         # Check if caller intentionally intended a comparison run

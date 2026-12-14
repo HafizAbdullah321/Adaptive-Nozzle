@@ -15,11 +15,10 @@ Verifies:
    nozzles against the true compromise benchmark rather than an artificial baseline.
 """
 
-import math
 import pytest
-import numpy as np
-import primary_mission_config as pmc
+
 import nozzle_sim_21_v4_evidence as sim
+import primary_mission_config as pmc
 
 
 def test_sea_level_fixed_baseline_default_parity():
@@ -76,7 +75,7 @@ def test_compromise_nozzle_liftoff_separation_safety():
 def test_comparative_transparency_against_compromise_benchmark():
     """Verify that comparing adaptive nozzle to compromise nozzle honestly reveals the net margin."""
     base_params = sim.resolve_design_point(dict(sim.SEA_LEVEL_75KM_PRESET))
-    
+
     # 1. Compare vs Sea-Level Fixed Baseline
     res_sl = sim.compare_nozzles(base_params, max_iterations=2, force_1dof=True)
     sl_fixed_apogee = res_sl["fixed"]["apogee"] / 1000.0

@@ -21,13 +21,13 @@ Confirms that:
 """
 
 import math
-import pytest
-import numpy as np
 
-import primary_mission_config as pmc
-import petal_rail_structural_analysis as prsa
-import thermal_seal_feasibility as tsf
+import pytest
+
 import nozzle_sim_21_v4_evidence as sim
+import petal_rail_structural_analysis as prsa
+import primary_mission_config as pmc
+import thermal_seal_feasibility as tsf
 
 
 def test_differential_thermal_expansion_physics_and_derivation():

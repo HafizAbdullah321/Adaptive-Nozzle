@@ -2,21 +2,15 @@
 from __future__ import annotations
 
 import warnings
+
 warnings.filterwarnings("ignore", category=RuntimeWarning, module="rocketpy")
 
-import math
 import os
-import sys
-import random
-import csv as csv_module
-from dataclasses import dataclass
-from numbers import Real
-from typing import Optional
+from typing import Any, Optional
 
 os.environ.setdefault("MPLBACKEND", "Agg")
 
-import numpy as np
-
+pmc: Any
 try:
     import primary_mission_config as pmc
 except ImportError:
@@ -84,7 +78,6 @@ from adaptive_nozzle.verification.validation_and_audits import (
     run_validation_checks,
     write_provenance_manifest,
 )
-
 
 
 def run_full_mission(params: Optional[dict] = None, out_prefix: str = "stage_sep_mission",

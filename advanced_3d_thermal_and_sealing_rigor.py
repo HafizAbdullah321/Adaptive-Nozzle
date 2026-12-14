@@ -25,11 +25,12 @@ Addresses:
    - MMPDS-14 / MIL-HDBK-5J elevated temperature allowables for Inconel X-750 and Ti-6Al-4V.
 """
 
-import math
 import json
+import math
 import os
+from typing import Any, Dict, List
+
 import numpy as np
-from typing import Dict, Any
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUTPUT_JSON = os.path.join(HERE, "outputs", "reports", "thermal_sealing_rigor_results.json")
@@ -82,7 +83,7 @@ def analyze_2d_seam_aerothermal_conduction(psi_step: float = 2.80,
     for _ in range(burn_steps):
         q_in = h_step * (T_aw - T[0, :])
         T[0, :] = np.minimum(1900.0, T[0, :] + (q_in * dt) / (rho_cp_kg_m3 * cp_cp_J_kg_K * dy))
-        
+
         d2T_dx2 = (T[1:-1, 2:] - 2.0 * T[1:-1, 1:-1] + T[1:-1, :-2]) / (dx ** 2)
         d2T_dy2 = (T[2:, 1:-1] - 2.0 * T[1:-1, 1:-1] + T[:-2, 1:-1]) / (dy ** 2)
         T[1:-1, 1:-1] += alpha_cp * (d2T_dx2 + d2T_dy2) * dt
@@ -92,7 +93,7 @@ def analyze_2d_seam_aerothermal_conduction(psi_step: float = 2.80,
     for _ in range(coast_steps):
         q_rad = 0.85 * 5.670374e-8 * (T[0, :] ** 4 - 250.0 ** 4)
         T[0, :] = np.maximum(250.0, T[0, :] - (q_rad * dt) / (rho_cp_kg_m3 * cp_cp_J_kg_K * dy))
-        
+
         d2T_dx2 = (T[1:-1, 2:] - 2.0 * T[1:-1, 1:-1] + T[1:-1, :-2]) / (dx ** 2)
         d2T_dy2 = (T[2:, 1:-1] - 2.0 * T[1:-1, 1:-1] + T[:-2, 1:-1]) / (dy ** 2)
         T[1:-1, 1:-1] += alpha_cp * (d2T_dx2 + d2T_dy2) * dt
@@ -331,7 +332,6 @@ def analyze_physical_seal_qualification(seal_cross_section_mm: float = 4.5,
 
     # Mass leakage rates across all 6 seams (total length 2.26 m):
     seam_gap_area = total_seam_length_m * L_seal_m
-    mdot_leak_uncaked = hot_gas_density_kg_m3 * v_uncaked * seam_gap_area * eps_0
     mdot_leak_caked = hot_gas_density_kg_m3 * v_caked * seam_gap_area * eps_0
 
     pct_leak_caked = 100.0 * mdot_leak_caked / motor_total_mass_flow_kg_s
@@ -492,7 +492,7 @@ def run_mesh_and_timestep_refinement_study() -> Dict[str, Any]:
 
     model across 4 spatial mesh grids and 4 time-step discretizations.
     """
-    levels = [
+    levels: List[Dict[str, Any]] = [
         {"name": "Coarse", "Nx": 11, "Ny": 13, "dt": 0.4000},
         {"name": "Baseline", "Nx": 21, "Ny": 25, "dt": 0.2000},
         {"name": "Fine", "Nx": 41, "Ny": 49, "dt": 0.0500},
@@ -511,9 +511,9 @@ def run_mesh_and_timestep_refinement_study() -> Dict[str, Any]:
     h_base = 650.0
     T_aw = 2400.0
 
-    study_records = []
+    study_records: List[Dict[str, Any]] = []
     for lvl in levels:
-        Nx, Ny, dt = lvl["Nx"], lvl["Ny"], lvl["dt"]
+        Nx, Ny, dt = int(lvl["Nx"]), int(lvl["Ny"]), float(lvl["dt"])
         dx = 0.020 / (Nx - 1)
         dy = t_liner_step_m / (Ny - 1)
         burn_steps = int(burn_time_s / dt)

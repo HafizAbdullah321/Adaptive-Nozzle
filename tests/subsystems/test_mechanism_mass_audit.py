@@ -11,15 +11,15 @@ Automated test suite verifying the authoritative AR75 sliding-petal mechanism ma
 7. Valid nonlinear break-even mechanism mass determination.
 """
 
+import json
 import math
 import os
-import json
+
 import pytest
-import numpy as np
 
 HERE = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-import sliding_petal_mass_model as spm
 import nozzle_sim_21_v4_evidence as ns
+import sliding_petal_mass_model as spm
 
 
 def test_13_categories_completeness_and_zero_double_counting():
@@ -27,7 +27,6 @@ def test_13_categories_completeness_and_zero_double_counting():
     categories_meta = spm.CATEGORIES_13_METADATA
     assert len(categories_meta) == 13, "Must have exactly 13 distinct categories"
 
-    all_component_ids = set()
     category_component_ids = set()
 
     for cat in categories_meta:

@@ -14,13 +14,12 @@ Verifies:
   4. Flight mechanics parity: Accurate wave drag penalty on protruding skirts (Ae > A_body), preventing unphysical drag-free lateral expansion.
 """
 
-import math
 import numpy as np
 import pytest
-
-import primary_mission_config as pmc
-import nozzle_sim_21_v4_evidence as sim
 from test_phase1_remediation import get_base_params
+
+import nozzle_sim_21_v4_evidence as sim
+import primary_mission_config as pmc
 
 
 def test_skirt_flare_physics_constants_and_geometry():
@@ -34,7 +33,6 @@ def test_skirt_flare_physics_constants_and_geometry():
 
     # 1. Recessed exit area (Ae <= A_body)
     D_body = 0.35  # A_body = pi * 0.25 * 0.35^2 = 0.096211 m^2
-    A_body = math.pi * 0.25 * (D_body ** 2)
     Ae_recessed = 0.060  # Ae < A_body
 
     M_arr = np.array([0.5, 0.85, 1.0, 1.2, 1.5, 2.5, 5.0, 10.0])

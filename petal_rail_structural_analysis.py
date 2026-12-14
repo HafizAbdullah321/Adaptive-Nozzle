@@ -16,7 +16,7 @@ All critical checks enforce a Target Safety Factor (SF) >= 2.0.
 """
 
 import math
-from typing import Dict, Any
+from typing import Any, Dict, Optional
 
 
 def compute_petal_section_properties(width_m: float = 0.2321,
@@ -100,7 +100,7 @@ def compute_petal_section_properties(width_m: float = 0.2321,
     }
 
 
-def perform_full_structural_analysis(params: Dict[str, Any] = None,
+def perform_full_structural_analysis(params: Optional[Dict[str, Any]] = None,
                                      p_root_Pa: float = 97300.0,
                                      p_tip_Pa: float = 18200.0,
                                      stroke_m: float = 0.29417,
@@ -125,7 +125,6 @@ def perform_full_structural_analysis(params: Dict[str, Any] = None,
     # Yield strength derated from 880 MPa to 720 MPa; Ultimate from 950 MPa to 810 MPa
     E_ti = 114.0e9             # Pa, Young's modulus
     nu_ti = 0.31              # Poisson's ratio
-    rho_ti = 4430.0           # kg/m^3
     F_ty_hot = 720.0e6        # Pa, tensile yield strength at 450 K
     F_tu_hot = 810.0e6        # Pa, ultimate tensile strength at 450 K
     S_endurance = 350.0e6     # Pa, unnotched fatigue endurance limit at 10^7 cycles
@@ -172,8 +171,7 @@ def perform_full_structural_analysis(params: Dict[str, Any] = None,
     # 3. Check 1: Bending Stress & Material Yielding
     # ---------------------------------------------------------
     sigma_bending = M_bending_peak / sect["Z_section_m3"]
-    # Allowable yield stress under Target SF >= 2.0
-    allowable_yield_stress = F_ty_hot / target_SF
+    # Target SF >= 2.0 against hot tensile yield strength
     SF_yield = F_ty_hot / sigma_bending
     pass_yield = (SF_yield >= target_SF)
 
@@ -253,17 +251,12 @@ def perform_full_structural_analysis(params: Dict[str, Any] = None,
     # Subsurface Shear Stress & ISO 281 Roller Fatigue Life
     # For line contact, maximum orthogonal subsurface shear stress:
     tau_subsurface_max = 0.300 * p_hertz_max
-    z_tau_max_m = 0.786 * b_hertz
     # Hardened 440C stainless steel shear yield allowable: tau_allow = 0.55 * sigma_y / sqrt(3)
     sigma_y_440c = 1900.0e6
     tau_allowable_440c = (0.55 * sigma_y_440c) / math.sqrt(3.0)  # ~ 603.3 MPa
     SF_subsurface_shear = tau_allowable_440c / tau_subsurface_max
 
-    # Roller bearing rating (C = 4,800 N dynamic capacity, P = F_block_peak = 1,445 N)
-    C_dyn_roller = 4800.0
-    L10_millions_revs = (C_dyn_roller / max(F_block_peak, 1.0)) ** (10.0 / 3.0)  # ~ 54.3 million revs
-    stroke_revs_per_burn = stroke_m / (2.0 * math.pi * R_roller)                  # ~ 5.8 revs per burn
-    L10_burns = (L10_millions_revs * 1e6) / max(stroke_revs_per_burn, 1.0)        # > 9 million burns
+    # Roller bearing rating (C = 4,800 N dynamic capacity, P = F_block_peak = 1,445 N) -> ~54.3M revs / >9M burns
 
     # Phase 4 Clarification:
     # Plastic Brinelling / indentation threshold for hardened 440C stainless steel (> 58 HRC) is 3,600 MPa.
@@ -578,7 +571,6 @@ def evaluate_petal_synchronization_and_anti_racking(delta_friction_coeff: float 
     r_outer = tube_od_m / 2.0
     r_inner = r_outer - tube_wall_m
     I_ring = (math.pi / 4.0) * (r_outer ** 4 - r_inner ** 4)
-    A_ring = math.pi * (r_outer ** 2 - r_inner ** 2)
 
     L_arc = (2.0 * math.pi / 3.0) * ring_radius_m  # arc length between 120-deg carriages (~0.325 m)
     # Roark's Formulas for Stress and Strain (Circular Rings under 3 equidistant loads)
@@ -591,8 +583,6 @@ def evaluate_petal_synchronization_and_anti_racking(delta_friction_coeff: float 
     # delta_skew = k_ring * (delta_F * ring_radius^3) / (E * I), where k_ring = 0.0075
     k_ring = 0.0075
     delta_skew = k_ring * (delta_F_friction * (ring_radius_m ** 3)) / (E_ti * I_ring)
-    delta_roark_inplane = 0.0230 * (delta_F_friction * (ring_radius_m ** 3)) / (E_ti * I_ring)
-    M_max_roark = 0.0998 * delta_F_friction * ring_radius_m
 
     # Resulting induced seam opening along 15 deg cone
     # delta_gap = delta_skew * sin(15 deg)
@@ -622,13 +612,12 @@ def evaluate_petal_synchronization_and_anti_racking(delta_friction_coeff: float 
 
 
 if __name__ == "__main__":
-    import json
     res = perform_full_structural_analysis()
     print("=== SLIDING PETAL & GUIDE RAIL STRUCTURAL AUDIT ===")
     print(f"Overall Verdict: {res['verdict']}")
     print(f"Target Safety Factor: {res['target_safety_factor']}")
     print("-" * 80)
-    for k, v in res["checks"].items():
+    for v in res["checks"].values():
         print(f"[{'PASS' if v['passed'] else 'FAIL'}] {v['name']:<36} | Demand: {v['demand']:<20} | Capacity: {v['capacity']:<28} | SF: {v['safety_factor']:.2f}")
     print("-" * 80)
     sync = evaluate_petal_synchronization_and_anti_racking()

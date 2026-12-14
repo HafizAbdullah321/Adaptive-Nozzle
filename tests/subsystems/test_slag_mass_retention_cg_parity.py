@@ -10,11 +10,11 @@ This suite validates:
 """
 
 import math
-import numpy as np
-import pytest
 
-import primary_mission_config as pmc
+import numpy as np
+
 import nozzle_sim_21_v4_evidence as nse
+import primary_mission_config as pmc
 
 
 def test_slag_mass_accumulation_kinetics_hand_calc():

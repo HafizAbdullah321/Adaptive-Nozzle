@@ -71,7 +71,7 @@ def render_kpi_strip(active: Dict[str, Any], spec_bundle: Dict[str, Any]) -> Non
     ]
     with st.container(key="kpi_row"):
         cols = st.columns(4, gap="medium")
-        for idx, (col, (lbl, val, delta, dcol)) in enumerate(zip(cols, cards)):
+        for idx, (col, (lbl, val, delta, dcol)) in enumerate(zip(cols, cards, strict=True)):
             with col:
                 with st.container(border=True, key=f"kpi_card_{idx}"):
                     st.metric(lbl, val, delta=delta, delta_color=dcol, border=False)
@@ -138,6 +138,17 @@ def _render_overview_cad_scrubber_fragment(
         st.metric("Flight time & altitude", f"{cur_alt_km:.2f} km", delta=f"t = {cur_t:.2f} s · Mach {cur_mach:.2f}", delta_color="off", border=False)
     with m3:
         st.metric("Petal stroke (slant / radial)", f"{cur_slant_stroke:.1f} mm", delta=f"+{cur_rad_stroke:.1f} mm ({dep_frac * 100:.0f}% open)", delta_color="off", border=False)
+
+    if cad_arch == "radial_flex":
+        st.caption(
+            f"CAD scope: Radial-Flex 3D concept (Ø26.0 mm throat, AR 32.4 -> 155.3) animated via normalized deployment "
+            f"f(t) = {dep_frac * 100:.0f}% from the authoritative AR75 sliding-petal trajectory (Ø31.9 mm throat, AR {spec.ar0:.2f} -> {spec.ar_max:.1f})."
+        )
+    else:
+        st.caption(
+            f"CAD scope: Authoritative 1:1 sliding-petal flight assembly (Ø{2 * spec.r_throat_mm:.1f} mm throat, "
+            f"AR {spec.ar0:.2f} -> {spec.ar_max:.1f}, 4.20 m airframe)."
+        )
 
     fig_ov_cad = cad_scene_to_plotly_figure(
         params=params,

@@ -516,9 +516,22 @@ def _resolve_active_dataset(cache: Dict[str, Any], sidebar_ctx: Dict[str, Any]) 
     }
 
 
-def _render_top_utility_bar(spec_bundle: Dict[str, Any], source_label: str) -> None:
+def _render_top_utility_bar(
+    spec_bundle: Dict[str, Any],
+    source_label: str,
+    credibility: Dict[str, Any] | None = None,
+) -> None:
     """Render top SaaS search bar, real-time NFR telemetry popover, and primary sweep CTA."""
     const_ok = bool((spec_bundle.get("constraints") or {}).get("allPassed", True))
+    gate = (credibility or {}).get("stage1_gate") or {}
+    gate_overall = str(gate.get("overall", "NOT_DEMONSTRATED"))
+    gate_checks = gate.get("stage1Checks") or []
+    finding_ids = [str(c.get("id")) for c in gate_checks if str(c.get("status", "")).upper() == "FINDING"]
+    gate_summary = (
+        f"G1.1-G1.10 audited ({', '.join(finding_ids)} FINDING; S2-S9 vendor & hot-fire open)"
+        if finding_ids
+        else "G1.1-G1.10 consistent; S2-S9 vendor & hot-fire open"
+    )
     recent_jobs = list_recent_jobs(limit=4)
     with st.container(key="top_utility_bar"):
         u_search, u_alert, u_cta = st.columns([6.2, 0.75, 2.05], vertical_alignment="center", gap="small")
@@ -533,7 +546,7 @@ def _render_top_utility_bar(spec_bundle: Dict[str, Any], source_label: str) -> N
             with st.popover("", icon=":material/notifications:", width="stretch", help="System telemetry & NFR status"):
                 st.markdown(f"**Telemetry source:** `{source_label}`")
                 st.markdown(f"**Hardware gate:** {'PASS' if const_ok else 'REVIEW CONSTRAINTS'}")
-                st.markdown("**Stage-1 Gate:** `NOT_DEMONSTRATED` (G1.1-G1.10 software checks pass; S2-S9 vendor & hot-fire open)")
+                st.markdown(f"**Stage-1 Gate:** `{gate_overall}` ({gate_summary})")
                 if recent_jobs:
                     st.markdown("**Recent background jobs:**")
                     for jb in recent_jobs[:3]:
@@ -584,14 +597,15 @@ def main() -> None:
 
     _queue_pending_solver_job(sidebar_ctx["params_json"])
 
-    preliminary_source = (
-        "Running Solver in Background..."
+    active = _resolve_active_dataset(cache, sidebar_ctx)
+    header_source = (
+        f"Running Solver in Background · {active['source_label']}"
         if st.session_state.get("active_job_id")
-        else ("Authoritative RocketPy 6-DOF Baseline" if sidebar_ctx["is_default_authoritative"] else "Custom Geometry / Physics Ready")
+        else str(active["source_label"])
     )
     active_nav = st.session_state.get("active_nav", "Overview")
-    _render_top_utility_bar(spec_bundle, preliminary_source)
-    _render_page_header(active_nav, spec_bundle, preliminary_source)
+    _render_top_utility_bar(spec_bundle, header_source, credibility=cache.get("credibility"))
+    _render_page_header(active_nav, spec_bundle, header_source)
 
     if st.session_state.get("active_job_id"):
         _render_active_job_monitor_fragment(sidebar_ctx["params_json"])
@@ -604,8 +618,6 @@ def main() -> None:
     search_active = str(st.session_state.get("top_search_filter", "")).strip()
     if search_active:
         st.caption(f"Global filter active: `{search_active}`")
-
-    active = _resolve_active_dataset(cache, sidebar_ctx)
 
     if active_nav == "Overview":
         _render_kpi_strip(active, spec_bundle)

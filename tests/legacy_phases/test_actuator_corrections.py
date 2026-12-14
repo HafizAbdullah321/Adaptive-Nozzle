@@ -1,6 +1,10 @@
 """Tests for the CORRECTED actuator mode (actuator_feasibility_corrected.py). Needs the evidence file, RocketCEA, and the unmodified
 actuator_feasibility.py next to this file. The stored-result tests read corrected_comparison.json (regenerate with corrected_comparison.py, about 2 minutes)."""
-import importlib.util, json, os, sys
+import importlib.util
+import json
+import os
+import sys
+
 import numpy as np
 import pytest
 
@@ -15,13 +19,17 @@ import actuator_feasibility_corrected as corr
 
 _spec = importlib.util.spec_from_file_location("ns", os.path.join(HERE, "nozzle_sim_21_v4_evidence.py"))
 assert _spec is not None and _spec.loader is not None
-ns = importlib.util.module_from_spec(_spec); sys.modules["ns"] = ns; _spec.loader.exec_module(ns)
+ns = importlib.util.module_from_spec(_spec)
+sys.modules["ns"] = ns
+_spec.loader.exec_module(ns)
 
 
 @pytest.fixture(scope="module")
 def p():
-    q = ns.resolve_design_point(dict(ns.SEA_LEVEL_75KM_PRESET)); q["motorGrainCount"] = 5
-    q.update(burnTime=53.0737768837782, impulse=616749.4404538547); ns.configure_nozzle_models(q)
+    q = ns.resolve_design_point(dict(ns.SEA_LEVEL_75KM_PRESET))
+    q["motorGrainCount"] = 5
+    q.update(burnTime=53.0737768837782, impulse=616749.4404538547)
+    ns.configure_nozzle_models(q)
     return q
 
 
@@ -41,7 +49,8 @@ def _run(mod, params, sim, rpm=None, fixed_lever=True):
     t = np.linspace(0.0, 40.0, n)
     at, ar0, armax = q["At"], q["AR0"], q["ARmax"]
     target = ar0 * at + (armax - ar0) * at * np.clip(t / 30.0, 0.0, 1.0)
-    pc = np.full(n, 100e5); pc[0] = 0.0
+    pc = np.full(n, 100e5)
+    pc[0] = 0.0
     amb = np.full(n, 0.3e5)
     return mod.apply_actuator_dynamics_with_mechanism(sim, q, t, target, ar0 * at, ar0 * at, armax * at, q["tau"], 0.02, amb, pc, ar0, armax)
 
@@ -49,7 +58,8 @@ def _run(mod, params, sim, rpm=None, fixed_lever=True):
 def test_corrected_conversion_equals_the_derivative_of_the_models_own_stroke_map(p):
     for ar in (20.0, 40.0, 60.0, 80.0, 100.0):
         h = 1e-4 * ar
-        s = lambda a: ns.compute_three_insert_geometry(p, p["AR0"], a)["slantStrokeM"]
+        def s(a):
+            return ns.compute_three_insert_geometry(p, p["AR0"], a)["slantStrokeM"]
         numeric = p["At"] * 2 * h / (s(ar + h) - s(ar - h))
         g = ns.compute_three_insert_geometry(p, p["AR0"], ar)
         assert corr._dae_ds(g, ar) == pytest.approx(numeric, rel=2e-3)
@@ -90,7 +100,9 @@ RES = next((p for p in (os.path.join(HERE, "corrected_comparison.json"), os.path
 
 @pytest.mark.skipif(not os.path.exists(RES), reason="corrected_comparison.json not present")
 def test_stored_results_legacy_unchanged_and_corrected_worse_but_gain_similar():
-    d = json.load(open(RES)); L, C = d["legacy"], d["corrected"]
+    with open(RES) as _fr:
+        d = json.load(_fr)
+    L, C = d["legacy"], d["corrected"]
     assert L["impulseFixed"] == pytest.approx(826960.4604809567, rel=1e-12) and L["impulseAdaptive"] == pytest.approx(866645.6315973137, rel=1e-12)
     assert L["apogeeFixedKm"] == pytest.approx(1184.9652717, rel=1e-9)
     assert C["torqueMargin"] < L["torqueMargin"] < 1.0 and C["peakPowerW"] > 3.0 * L["peakPowerW"]

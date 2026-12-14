@@ -11,6 +11,7 @@ mechanical_supplier_and_structural_rigor, and nozzle_sim_21_v4_evidence.
 import math
 import os
 import sys
+
 import numpy as np
 import pytest
 
@@ -18,14 +19,14 @@ HERE = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
-import primary_mission_config as pmc
-import sliding_petal_mass_model as spmm
 import actuator_kinematics_model as akm
-import petal_rail_structural_analysis as prsa
 import actuator_model_rework as amr
 import actuator_performance_scenarios as aps
 import mechanical_supplier_and_structural_rigor as msr
 import nozzle_sim_21_v4_evidence as ns
+import petal_rail_structural_analysis as prsa
+import primary_mission_config as pmc
+import sliding_petal_mass_model as spmm
 
 
 def test_rl10b2_24_component_catalog_and_mass_savings():

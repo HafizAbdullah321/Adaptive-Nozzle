@@ -14,6 +14,7 @@ from adaptive_nozzle.ui.theme_utils import (
     st_dataframe,
     st_plotly_chart,
 )
+from adaptive_nozzle.ui.workbench_state import compute_break_even_mechanism_mass_kg
 
 
 def render_fault_tab(cache: Dict[str, Any]) -> None:
@@ -77,15 +78,15 @@ def render_fault_tab(cache: Dict[str, Any]) -> None:
 
 
 @st.fragment
-def _render_mga_sensitivity_fragment() -> None:
-    mga_pct = st.slider("Mass Growth Allowance (MGA %)", min_value=0, max_value=55, value=25, step=5, key="sl_env_mga_pct")
-    hw_mass = 4.32 * (1.0 + mga_pct / 100.0)
-    headroom = 6.50 - hw_mass
+def _render_mga_sensitivity_fragment(break_even_kg: float = 7.47, base_mech_kg: float = 4.32) -> None:
+    mga_pct = st.slider("Mass Growth Allowance (MGA %)", min_value=0, max_value=85, value=25, step=5, key="sl_env_mga_pct")
+    hw_mass = base_mech_kg * (1.0 + mga_pct / 100.0)
+    headroom = break_even_kg - hw_mass
     st.caption(
-        f"Catalog hardware = 4.32 kg · With +{mga_pct}% MGA -> {hw_mass:.2f} kg "
-        f"({'+' if headroom >= 0 else ''}{headroom:.2f} kg margin below ~6.50 kg break-even)."
+        f"Catalog hardware = {base_mech_kg:.2f} kg · With +{mga_pct}% MGA -> {hw_mass:.2f} kg "
+        f"({'+' if headroom >= 0 else ''}{headroom:.2f} kg margin below ~{break_even_kg:.2f} kg 6-DOF break-even)."
     )
-    st.progress(min(max(hw_mass / 6.50, 0.0), 1.0))
+    st.progress(min(max(hw_mass / max(break_even_kg, 1e-6), 0.0), 1.0))
 
 
 def render_envelope_tab(cache: Dict[str, Any]) -> None:
@@ -139,4 +140,6 @@ def render_envelope_tab(cache: Dict[str, Any]) -> None:
 
     with st.container(border=True, key="card_env_mga"):
         st.markdown("#### :blue[:material/scale: 25% NASA MGA mass sensitivity check]")
-        _render_mga_sensitivity_fragment()
+        base_mech_kg = float((cred.get("configuration") or {}).get("mechanism_mass_kg", 4.32))
+        be_kg = compute_break_even_mechanism_mass_kg(cache, base_mech_kg=base_mech_kg)
+        _render_mga_sensitivity_fragment(break_even_kg=be_kg, base_mech_kg=base_mech_kg)

@@ -10,10 +10,10 @@ Advanced Verification Suite for Mechanical and Actuator Modelling (9.0-9.5 Stand
 """
 
 import math
-import pytest
+
 import actuator_model_rework as amr
-import petal_rail_structural_analysis as prsa
 import nozzle_sim_21_v4_evidence as ns
+import petal_rail_structural_analysis as prsa
 
 
 def test_iso_3408_ball_screw_mechanics():

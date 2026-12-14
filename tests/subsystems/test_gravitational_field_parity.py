@@ -16,13 +16,12 @@ Verifies:
      over frozen constant-gravity models (DISC-11 resolution).
 """
 
-import math
 import numpy as np
 import pytest
-
-import primary_mission_config as pmc
-import nozzle_sim_21_v4_evidence as sim
 from test_phase1_remediation import get_base_params
+
+import nozzle_sim_21_v4_evidence as sim
+import primary_mission_config as pmc
 
 
 def test_gravitational_field_physics_constants_and_scaling():

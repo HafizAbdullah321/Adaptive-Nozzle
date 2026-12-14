@@ -15,13 +15,12 @@ Verifies:
   4. Aeroelastic flutter margins of safety (MS >= 0.50 for nominal 1.8 mm skirt, and violation MS < 0.50 for unphysically thin 0.3 mm skirt).
 """
 
-import math
 import numpy as np
 import pytest
-
-import primary_mission_config as pmc
-import nozzle_sim_21_v4_evidence as sim
 from test_phase1_remediation import get_base_params
+
+import nozzle_sim_21_v4_evidence as sim
+import primary_mission_config as pmc
 
 
 def test_aeroelastic_flutter_physics_constants_and_scaling():

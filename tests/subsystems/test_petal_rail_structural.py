@@ -9,8 +9,8 @@ Unit and regression test suite for petal_rail_structural_analysis.py:
 6. Verifies Hertzian contact stress on guide rail vs. hardened 440C stainless steel allowables.
 """
 
-import math
 import pytest
+
 import petal_rail_structural_analysis as prsa
 
 

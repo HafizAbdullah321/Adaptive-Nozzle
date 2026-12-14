@@ -6,12 +6,11 @@
 - High-solids AP70/Al18/HTPB12 & lightweight composite core trade-space helpers (§49)
 """
 
-import math
 import pytest
 
+import nozzle_sim_21_v4_evidence as ns
 import primary_mission_config as pmc
 import thermal_seal_feasibility as tsf
-import nozzle_sim_21_v4_evidence as ns
 
 
 def test_section49_rl10_double_finger_seal_model():
@@ -144,7 +143,7 @@ def test_powered_vs_coast_base_drag_separation():
     prop_m = float(pmc.PROPELLANT_MASS_KG)
     t_thrust = np.linspace(0.0, burn_t, 60)
     mdot_raw = np.where(t_thrust < 0.95 * burn_t, 1.0, np.maximum(0.0, (burn_t - t_thrust) / (0.05 * burn_t)))
-    area_u = np.trapezoid(mdot_raw, t_thrust) if hasattr(np, "trapezoid") else np.trapz(mdot_raw, t_thrust)
+    area_u = np.trapezoid(mdot_raw, t_thrust)
     mdot_arr = mdot_raw * (prop_m / area_u)
     F_thrust = mdot_arr * float(p["isp"]) * pmc.G0
     rocket = ns.build_rocketpy_rocket(

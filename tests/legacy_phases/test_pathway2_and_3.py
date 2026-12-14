@@ -8,8 +8,8 @@ Automated verification test suite for:
 import json
 import math
 import os
+
 import pytest
-import numpy as np
 
 import vehicle_scaling_and_architectural_study as vsa
 
@@ -19,7 +19,7 @@ RESULTS_FILE = next((p for p in (os.path.join(HERE, "vehicle_scaling_and_archite
 
 @pytest.fixture(scope="module")
 def results():
-    with open(RESULTS_FILE, "r") as f:
+    with open(RESULTS_FILE) as f:
         return json.load(f)
 
 

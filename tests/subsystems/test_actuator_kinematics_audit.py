@@ -7,6 +7,7 @@ actuator kinematics, geometry, conversion chain, controller bounds, and 3-petal 
 import math
 import os
 import sys
+
 import numpy as np
 import pytest
 
@@ -14,8 +15,8 @@ HERE = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
-import primary_mission_config as pmc
 import actuator_kinematics_model as akm
+import primary_mission_config as pmc
 
 
 @pytest.fixture

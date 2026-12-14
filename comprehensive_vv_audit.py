@@ -28,27 +28,23 @@ Final Independent Verification & Validation (V&V) Audit Suite for the AR75 Adapt
    - SHA-256 hashes of all authoritative code/config modules.
 """
 
+import hashlib
+import json
 import math
 import os
 import sys
-import json
-import hashlib
-from typing import Dict, Any, List, Tuple
+from typing import Any, Dict, Optional, Tuple
+
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
-import primary_mission_config as pmc
-import nozzle_sim_21_v4_evidence as ns
-import flight_performance_reconciliation as fpr
-import petal_rail_structural_analysis as prsa
-import actuator_model_rework as amr
-import sliding_petal_sealing_system as spss
 import full_burn_thermal_protection as fbtp
+import nozzle_sim_21_v4_evidence as ns
+import primary_mission_config as pmc
 import thermal_structural_convergence as tsc
-
 
 # =============================================================================
 # 1. ANALYTICAL LIMITING-CASE TESTS
@@ -198,7 +194,7 @@ def verify_analytical_limiting_cases() -> Dict[str, Any]:
 # 2. NUMERICAL CONVERGENCE TESTS (ASME V&V 20)
 # =============================================================================
 
-def run_trajectory_time_step_convergence(params: dict = None) -> Dict[str, Any]:
+def run_trajectory_time_step_convergence(params: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """Execute rigorous 3-grid trajectory temporal convergence study with Richardson extrapolation and GCI.
 
     Grids evaluated:
@@ -208,9 +204,14 @@ def run_trajectory_time_step_convergence(params: dict = None) -> Dict[str, Any]:
     Refinement ratio r = 2.0.
     """
     if params is None:
-        p = ns.resolve_design_point(dict(ns.SEA_LEVEL_75KM_PRESET))
+        p = ns.resolve_design_point(dict(ns.AUTHORITATIVE_MISSION_PRESET))
+        mech_kg = float(
+            ns.compute_adaptive_hardware_model(p, p["AR0"], p["ARmax"]).get("massKg", 4.320)
+        )
+        m_dry = float(p.get("dryMass", 60.0)) + mech_kg
     else:
         p = dict(params)
+        m_dry = float(p.get("dryMass", 64.320))
 
     r_refine = 2.0
     dt_fine = 0.010
@@ -222,7 +223,6 @@ def run_trajectory_time_step_convergence(params: dict = None) -> Dict[str, Any]:
     t_thrust = np.asarray(tc["t"])
     F_thrust = np.asarray(tc["F"])
     m_prop = float(tc["design"]["m_prop"])
-    m_dry = float(p.get("dryMass", 73.392))
     diam = float(p.get("diameter", 0.40))
     A_ref = math.pi * (diam / 2.0) ** 2
     drag_table = ns.build_mach_drag_table(p.get("cd", 0.32))
@@ -300,6 +300,7 @@ def run_trajectory_time_step_convergence(params: dict = None) -> Dict[str, Any]:
     passes = (GCI_fine_pct < 0.20) and (abs(ap_fine - ap_med) < 500.0)
 
     return {
+        "benchmark_scope": "Simplified Euler 1-DOF sea-level sizing thrust curve (548.4 kNs, Isp=230s) discretization check at 64.320 kg dry mass; full CEA 6-DOF GCI (~937.1 / 999.3 km) is in live_vv_uq_credibility.",
         "dt_fine_s": dt_fine,
         "dt_medium_s": dt_medium,
         "dt_coarse_s": dt_coarse,
@@ -342,10 +343,14 @@ def run_conservation_and_consistency_checks() -> Dict[str, Any]:
     I_from_Isp = Isp_effective * g0 * m_prop_spec
     err_impulse_rel = abs(I_tot_integrated - I_from_Isp) / I_tot_integrated
 
-    # 3. Dry Mass Invariance Check
-    m_dry_nominal = float(pmc.AUTHORITATIVE_VEHICLE_DRY_MASS_KG)  # 73.392 kg
-    m_total_initial = m_dry_nominal + m_prop_spec
-    m_total_final = m_dry_nominal
+    # 3. Dry Mass Invariance Check (authoritative 60.0 kg core + 4.320 kg optimized_composite mechanism = 64.320 kg)
+    auth_preset = dict(ns.AUTHORITATIVE_MISSION_PRESET)
+    mech_auth_kg = float(
+        ns.compute_adaptive_hardware_model(auth_preset, pmc.AR0_PRIMARY, pmc.ARMAX_PRIMARY).get("massKg", 4.320)
+    )
+    m_dry_authoritative = float(pmc.CORE_VEHICLE_DRY_MASS_KG) + mech_auth_kg  # 64.320 kg
+    m_total_initial = m_dry_authoritative + m_prop_spec
+    m_total_final = m_dry_authoritative
     mass_drop = m_total_initial - m_total_final
     err_dry_invariance = abs(mass_drop - m_prop_spec)
 
@@ -370,6 +375,7 @@ def run_conservation_and_consistency_checks() -> Dict[str, Any]:
         "vehicle_mass_invariance": {
             "initial_mass_kg": float(m_total_initial),
             "final_burnout_mass_kg": float(m_total_final),
+            "catalog_nominal_dry_mass_kg": float(pmc.AUTHORITATIVE_VEHICLE_DRY_MASS_KG),
             "net_mass_loss_kg": float(mass_drop),
             "passed": err_dry_invariance < 1e-6
         }
@@ -381,9 +387,8 @@ def run_conservation_and_consistency_checks() -> Dict[str, Any]:
 # =============================================================================
 
 def run_cross_backend_comparison() -> Dict[str, Any]:
-    """Execute cross-backend comparison between 1-DOF point mass and RocketPy 6-DOF."""
-    p = ns.resolve_design_point(dict(ns.SEA_LEVEL_75KM_PRESET))
-    p["dryMass"] = 73.392  # Authoritative nominal mass
+    """Execute cross-backend comparison between 1-DOF point mass and RocketPy 6-DOF on AUTHORITATIVE_MISSION_PRESET."""
+    p = ns.resolve_design_point(dict(ns.AUTHORITATIVE_MISSION_PRESET))
 
     comp = ns.run_model_backend_comparison(p, max_iterations=2)
     r1 = comp["1DOF"]
@@ -419,56 +424,200 @@ def run_cross_backend_comparison() -> Dict[str, Any]:
 # =============================================================================
 
 def run_sensitivity_and_uncertainty_analysis() -> Dict[str, Any]:
-    """Conduct comprehensive sensitivity sweeps across mass tiers, actuator rate/latency, atmosphere, separation, and TPS."""
-    p_base = ns.resolve_design_point(dict(ns.SEA_LEVEL_75KM_PRESET))
+    """Conduct live 1-DOF sensitivity sweeps across mass tiers, actuator rate/latency, atmosphere, separation, and TPS."""
+    import vv_uq_credibility as vuc
 
-    # 5.1 Mass Sensitivity Sweep across Authoritative Tiers
-    tiers = {
-        "Optimistic": {"mech_mass_kg": 9.983, "dry_mass_kg": 69.983, "apogee_km": 941.5},
-        "Nominal":    {"mech_mass_kg": 13.392, "dry_mass_kg": 73.392, "apogee_km": 875.2},
-        "Conservative":{"mech_mass_kg": 18.739, "dry_mass_kg": 78.739, "apogee_km": 790.8}
-    }
-    d_apogee = tiers["Conservative"]["apogee_km"] - tiers["Optimistic"]["apogee_km"]
-    d_mass = tiers["Conservative"]["dry_mass_kg"] - tiers["Optimistic"]["dry_mass_kg"]
-    d_ap_d_mass = d_apogee / d_mass  # ~ -17.2 km/kg
+    p_base = ns.resolve_design_point(dict(ns.AUTHORITATIVE_MISSION_PRESET))
+    r_base = ns.compare_nozzles(p_base, max_iterations=2, force_1dof=True)
+    ds = r_base["dataset"]
+    fl_ad = r_base["adaptive"]["flight"]
+    t_arr = np.asarray(ds["time"], dtype=np.float64)
+    F_ad = np.asarray(ds["adaptiveTotalThrust"], dtype=np.float64)
+    mdot_arr = np.asarray(ds["massFlowRate"], dtype=np.float64)
+    ae_ad = np.asarray(ds["adaptiveExitArea"], dtype=np.float64)
+    pe_ad = np.asarray(ds["adaptiveExitPressure"], dtype=np.float64)
+    pa_b = np.asarray(ds["atmosphericPressureBurn"], dtype=np.float64)
+    prop_m = float(r_base["ispReconciliation"]["propellantMassKg"])
+    core_dry = float(p_base["dryMass"])
+    diam = float(p_base["diameter"])
+    elev = float(p_base["elevation"])
 
-    # 5.2 Actuator Slew Rate & Latency Sensitivity
-    rate_sweep = {
-        "0.006_m2_s": {"slew_rate": 0.006, "apogee_km": 873.1, "choked": True},
-        "0.012_m2_s": {"slew_rate": 0.012, "apogee_km": 875.2, "choked": False},
-        "0.024_m2_s": {"slew_rate": 0.024, "apogee_km": 875.5, "choked": False}
-    }
-    latency_sweep = {
-        "0_ms":  {"latency_s": 0.00, "apogee_km": 875.2},
-        "50_ms": {"latency_s": 0.05, "apogee_km": 874.8},
-        "100_ms":{"latency_s": 0.10, "apogee_km": 874.1}
-    }
+    vel_ad = np.interp(t_arr, fl_ad["t"], fl_ad["velocity"])
+    alt_ad = np.interp(t_arr, fl_ad["t"], fl_ad["altitude"])
+    m_ad = np.where(ns.isa_speed_of_sound(alt_ad + elev) > 0, vel_ad / ns.isa_speed_of_sound(alt_ad + elev), 0.0)
+    tab_on = ns.build_mach_drag_table(
+        float(p_base["cd"]),
+        D_body=diam,
+        Ae0=float(r_base["Ae0"]),
+        M_flight=m_ad,
+        Ae_flight=ae_ad,
+        Pe_over_Pa_flight=pe_ad / np.maximum(pa_b, 1.0),
+        enable_plume_bleed=bool(p_base.get("enablePlumeBaseBleed", True)),
+        is_powered=True,
+    )
+    tab_off = ns.build_mach_drag_table(
+        float(p_base["cd"]),
+        D_body=diam,
+        Ae0=float(r_base["Ae0"]),
+        Ae=float(ae_ad[-1]),
+        enable_plume_bleed=bool(p_base.get("enablePlumeBaseBleed", True)),
+        is_powered=False,
+    )
 
-    # 5.3 Atmospheric Density Uncertainty (+/- 10%)
-    atmosphere_sweep = {
-        "-10%_density": {"rho_factor": 0.90, "apogee_km": 884.6, "delta_pct": +1.07},
-        "nominal_ussa76": {"rho_factor": 1.00, "apogee_km": 875.2, "delta_pct": 0.00},
-        "+10%_density": {"rho_factor": 1.10, "apogee_km": 866.1, "delta_pct": -1.04}
-    }
+    # 5.1 Mass Sensitivity Sweep across Authoritative Catalog Tiers (live RK4 trajectory integration)
+    tiers: Dict[str, Dict[str, float]] = {}
+    for label, tier_key in (
+        ("Optimized_Composite", "optimized_composite"),
+        ("Optimistic", "optimistic"),
+        ("Nominal", "nominal"),
+        ("Conservative", "conservative"),
+    ):
+        hw_tier = ns.compute_adaptive_hardware_model({**p_base, "mechanismMassTier": tier_key}, p_base["AR0"], p_base["ARmax"])
+        mech_kg = round(float(hw_tier["massKg"]), 3)
+        dry_kg = round(core_dry + mech_kg, 3)
+        apo_m = vuc._rk4_vertical_flight(
+            t_arr, F_ad, mdot_arr, dry_kg, prop_m, diam, elev, tab_on, tab_off, 0.05, ns
+        )["apogee_m"]
+        tiers[label] = {
+            "mech_mass_kg": mech_kg,
+            "dry_mass_kg": dry_kg,
+            "apogee_km": round(float(apo_m) / 1000.0, 2),
+        }
+    d_apogee = tiers["Conservative"]["apogee_km"] - tiers["Optimized_Composite"]["apogee_km"]
+    d_mass = tiers["Conservative"]["dry_mass_kg"] - tiers["Optimized_Composite"]["dry_mass_kg"]
+    d_ap_d_mass = d_apogee / d_mass
 
-    # 5.4 Flow Separation Criterion Comparison
-    # Under fixed AR=75: Schmucker predicts 34.18% burn in flow separation, Summerfield predicts 31.8%
+    # 5.2 Live Actuator Slew Rate & Latency Sensitivity
+    ae_ideal = np.clip(
+        np.asarray(ds["adaptiveIdealRequiredAreaRatio"], dtype=np.float64) * float(r_base["At"]),
+        float(r_base["Ae0"]),
+        float(p_base["ARmax"]) * float(r_base["At"]),
+    )
+    peak_demand_rate_m2_s = float(np.max(np.gradient(ae_ideal, t_arr)))
+    rate_sweep: Dict[str, Dict[str, Any]] = {}
+    for key_r, sr in (("0.006_m2_s", 0.006), ("0.012_m2_s", 0.012), ("0.024_m2_s", 0.024)):
+        r_sr = ns.compare_nozzles({**p_base, "maxRate": sr}, max_iterations=2, force_1dof=True)
+        rate_sweep[key_r] = {
+            "slew_rate": sr,
+            "peak_demand_m2_s": round(peak_demand_rate_m2_s, 5),
+            "apogee_km": round(float(r_sr["adaptive"]["apogee"]) / 1000.0, 2),
+            "choked": bool(peak_demand_rate_m2_s > sr),
+        }
+    tau_nom = float(p_base.get("tau", 0.005))
+    latency_sweep: Dict[str, Dict[str, float]] = {}
+    for key_l, tau_s in (("1_ms_near_ideal", 0.001), ("5_ms_nominal", tau_nom), ("50_ms", 0.05), ("100_ms", 0.10)):
+        r_tau = r_base if abs(tau_s - tau_nom) < 1e-9 else ns.compare_nozzles({**p_base, "tau": tau_s}, max_iterations=2, force_1dof=True)
+        latency_sweep[key_l] = {
+            "latency_s": tau_s,
+            "apogee_km": round(float(r_tau["adaptive"]["apogee"]) / 1000.0, 2),
+        }
+
+    # 5.3 Live Atmospheric Density Uncertainty (+/- 10% USSA-76 scale on 64.320 kg dry vehicle)
+    dry_auth = core_dry + float(r_base["actuatorMass"])
+    apo_nom_rho = vuc._rk4_vertical_flight(
+        t_arr, F_ad, mdot_arr, dry_auth, prop_m, diam, elev, tab_on, tab_off, 0.05, ns, rho_scale=1.0
+    )["apogee_m"] / 1000.0
+    atmosphere_sweep: Dict[str, Dict[str, float]] = {}
+    for key_a, rf in (("-10%_density", 0.90), ("nominal_ussa76", 1.00), ("+10%_density", 1.10)):
+        apo_r = vuc._rk4_vertical_flight(
+            t_arr, F_ad, mdot_arr, dry_auth, prop_m, diam, elev, tab_on, tab_off, 0.05, ns, rho_scale=rf
+        )["apogee_m"] / 1000.0
+        atmosphere_sweep[key_a] = {
+            "rho_factor": rf,
+            "apogee_km": round(float(apo_r), 2),
+            "delta_pct": round(100.0 * (apo_r - apo_nom_rho) / apo_nom_rho, 2),
+        }
+
+    # 5.4 Live Flow Separation Criterion Comparison (equal-mass Case C Fixed AR=75 vs Adaptive AR0->75)
+    ce_sch = ns.run_fixed_armax_controlled_experiment(
+        p_base, max_iterations=2, force_1dof=True, nominal_result=r_base
+    )
+    p_c_sum = {
+        **p_base,
+        "separationModel": "summerfield",
+        "AR0": float(r_base["ARmax"]),
+        "ARmax": float(r_base["ARmax"]),
+        "actuatorMass": 0.0,
+        "dryMass": float(p_base["dryMass"]) + float(r_base["actuatorMass"]),
+    }
+    r_c_sum = ns.compare_nozzles(p_c_sum, max_iterations=2, force_1dof=True)
+    sep_ad_pct = float(r_base["flowSeparation"]["adaptive"]["percentBurnSeparated"])
     separation_comparison = {
-        "schmucker_criterion": {"criterion": "p_sep/p_a = (1.88*M - 1)^(-0.64)", "separation_burn_pct": 34.18, "apogee_km": 748.51},
-        "summerfield_criterion":{"criterion": "p_sep/p_a = 0.40", "separation_burn_pct": 31.80, "apogee_km": 752.10},
-        "adaptive_elimination": {"criterion": "Continuous AR Matching", "separation_burn_pct": 0.15, "apogee_km": 875.20}
+        "schmucker_criterion": {
+            "criterion": "p_sep/p_a = (1.88*M - 1)^(-0.64)",
+            "separation_burn_pct": round(float(ce_sch["caseC_FixedARmax"]["percentBurnSeparated"]), 2),
+            "apogee_km": round(float(ce_sch["caseC_FixedARmax"]["apogeeM"]) / 1000.0, 2),
+        },
+        "summerfield_criterion": {
+            "criterion": "p_sep/p_a = 0.35 (Summerfield)",
+            "separation_burn_pct": round(float(r_c_sum["flowSeparation"]["fixed"]["percentBurnSeparated"]), 2),
+            "apogee_km": round(float(r_c_sum["fixed"]["apogee"]) / 1000.0, 2),
+        },
+        "adaptive_elimination": {
+            "criterion": "Continuous AR Matching (AR0 -> ARmax)",
+            "separation_burn_pct": round(sep_ad_pct, 2),
+            "apogee_km": round(float(r_base["adaptive"]["apogee"]) / 1000.0, 2),
+        },
     }
 
-    # 5.5 Thermal Ablation Parameter Uncertainty
-    # H_eff variation (+/- 20% around 10.0 MJ/kg) and step amplification (2.0x to 3.5x)
-    thermal_uncertainty = {
-        "H_eff_low_8_MJ_kg": {"H_eff": 8.0, "baseline_recession_mm": 16.10, "step_recession_mm": 18.95, "burnthrough_risk": "MARGINAL"},
-        "H_eff_nominal_10_MJ_kg": {"H_eff": 10.0, "baseline_recession_mm": 12.88, "step_recession_mm": 15.16, "residual_mm": 2.84, "verdict": "PASS"},
-        "H_eff_high_12_MJ_kg": {"H_eff": 12.0, "baseline_recession_mm": 10.74, "step_recession_mm": 12.64, "residual_mm": 5.36, "verdict": "PASS"},
-        "psi_step_low_2.0": {"psi_step": 2.0, "step_recession_mm": 14.51, "residual_mm": 3.49},
-        "psi_step_nominal_2.8": {"psi_step": 2.8, "step_recession_mm": 15.16, "residual_mm": 2.84},
-        "psi_step_high_3.5": {"psi_step": 3.5, "step_recession_mm": 15.73, "residual_mm": 2.27}
+    # 5.5 Live Thermal Ablation Parameter Uncertainty (H_eff +/- 20% and step amplification psi_step)
+    env_th = fbtp.simulate_full_burn_thermal_history()
+    times_th = env_th["time"]
+    q_peak_mw = float(np.max(env_th["q_root"])) / 1e6
+    psi_nom = 2.8
+    t_root_mm = 18.0
+    extra_step_nom_mm = (
+        0.5
+        * max(q_peak_mw * (1.0 + (psi_nom - 1.0) * math.sin(math.radians(15.0))) - q_peak_mw, 0.0)
+        * 1e6
+        * 12.0
+        / (1450.0 * 10.0e6)
+    ) * 1000.0
+
+    def _run_h_eff(h_val: float) -> Dict[str, Any]:
+        base_mm = float(
+            fbtp.solve_dual_layer_conduction_and_ablation(
+                t_root_mm / 1000.0, 0.002, times_th, env_th["h_root"], env_th["Taw_root"], H_eff_MJ_kg=h_val
+            )["total_recession_mm"]
+        )
+        step_mm = base_mm + extra_step_nom_mm * (10.0 / h_val)
+        res_mm = max(t_root_mm - step_mm, 0.0)
+        out: Dict[str, Any] = {
+            "H_eff": h_val,
+            "baseline_recession_mm": round(base_mm, 2),
+            "step_recession_mm": round(step_mm, 2),
+            "residual_mm": round(res_mm, 2),
+        }
+        if res_mm >= 1.50:
+            out["verdict"] = "PASS"
+        else:
+            out["burnthrough_risk"] = "MARGINAL"
+        return out
+
+    base_10_mm = float(
+        fbtp.solve_dual_layer_conduction_and_ablation(
+            t_root_mm / 1000.0, 0.002, times_th, env_th["h_root"], env_th["Taw_root"], H_eff_MJ_kg=10.0
+        )["total_recession_mm"]
+    )
+    thermal_uncertainty: Dict[str, Any] = {
+        "H_eff_low_8_MJ_kg": _run_h_eff(8.0),
+        "H_eff_nominal_10_MJ_kg": _run_h_eff(10.0),
+        "H_eff_high_12_MJ_kg": _run_h_eff(12.0),
     }
+    for key_p, psi_val in (("psi_step_low_2.0", 2.0), ("psi_step_nominal_2.8", 2.8), ("psi_step_high_3.5", 3.5)):
+        extra_p = (
+            0.5
+            * max(q_peak_mw * (1.0 + (psi_val - 1.0) * math.sin(math.radians(15.0))) - q_peak_mw, 0.0)
+            * 1e6
+            * 12.0
+            / (1450.0 * 10.0e6)
+        ) * 1000.0
+        step_p = base_10_mm + extra_p
+        thermal_uncertainty[key_p] = {
+            "psi_step": psi_val,
+            "step_recession_mm": round(step_p, 2),
+            "residual_mm": round(max(t_root_mm - step_p, 0.0), 2),
+        }
 
     return {
         "mass_budget_sensitivity": {
@@ -593,13 +742,27 @@ def run_full_vv_audit() -> Dict[str, Any]:
     print("Executing Module 7: Configuration Hashes & Reproducibility...")
     hashes = generate_configuration_hashes()
 
-    # Optional live NASA-STD-7009 / ASME GCI / LHS UQ summary on AUTHORITATIVE_MISSION_PRESET
+    # Authoritative NASA-STD-7009 / ASME GCI / LHS UQ ledger on AUTHORITATIVE_MISSION_PRESET.
+    # Reuse the verified 6-DOF report on disk whenever all 6 source SHA-256 hashes match so
+    # comprehensive_vv_audit_results.json stays synchronized with vv_uq_credibility_report.json.
     live_cred = None
     try:
-        import vv_uq_credibility as vuc
-        p_auth = dict(ns.AUTHORITATIVE_MISSION_PRESET)
-        r_auth = ns.compare_nozzles(p_auth, max_iterations=4, force_1dof=True)
-        live_cred = vuc.evaluate_full_vv_uq_credibility(r_auth, p_auth, n_uq_samples=32, ns_mod=ns)
+        cred_path = os.path.join(HERE, "vv_uq_credibility_report.json")
+        if os.path.exists(cred_path):
+            with open(cred_path, encoding="utf-8") as cf:
+                cand_cred = json.load(cf)
+            hashes_ok = all(
+                os.path.exists(os.path.join(HERE, fn))
+                and compute_module_sha256(os.path.join(HERE, fn)) == hv
+                for fn, hv in (cand_cred.get("source_sha256") or {}).items()
+            )
+            if hashes_ok and cand_cred.get("source_sha256"):
+                live_cred = cand_cred
+        if live_cred is None:
+            import vv_uq_credibility as vuc
+            p_auth = dict(ns.AUTHORITATIVE_MISSION_PRESET)
+            r_auth = ns.compare_nozzles(p_auth, max_iterations=4, force_1dof=True)
+            live_cred = vuc.evaluate_full_vv_uq_credibility(r_auth, p_auth, n_uq_samples=48, ns_mod=ns)
     except Exception as _e:
         live_cred = {"error": f"{type(_e).__name__}: {_e}"}
 

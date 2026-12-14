@@ -2,21 +2,18 @@
 from __future__ import annotations
 
 import warnings
+
 warnings.filterwarnings("ignore", category=RuntimeWarning, module="rocketpy")
 
 import math
 import os
-import sys
-import random
-import csv as csv_module
-from dataclasses import dataclass
-from numbers import Real
-from typing import Optional
+from typing import Any, Optional
 
 os.environ.setdefault("MPLBACKEND", "Agg")
 
 import numpy as np
 
+pmc: Any
 try:
     import primary_mission_config as pmc
 except ImportError:
@@ -27,13 +24,13 @@ from adaptive_nozzle.reporting.plot_helpers import (
     _integrate_trapz,
     _print_region_block,
 )
+from adaptive_nozzle.simulation import thermo_and_flow_core as _thermo_core
 from adaptive_nozzle.simulation.atmosphere_and_flight import (
     _time_of_altitude_crossing,
     fraction_of_burn_separated,
     mission_altitude_report,
 )
 from adaptive_nozzle.simulation.motor_and_drag import build_thrust_curve
-from adaptive_nozzle.simulation import thermo_and_flow_core as _thermo_core
 from adaptive_nozzle.simulation.nozzle_physics import (
     NOZZLE_MODEL,
     RAO_BELL_DIVERGENCE_FACTOR,
@@ -59,7 +56,6 @@ from adaptive_nozzle.subsystems.hardware_and_presets import (
     derive_sea_level_optimal_AR0,
     physical_ARmax_from_geometry,
 )
-
 
 
 def compute_mass_history(params: dict, result: dict) -> dict:
@@ -160,7 +156,7 @@ def compute_pressure_matching_diagnostics(result: dict, side: str) -> dict:
     if not np.any(mask):
         raise ValueError("powered-flight mask is empty (mass flow rate never exceeds 10% of its peak) -- cannot "
                           "compute pressure-matching statistics")
-    t_m, dp_m, adp_m = t[mask], delta_p[mask], abs_delta_p[mask]
+    dp_m, adp_m = delta_p[mask], abs_delta_p[mask]
     t_rel, rel_m = t[pressure_valid_mask], rel_mismatch[pressure_valid_mask]
     if not np.any(pressure_valid_mask):
         raise ValueError("no powered samples have ambient pressure above PRESSURE_REPORTING_FLOOR_PA")
@@ -172,7 +168,6 @@ def compute_pressure_matching_diagnostics(result: dict, side: str) -> dict:
     pct_within_10 = fraction_of_burn_separated(t_rel, rel_m <= 0.10)
 
     # ---- classification (5 states); pressure-ratio-based, restricted to the powered mask ----
-    under_expanded = rel_mismatch > 0.05  # Pe/Pa outside the 5% band, ratio > 1 -> under-expanded (Pe > Pa)
     is_under = (ratio - 1.0) > 0.05
     is_over = (1.0 - ratio) > 0.05
     is_near_perfect = ~is_under & ~is_over
@@ -586,10 +581,10 @@ def print_expanded_comparison_report(report: dict) -> None:
 
     print("\n-- Actuator/hardware limitation fractions (powered flight) --")
     for side in ("fixed", "adaptive"):
-        l = report["actuatorLimitationDiagnostics"][side]
-        print(f"  {side:<9s}: hardware-limited={l['pctPoweredHardwareLimited']:.2f}%   "
-              f"geometry-limited={l['pctPoweredGeometryLimited']:.2f}%   "
-              f"actuator-rate-limited={l['pctPoweredActuatorRateLimited']:.2f}%")
+        lim = report["actuatorLimitationDiagnostics"][side]
+        print(f"  {side:<9s}: hardware-limited={lim['pctPoweredHardwareLimited']:.2f}%   "
+              f"geometry-limited={lim['pctPoweredGeometryLimited']:.2f}%   "
+              f"actuator-rate-limited={lim['pctPoweredActuatorRateLimited']:.2f}%")
 
     print("\n-- Expansion state vs. flow separation (kept DISTINCT, Req #5) --")
     for side in ("fixed", "adaptive"):
@@ -668,7 +663,7 @@ def mission_altitude_report_for_target(result: dict, params: dict, target_altitu
     module-level 75 km constant `mission_altitude_report` itself still checks against."""
     target = float(target_altitude_m if target_altitude_m is not None
                    else params.get("missionDesignAltitudeM", MISSION_MIN_ALTITUDE_M))
-    out = {"missionDesignAltitudeM": target}
+    out: dict[str, Any] = {"missionDesignAltitudeM": target}
     for side in ("fixed", "adaptive"):
         flight = result[side]["flight"]
         t, alt = flight["t"], flight["altitude"]
@@ -886,7 +881,7 @@ def identify_ar_regime_transition(result: dict) -> dict:
     pct_expanding = fraction_of_burn_separated(t, expand_mask)
     pct_saturated = fraction_of_burn_separated(t, sat_mask)
     alt_fixed_ds = np.asarray(ds["fixedAltitudeBurn"], dtype=np.float64)
-    if ever_saturated:
+    if ever_saturated and i_star is not None:
         alt_fixed_at = float(alt_fixed_ds[i_star])
         ar_before = float(ar_actual[i_star - 1]) if i_star > 0 else None
         ar_after = float(ar_actual[i_star + 1]) if i_star + 1 < len(ar_actual) else None
@@ -902,10 +897,6 @@ def identify_ar_regime_transition(result: dict) -> dict:
     dAR_dt = np.gradient(ar_actual, t) if len(t) > 1 else np.zeros_like(ar_actual)
     q1_rate_threshold = 0.05  # AR units per second
     q1_is_moving = np.abs(dAR_dt) > q1_rate_threshold
-    q1_motion_direction = np.where(
-        dAR_dt > q1_rate_threshold, "EXPANDING",
-        np.where(dAR_dt < -q1_rate_threshold, "RETRACTING", "STATIONARY")
-    )
 
     # Question 2: Is the actuator limiting it?
     # Data: Actual AR, commanded AR, target AR, and effective area ceiling
@@ -917,17 +908,17 @@ def identify_ar_regime_transition(result: dict) -> dict:
     maxq_gated = gate_factor < 1.0 - 1e-4
     q2_is_actuator_limiting = rate_sat | dyn_lag | maxq_gated
 
-    q2_limit_mechanism = []
+    q2_list: list[str] = []
     for i in range(len(t)):
         if rate_sat[i]:
-            q2_limit_mechanism.append("ACTUATOR_RATE")
+            q2_list.append("ACTUATOR_RATE")
         elif dyn_lag[i]:
-            q2_limit_mechanism.append("ACTUATOR_DYNAMICS")
+            q2_list.append("ACTUATOR_DYNAMICS")
         elif maxq_gated[i]:
-            q2_limit_mechanism.append("MAXQ_GATE")
+            q2_list.append("MAXQ_GATE")
         else:
-            q2_limit_mechanism.append("NONE")
-    q2_limit_mechanism = np.array(q2_limit_mechanism)
+            q2_list.append("NONE")
+    q2_limit_mechanism = np.array(q2_list)
 
     # Question 3: Has it reached the configured maximum?
     # Data: Actual AR versus configured ARmax
@@ -944,29 +935,29 @@ def identify_ar_regime_transition(result: dict) -> dict:
     # Rather than forcing all behavior into only two categories (Region 1 vs 2),
     # identify and report the operating intervals separately.
     # -------------------------------------------------------------------------
-    sample_regimes = []
+    sample_regime_list: list[str] = []
     for i in range(len(t)):
         if q3_is_configured_max[i]:
             if q4_ideal_exceeds_physical[i]:
-                sample_regimes.append("CONFIGURED_ARMAX_VACUUM_CEILING")
+                sample_regime_list.append("CONFIGURED_ARMAX_VACUUM_CEILING")
             else:
-                sample_regimes.append("CONFIGURED_ARMAX_OPTIMAL_HOLD")
+                sample_regime_list.append("CONFIGURED_ARMAX_OPTIMAL_HOLD")
         elif not q1_is_moving[i] and ar_actual[i] <= ar0 * (1.0 + 0.05):
-            sample_regimes.append("LIFTOFF_HELD_AT_AR0")
+            sample_regime_list.append("LIFTOFF_HELD_AT_AR0")
         elif q1_is_moving[i]:
             if rate_sat[i]:
-                sample_regimes.append("ACTUATOR_RATE_LIMITED_EXPANSION")
+                sample_regime_list.append("ACTUATOR_RATE_LIMITED_EXPANSION")
             elif dyn_lag[i]:
-                sample_regimes.append("ACTUATOR_DYNAMICS_LAG_EXPANSION")
+                sample_regime_list.append("ACTUATOR_DYNAMICS_LAG_EXPANSION")
             elif maxq_gated[i]:
-                sample_regimes.append("MAXQ_RESTRICTED_EXPANSION")
+                sample_regime_list.append("MAXQ_RESTRICTED_EXPANSION")
             else:
-                sample_regimes.append("ACTIVE_UNCONSTRAINED_EXPANSION")
+                sample_regime_list.append("ACTIVE_UNCONSTRAINED_EXPANSION")
         else:
-            sample_regimes.append("STATIONARY_INTERMEDIATE_HOLD")
-    sample_regimes = np.array(sample_regimes)
+            sample_regime_list.append("STATIONARY_INTERMEDIATE_HOLD")
+    sample_regimes = np.array(sample_regime_list)
 
-    operating_intervals = []
+    operating_intervals: list[dict[str, Any]] = []
     if len(t) > 0:
         start_idx = 0
         curr_label = sample_regimes[0]
@@ -1363,7 +1354,7 @@ def compute_regime_window_statistics(result: dict, regime: dict) -> dict:
     }
 
 
-def print_ar_regime_analysis(regime: dict, stats: dict, result: dict = None) -> None:
+def print_ar_regime_analysis(regime: dict, stats: dict, result: Optional[dict] = None) -> None:
     print("\n" + "=" * 78)
     print("ADAPTIVE NOZZLE OPERATING REGIME ANALYSIS")
     print("=" * 78)
@@ -1397,23 +1388,23 @@ def print_ar_regime_analysis(regime: dict, stats: dict, result: dict = None) -> 
         print("FOUR-QUESTION BEHAVIORAL DIAGNOSTIC FRAMEWORK")
         print("-" * 78)
         q1 = fq["q1_nozzle_motion"]
-        print(f"  Question 1: Is the nozzle still moving?")
+        print("  Question 1: Is the nozzle still moving?")
         print(f"    -> Answer  : {q1['pct_burn_moving']:.1f}% moving | {q1['pct_burn_stationary']:.1f}% stationary")
         print(f"    -> Data    : {q1['data_source']} (|d(AR)/dt| max = {q1['dAR_dt_max']:.2f} s^-1, thresh = {q1['rate_threshold']:.2f} s^-1)")
 
         q2 = fq["q2_actuator_limits"]
-        print(f"  Question 2: Is the actuator limiting it?")
+        print("  Question 2: Is the actuator limiting it?")
         print(f"    -> Answer  : {q2['pct_burn_actuator_limiting']:.1f}% of burn time actuator-limited")
         print(f"    -> Detail  : Rate saturated = {q2['pct_burn_rate_saturated']:.1f}% | Dynamics lag (>1%) = {q2['pct_burn_dynamics_lag']:.1f}% | Max-Q gated = {q2['pct_burn_maxq_gated']:.1f}%")
 
         q3 = fq["q3_configured_max"]
-        print(f"  Question 3: Has it reached the configured maximum?")
+        print("  Question 3: Has it reached the configured maximum?")
         print(f"    -> Answer  : {q3['pct_burn_at_configured_max']:.1f}% of burn time held at configured ARmax ({q3['ar_max_configured']:.1f})")
         if q3["time_first_reached_s"] is not None:
             print(f"    -> Reached : t = {q3['time_first_reached_s']:.2f} s, alt = {q3['altitude_first_reached_m']/1000.0:.2f} km AGL")
 
         q4 = fq["q4_ideal_expansion"]
-        print(f"  Question 4: Is the ideal required expansion physically achievable?")
+        print("  Question 4: Is the ideal required expansion physically achievable?")
         print(f"    -> Answer  : {q4['pct_burn_ideal_achievable']:.1f}% achievable | {q4['pct_burn_ideal_unachievable']:.1f}% unachievable (vacuum aerodynamic ceiling)")
         if q4["time_ideal_exceeds_physical_s"] is not None:
             print(f"    -> Exceeded: Ideal Pe=Pa exceeds physical packaging ceiling ({q4['physical_ARmax_limit']:.1f}) at t >= {q4['time_ideal_exceeds_physical_s']:.2f} s")
@@ -1776,7 +1767,7 @@ def compute_motor_balance(result: dict, params: dict) -> dict:
     Ve0 = sizing_isp(params) * G
     m_prop = params["impulse"] / Ve0
     tc = build_thrust_curve(params["impulse"], params["burnTime"])
-    out = {"propellantMassSizingKg": float(m_prop)}
+    out: dict[str, Any] = {"propellantMassSizingKg": float(m_prop)}
     if "design" in tc and MOTOR_MODEL["model"] == "bates" and "mOutRawKg" in tc:
         dz = tc["design"]
         m_geom = MOTOR_MODEL["rho_p"] * dz["N"] * math.pi * (dz["R"] ** 2 - dz["r0"] ** 2) * dz["L"]
@@ -1785,7 +1776,10 @@ def compute_motor_balance(result: dict, params: dict) -> dict:
                     "rawMassOutKg": tc["mOutRawKg"], "igniterGasKg": tc["igniterGasKg"], "gasLeftAtEndKg": tc["gasLeftAtEndKg"],
                     "normalisationPct": float(100.0 * (tc["normalisationFactor"] - 1.0)), "rawBalanceResidualKg": float(resid),
                     "rawBalanceResidualFrac": float(resid / m_prop)})
-    w = np.zeros(len(t)); dt = np.diff(t); w[:-1] += 0.5 * dt; w[1:] += 0.5 * dt          # trapezoid weights (non-uniform grid)
+    w = np.zeros(len(t))
+    dt = np.diff(t)
+    w[:-1] += 0.5 * dt
+    w[1:] += 0.5 * dt          # trapezoid weights (non-uniform grid)
     for side in ("fixed", "adaptive"):
         mom = float(np.sum(np.asarray(ds[f"{side}MomentumThrust"], dtype=np.float64) * w))
         prs = float(np.sum(np.asarray(ds[f"{side}PressureThrust"], dtype=np.float64) * w))
@@ -1840,10 +1834,17 @@ def investigate_pe_pa_minimum(result: dict) -> dict:
             ratio = np.where(pa > 0, pe / pa, np.inf)
         i_raw = int(np.argmin(ratio))
         i_val = int(np.argmin(np.where(active, ratio, np.inf)))
-        def _pt(i):
-            return {"index": i, "timeS": float(t[i]), "altitudeM": float(alt[i]), "PaPa": float(pa[i]), "PePa": float(pe[i]),
-                    "PcPa": float(pc[i]), "mdotKgS": float(md[i]), "ratio": float(ratio[i]), "active": bool(active[i]),
-                    "log10Ratio": (float(np.log10(ratio[i])) if ratio[i] > 0 else None), "storedSeparatedFlag": bool(sepf[i])}
+        def _pt(
+            i: int,
+            _alt: np.ndarray = alt,
+            _pa: np.ndarray = pa,
+            _pe: np.ndarray = pe,
+            _ratio: np.ndarray = ratio,
+            _sepf: np.ndarray = sepf,
+        ) -> dict[str, Any]:
+            return {"index": i, "timeS": float(t[i]), "altitudeM": float(_alt[i]), "PaPa": float(_pa[i]), "PePa": float(_pe[i]),
+                    "PcPa": float(pc[i]), "mdotKgS": float(md[i]), "ratio": float(_ratio[i]), "active": bool(active[i]),
+                    "log10Ratio": (float(np.log10(_ratio[i])) if _ratio[i] > 0 else None), "storedSeparatedFlag": bool(_sepf[i])}
         raw, val = _pt(i_raw), _pt(i_val)
         if not raw["active"]:
             cause = ("ENGINE-INACTIVE STARTUP SAMPLE (implementation artifact, not physics): at the t = 0 ignition instant mdot = 0 and Pc is held at "
@@ -1895,8 +1896,11 @@ def print_constraint_hierarchy(result: dict, params: dict) -> dict:
     ar0, armax, pack = cons["AR0"], cons["ARconfiguredMax"], cons["ARphysicalMax"]
     rate = np.asarray(ds["adaptiveActuatorRate"], dtype=np.float64)
     rs = np.asarray(ds["actuatorRateSaturated"], dtype=bool)
-    tw = lambda flags: fraction_of_burn_separated(t, flags)
-    sp = lambda flags: 100.0 * float(np.mean(flags))
+    def tw(flags: Any) -> float:
+        return fraction_of_burn_separated(t, flags)
+
+    def sp(flags: Any) -> float:
+        return 100.0 * float(np.mean(flags))
     at_cfg = act >= armax - 1e-6
     print("\nAREA-RATIO HIERARCHY (aerodynamic requirement vs controller vs hardware; none is collapsed into 'hardware limited'):")
     print("    Ideal AR (Pe = Pa reference, unclamped)")
@@ -1945,7 +1949,7 @@ def audit_separation_thrust(result: dict, params: dict, side: str = "fixed") -> 
     ae = np.asarray(ds["adaptiveExitArea"] if side == "adaptive" else ds["fixedExitArea"], dtype=np.float64)
     at_input = np.asarray(ds["throatArea"], dtype=np.float64) if "throatArea" in ds else float(params["At"])
     f_impl = np.asarray(ds[f"{side}TotalThrust"], dtype=np.float64)
-    At, g, R, Tc = float(params["At"]), params["gamma"], params["gasConst"], params.get("Tc", TC_DEFAULT)
+    g, R, Tc = params["gamma"], params["gasConst"], params.get("Tc", TC_DEFAULT)
 
     div_key = "adaptiveDivergenceFactor" if side == "adaptive" else "fixedDivergenceFactor"
     div_factor = ds.get(div_key)

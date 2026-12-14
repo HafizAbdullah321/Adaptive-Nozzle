@@ -7,9 +7,9 @@ actuator_feasibility_corrected.py, adaptive_feasibility_gate.py, primary_mission
 and nozzle_sim_21_v4_evidence.py.
 """
 
-import math
 import os
 import sys
+
 import numpy as np
 import pytest
 
@@ -17,10 +17,9 @@ HERE = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
-import primary_mission_config as pmc
-import nozzle_sim_21_v4_evidence as ns
 import actuator_feasibility_corrected as afc
 import adaptive_feasibility_gate as gate
+import nozzle_sim_21_v4_evidence as ns
 
 
 def _status_map(rep: dict) -> dict:

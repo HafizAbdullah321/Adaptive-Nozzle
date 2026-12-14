@@ -17,19 +17,16 @@ Automated verification test suite for Phase 1 Revision 11 Engineering Remediatio
 import json
 import math
 import os
-import pytest
-import numpy as np
 
-import primary_mission_config as pmc
-import nozzle_sim_21_v4_evidence as ns
 import actuator_performance_scenarios as aps
+import primary_mission_config as pmc
 
 HERE = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 PROV_FILE = next((p for p in (os.path.join(HERE, "stage_sep_mission_provenance.json"), os.path.join(HERE, "outputs", "reports", "stage_sep_mission_provenance.json"), os.path.join(HERE, "outputs", "data", "stage_sep_mission_provenance.json")) if os.path.exists(p)), os.path.join(HERE, "outputs", "reports", "stage_sep_mission_provenance.json"))
 
 
 def get_base_params():
-    with open(PROV_FILE, "r") as f:
+    with open(PROV_FILE) as f:
         prov = json.load(f)
     p = dict(prov["params"])
     p["AR0"] = pmc.AR0_PRIMARY

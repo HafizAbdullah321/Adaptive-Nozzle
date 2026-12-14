@@ -280,7 +280,7 @@ def _draw_side_view_deployed(ax: plt.Axes) -> None:
     z_ti = np.linspace(14.0, -8.0, 18)
     r_ti_in = _chamber_to_hinge_inner(z_ti)
     r_ti_out = _chamber_to_hinge_outer(z_ti) - 1.5
-    ti_l = list(zip(-r_ti_in, z_ti)) + list(zip(-r_ti_out[::-1], z_ti[::-1]))
+    ti_l = list(zip(-r_ti_in, z_ti, strict=True)) + list(zip(-r_ti_out[::-1], z_ti[::-1], strict=True))
     ax.add_patch(Polygon(ti_l, closed=True, facecolor="#9CA3AF", edgecolor="#111111", lw=1.1, hatch="...", zorder=6))
 
     # Discrete Bolted Chamber Actuator Collar Lugs (Z = 42..56, OD = 132 mm)
@@ -298,8 +298,8 @@ def _draw_side_view_deployed(ax: plt.Axes) -> None:
     r_in = _bell_radius_profile(zs, _R_EXIT_DEPLOYED_MM)
     r_out = r_in + _WALL_T_MM
 
-    left_poly = list(zip(-r_in, zs)) + list(zip(-r_out[::-1], zs[::-1]))
-    right_poly = list(zip(r_in, zs)) + list(zip(r_out[::-1], zs[::-1]))
+    left_poly = list(zip(-r_in, zs, strict=True)) + list(zip(-r_out[::-1], zs[::-1], strict=True))
+    right_poly = list(zip(r_in, zs, strict=True)) + list(zip(r_out[::-1], zs[::-1], strict=True))
     ax.add_patch(Polygon(left_poly, closed=True, facecolor="#F3F4F6", edgecolor="#111111", lw=1.55, hatch="///", zorder=5))
     ax.add_patch(Polygon(right_poly, closed=True, facecolor="#FFFFFF", edgecolor="#111111", lw=1.55, zorder=5))
 
@@ -312,12 +312,12 @@ def _draw_side_view_deployed(ax: plt.Axes) -> None:
         a_hi = math.radians(az_wedge_deg) + hw_rad
         x_a = r_out * np.sin(a_lo)
         x_b = r_out * np.sin(a_hi)
-        w_pts = list(zip(x_a, zs)) + list(zip(x_b[::-1], zs[::-1]))
+        w_pts = list(zip(x_a, zs, strict=True)) + list(zip(x_b[::-1], zs[::-1], strict=True))
         ax.add_patch(Polygon(w_pts, closed=True, facecolor="#D1D5DB", edgecolor="#111111", lw=1.25, zorder=4))
 
     w_cen_l = -16.0 * np.clip((_HINGE_Z - zs) / 148.0, 0.22, 1.0)
     w_cen_r = +16.0 * np.clip((_HINGE_Z - zs) / 148.0, 0.22, 1.0)
-    ax.add_patch(Polygon(list(zip(w_cen_l, zs)) + list(zip(w_cen_r[::-1], zs[::-1])), closed=True, facecolor="#E5E7EB", edgecolor="#111111", lw=1.35, hatch="..", zorder=7))
+    ax.add_patch(Polygon(list(zip(w_cen_l, zs, strict=True)) + list(zip(w_cen_r[::-1], zs[::-1], strict=True)), closed=True, facecolor="#E5E7EB", edgecolor="#111111", lw=1.35, hatch="..", zorder=7))
 
     for sign in (-1.0, +1.0):
         ax.plot([sign * 62.0, sign * _R_ACT_LUG_MM], [49.0, -28.0], color="#111111", lw=4.5, solid_capstyle="butt", zorder=2)
@@ -360,7 +360,7 @@ def _draw_side_view_stowed(ax: plt.Axes) -> None:
     z_c = np.linspace(_CHAMBER_TOP_Z, _HINGE_Z, 44)
     r_c_in = _chamber_to_hinge_inner(z_c)
     r_c_out = _chamber_to_hinge_outer(z_c)
-    cham_outer_poly = list(zip(-r_c_out, z_c)) + list(zip(r_c_out[::-1], z_c[::-1]))
+    cham_outer_poly = list(zip(-r_c_out, z_c, strict=True)) + list(zip(r_c_out[::-1], z_c[::-1], strict=True))
     ax.add_patch(Polygon(cham_outer_poly, closed=True, facecolor="#FFFFFF", edgecolor="#111111", lw=1.45, zorder=4))
     ax.plot(-r_c_in, z_c, color="#555555", lw=0.75, ls=(0, (4, 2.5)), zorder=5)
     ax.plot(r_c_in, z_c, color="#555555", lw=0.75, ls=(0, (4, 2.5)), zorder=5)
@@ -369,7 +369,7 @@ def _draw_side_view_stowed(ax: plt.Axes) -> None:
     zs = np.linspace(_HINGE_Z, _BELL_EXIT_Z, 50)
     r_st_in = _bell_radius_profile(zs, _R_EXIT_STOWED_MM)
     r_st_out = r_st_in + _WALL_T_MM
-    bell_outer_poly = list(zip(-r_st_out, zs)) + list(zip(r_st_out[::-1], zs[::-1]))
+    bell_outer_poly = list(zip(-r_st_out, zs, strict=True)) + list(zip(r_st_out[::-1], zs[::-1], strict=True))
     ax.add_patch(Polygon(bell_outer_poly, closed=True, facecolor="#FFFFFF", edgecolor="#111111", lw=1.55, zorder=5))
     ax.plot(-r_st_in, zs, color="#666666", lw=0.7, ls=(0, (4, 2.5)), zorder=6)
     ax.plot(r_st_in, zs, color="#666666", lw=0.7, ls=(0, (4, 2.5)), zorder=6)
@@ -848,7 +848,8 @@ def _draw_sheet_chrome(fig: plt.Figure) -> None:
         "   METAL FLEXSEAL IN COMPRESSION BEHIND BRAIDED CARBON ROPE BARRIER.\n"
         "3. SEAM SEALS (NASA GRC LEW-15548): NEXTEL BRAIDED CERAMIC + INCONEL\n"
         "   WIRE-MESH DYNAMIC SEALS FLANKING 3x TAPERED INSERTION WEDGES.\n"
-        "4. BELL ENVELOPE: AR 32.4:1 (Ø161 STOWED) -> AR 155:1 (Ø337 DEPLOYED)."
+        "4. BELL ENVELOPE: AR 32.4:1 (Ø161 STOWED) -> AR 155:1 (Ø337 DEPLOYED).\n"
+        "5. SCOPE: SUBSCALE RADIAL-FLEX DEMONSTRATOR (FLIGHT AR75: Ø31.9, AR 15.13->75)."
     )
     ax_bg.text(0.042, 0.946, notes_txt, ha="left", va="top", fontsize=7.2, linespacing=1.42, fontfamily="monospace", color="#111111")
 

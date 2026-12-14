@@ -14,13 +14,12 @@ Verifies:
   4. Thermal safety margins under nominal plume heating vs. violation under extreme uncooled plume (T_plume = 3200 K).
 """
 
-import math
 import numpy as np
 import pytest
-
-import primary_mission_config as pmc
-import nozzle_sim_21_v4_evidence as sim
 from test_phase1_remediation import get_base_params
+
+import nozzle_sim_21_v4_evidence as sim
+import primary_mission_config as pmc
 
 
 def test_plume_radiation_physics_constants_and_scaling():

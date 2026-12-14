@@ -114,8 +114,8 @@ def test_strangler_fig_facades_preserve_contracts():
 
     # Verify spec_from_file_location alias shares live THERMO and NOZZLE_MODEL identity
     spec = importlib.util.spec_from_file_location("ns_arch_probe", str(ROOT / "nozzle_sim_21_v4_evidence.py"))
+    assert spec is not None and spec.loader is not None
     mod = importlib.util.module_from_spec(spec)
-    assert spec.loader is not None
     spec.loader.exec_module(mod)
     assert mod.NOZZLE_MODEL is ns.NOZZLE_MODEL
     assert getattr(mod, "THERMO", None) is tcore.THERMO

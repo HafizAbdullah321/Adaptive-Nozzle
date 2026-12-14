@@ -21,10 +21,12 @@ Verifies:
 """
 
 import math
+
 import numpy as np
 import pytest
-import primary_mission_config as cfg
+
 import nozzle_sim_21_v4_evidence as sim
+import primary_mission_config as cfg
 
 
 def test_geometric_annular_base_area_calculations():

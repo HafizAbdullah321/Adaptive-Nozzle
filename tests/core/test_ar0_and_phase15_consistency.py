@@ -22,6 +22,7 @@ the authoritative AR75 configuration and simulation outputs:
 import math
 import os
 import sys
+
 import numpy as np
 import pytest
 
@@ -29,8 +30,8 @@ HERE = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
-import primary_mission_config as pmc
 import nozzle_sim_21_v4_evidence as ns
+import primary_mission_config as pmc
 
 
 def test_authoritative_ar0_single_source_of_truth():

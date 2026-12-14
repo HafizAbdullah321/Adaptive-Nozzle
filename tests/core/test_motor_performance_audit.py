@@ -10,11 +10,11 @@ Tests:
 7. Fundamental propulsion equations derivation and consistency.
 """
 
-import os
 import json
 import math
+import os
+
 import pytest
-import numpy as np
 
 HERE = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 RESULTS_JSON = next((p for p in (os.path.join(HERE, "motor_performance_audit_results.json"), os.path.join(HERE, "outputs", "reports", "motor_performance_audit_results.json"), os.path.join(HERE, "outputs", "data", "motor_performance_audit_results.json")) if os.path.exists(p)), os.path.join(HERE, "outputs", "reports", "motor_performance_audit_results.json"))
@@ -27,7 +27,7 @@ def audit_data():
     if not os.path.exists(RESULTS_JSON):
         import motor_performance_audit
         return motor_performance_audit.run_full_propulsion_audit()
-    with open(RESULTS_JSON, "r") as f:
+    with open(RESULTS_JSON) as f:
         return json.load(f)
 
 
@@ -51,7 +51,7 @@ def test_identical_mass_flow_rate_across_nozzle_cases(audit_data):
 
 def test_independent_impulse_quadratures_agreement(audit_data):
     quads = audit_data["performance_quadratures"]
-    for case_name, data in quads.items():
+    for _case_name, data in quads.items():
         sim_val = data["impulse_simulation_Ns"]
         trapz_val = data["impulse_trapezoid_Ns"]
         simps_val = data["impulse_simpson_Ns"]
@@ -87,11 +87,10 @@ def test_three_way_performance_ranking(audit_data):
 def test_delivered_vs_sizing_mathematical_identity(audit_data):
     quads = audit_data["performance_quadratures"]
     sizing = audit_data["mission_sizing"]
-    m_prop = sizing["propellant_mass_kg"]
     i_sizing = sizing["sizing_impulse_Ns"]
     isp_sizing = sizing["sizing_isp_s"]
 
-    for case_name, data in quads.items():
+    for _case_name, data in quads.items():
         i_delivered = data["impulse_simulation_Ns"]
         isp_eff = data["effective_isp_s"]
 

@@ -16,15 +16,15 @@ Resolves Phase 2 tasks:
 6. Trajectory simulation comparison: raw unnormalized ODE throat flow vs normalized depletion.
 """
 
+import json
 import math
 import os
-import json
-from typing import Dict, Any, List, Tuple
+from typing import Any, Dict
+
 import numpy as np
-from scipy.integrate import trapezoid, simpson
+from scipy.integrate import trapezoid
 
 import nozzle_sim_21_v4_evidence as nsim
-import primary_mission_config as pmc
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUTPUT_JSON = os.path.join(HERE, "motor_mass_balance_audit_results.json")
@@ -49,10 +49,8 @@ def run_mass_inventory_and_balance_audit() -> Dict[str, Any]:
     L_grain = float(design["L"])
     R_grain = float(design["R"])
     r0_core = float(design["r0"])
-    rho_p = float(cfg["rho_p"])
 
     V_grain_0 = N_grains * math.pi * (R_grain**2 - r0_core**2) * L_grain
-    m_grain_calc = rho_p * V_grain_0  # exactly 243.148658 kg
     V_chamber_free_0 = V_total - V_grain_0  # initial free volume
 
     # 2. Igniter Gas Mass at Ignition (P_ign = 1.20 MPa, t = 0+)

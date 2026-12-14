@@ -2,21 +2,19 @@
 from __future__ import annotations
 
 import warnings
+
 warnings.filterwarnings("ignore", category=RuntimeWarning, module="rocketpy")
 
 import math
 import os
-import sys
-import random
-import csv as csv_module
 from dataclasses import dataclass
-from numbers import Real
-from typing import Optional
+from typing import Any, Optional
 
 os.environ.setdefault("MPLBACKEND", "Agg")
 
 import numpy as np
 
+pmc: Any
 try:
     import primary_mission_config as pmc
 except ImportError:
@@ -78,8 +76,6 @@ from adaptive_nozzle.subsystems.hardware_and_presets import (
     physical_ARmax_from_geometry,
     resolve_design_point,
 )
-
-
 
 # =============================================================================
 # SECTION 5 -- PICARD-COUPLED FIXED-VS-ADAPTIVE COMPARISON
@@ -162,7 +158,7 @@ def compare_nozzles(params: dict, max_iterations: int = 10, tolerances: Optional
 
     # Section 25 / Item 2: Throat Thermochemical Erosion Kinetics (NASA SP-8039 / Geisler / Bartz)
     enable_throat_erosion = bool(params.get("enableThroatErosion", False))
-    throat_erosion_diag = {"enabled": False}
+    throat_erosion_diag: dict[str, Any] = {"enabled": False}
     if enable_throat_erosion:
         throat_mat = str(params.get("throatMaterial", pmc.THROAT_EROSION_DEFAULT_MATERIAL)).lower().strip()
         erosion_kin = pmc.compute_throat_erosion_kinetics(
@@ -362,11 +358,13 @@ def compare_nozzles(params: dict, max_iterations: int = 10, tolerances: Optional
         mach_drag_table_fixed = mach_drag_table
         mach_drag_table_fixed_coast = mach_drag_table
     fixed_thrust_corrected = F_thrust
-    fixed_flight = None
-    fixed_state = None
-    pa_fixed_final = None
+    fixed_flight: Any = None
+    fixed_state: Any = None
+    pa_fixed_final: Any = None
     tol = tolerances or PicardTolerances()
-    fixed_converged, prev_pa_fixed, fixed_history = False, None, []
+    fixed_converged = False
+    prev_pa_fixed = None
+    fixed_history: list[dict[str, Any]] = []
     print("  -> [1/2] Initializing fixed-nozzle baseline simulation...")
     for i_fix in range(max_iterations):
         print(f"     -> Running fixed-nozzle Picard pass {i_fix + 1}/{max_iterations}...")
@@ -401,6 +399,9 @@ def compare_nozzles(params: dict, max_iterations: int = 10, tolerances: Optional
             fixed_converged = True
             break
 
+    if fixed_flight is None or fixed_state is None or pa_fixed_final is None:
+        raise RuntimeError("Fixed-nozzle Picard loop failed to run a single iteration")
+
     print("  -> [2/2] Fixed baseline complete. Starting adaptive-nozzle Picard convergence loop...")
 
     # -- ADAPTIVE nozzle: Picard loop (RocketPy trajectory -> Pa(t) -> governing
@@ -427,11 +428,20 @@ def compare_nozzles(params: dict, max_iterations: int = 10, tolerances: Optional
     else:
         maxq_gate_start = float(_gate_start_cfg) if _gate_start_cfg is not None else MAXQ_GATE_START_PA_DEFAULT
         maxq_gate_full = float(_gate_full_cfg) if _gate_full_cfg is not None else MAXQ_GATE_FULL_PA_DEFAULT
-    history = []
+    history: list[dict[str, Any]] = []
     converged, convergence_reason = False, "max_iterations_reached"
     prev_area = prev_pressure = prev_thrust = None
-    target_area = area_diag = actual_area = area_rate = actuator_sat = adaptive_state = adaptive_flight = None
-    q_guess = gate_factor_arr = effective_amax_arr = None
+    target_area: Any = None
+    area_diag: Any = None
+    actual_area: Any = None
+    area_rate: Any = None
+    actuator_sat: dict[str, Any] = {}
+    adaptive_state: Any = None
+    adaptive_flight: Any = None
+    ideal_area: Any = None
+    q_guess: Any = None
+    gate_factor_arr: Any = None
+    effective_amax_arr: Any = None
 
     # Adaptive-nozzle hardware is not free: resolve its geometry, mass and actuator capability
     enable_dual_bell = bool(params.get("enableDualBellRemediation", False)) or (str(params.get("nozzleArchitecture", "")).lower() == "dual_bell")
@@ -439,6 +449,8 @@ def compare_nozzles(params: dict, max_iterations: int = 10, tolerances: Optional
     enable_liquid_booster = bool(params.get("enableLiquidBoosterRemediation", False)) or (str(params.get("nozzleArchitecture", "")).lower() == "liquid_booster")
     enable_eec = bool(params.get("enableEecRemediation", False)) or (str(params.get("nozzleArchitecture", "")).lower() == "eec")
     enable_spgg_actuator = bool(params.get("enableSpggActuator", False)) or (str(params.get("nozzleArchitecture", "")).lower() in ("spgg_sleeve", "spgg_actuator"))
+    hardware_model: dict[str, Any]
+    hardware_constraints: dict[str, Any]
     if enable_dual_bell:
         dual_bell_skirt_mass = float(params.get("dualBellSkirtMassKg", 1.850))
         dual_bell_trans_pa = float(params.get("dualBellTransitionPa", 12000.0))
@@ -837,6 +849,9 @@ def compare_nozzles(params: dict, max_iterations: int = 10, tolerances: Optional
             pressure_guess = new_pressure
             prev_area, prev_pressure, prev_thrust = actual_area.copy(), new_pressure.copy(), thrust_now.copy()
 
+    if adaptive_flight is None or adaptive_state is None:
+        raise RuntimeError("Adaptive-nozzle Picard loop failed to produce a flight trajectory")
+
     fixed_apogee_agl = fixed_flight["apogee"]
     adaptive_apogee_agl = adaptive_flight["apogee"]
     impulse_fixed = trapz(fixed_thrust_corrected, t_thrust)
@@ -1038,19 +1053,19 @@ def compare_nozzles(params: dict, max_iterations: int = 10, tolerances: Optional
     # ---- Pressure diagnostic fields (for new plots 19-23) ----
     # Expose fixed trajectory ambient pressure for altitude-based comparisons
     dataset["fixedAmbientPressure"]   = pa_fixed_final
-    
+
     # Pressure mismatch (Pe - Pa) and ratio (Pe/Pa) for expansion state analysis
     fixed_pe = fixed_state["Pe"]
     adaptive_pe = adaptive_state["Pe"]
     dataset["fixedPressureMismatch"]   = fixed_pe - pa_fixed_final
     dataset["adaptivePressureMismatch"] = adaptive_pe - pressure_guess
-    
+
     # Safe division for pressure ratios (avoid division by zero)
     def _safe_ratio(num, denom, fill=1.0):
         num = np.asarray(num, dtype=np.float64)
         denom = np.asarray(denom, dtype=np.float64)
         return np.where(np.abs(denom) > 1e-9, num / np.maximum(np.abs(denom), 1e-9), fill)
-    
+
     dataset["fixedPressureRatio"]      = _safe_ratio(fixed_pe, pa_fixed_final, 1.0)
     dataset["adaptivePressureRatio"]   = _safe_ratio(adaptive_pe, pressure_guess, 1.0)
 
@@ -1083,11 +1098,12 @@ def compare_nozzles(params: dict, max_iterations: int = 10, tolerances: Optional
     dry_mass_fixed_0 = float(params_fixed["dryMass"])
     dry_mass_adaptive_0 = float(params_adaptive["dryMass"])
 
-    dataset["fixedVehicleDryMassKg"] = dry_mass_fixed_0 - (m_abl_expelled * burned_fraction if couple_ablation else 0.0)
-    dataset["adaptiveVehicleDryMassKg"] = dry_mass_adaptive_0 - (m_abl_expelled * burned_fraction if couple_ablation else 0.0)
+    _abl_expelled_series = m_abl_expelled * burned_fraction if couple_ablation else np.zeros_like(t_thrust)
+    dataset["fixedVehicleDryMassKg"] = dry_mass_fixed_0 - _abl_expelled_series
+    dataset["adaptiveVehicleDryMassKg"] = dry_mass_adaptive_0 - _abl_expelled_series
     dataset["fixedVehicleTotalMassKg"] = dataset["fixedVehicleDryMassKg"] + np.maximum(float(propellant_mass) - cum_mdot, 0.0)
     dataset["adaptiveVehicleTotalMassKg"] = dataset["adaptiveVehicleDryMassKg"] + np.maximum(float(propellant_mass) - cum_mdot, 0.0)
-    dataset["ablativeMassExpelledKgSeries"] = m_abl_expelled * burned_fraction if couple_ablation else np.zeros_like(t_thrust)
+    dataset["ablativeMassExpelledKgSeries"] = _abl_expelled_series
 
     # Item 9: Supersonic conical skirt flare wave drag tracking (Hoerner Ch. 16 / NASA SP-8061 / Stoney)
     _a_body_val = math.pi * 0.25 * (float(params["diameter"]) ** 2)
@@ -1108,7 +1124,7 @@ def compare_nozzles(params: dict, max_iterations: int = 10, tolerances: Optional
     _fixed_r_exit = np.sqrt(np.asarray(fixed_ae_array, dtype=float) / math.pi)
     _adaptive_r_exit = np.sqrt(np.asarray(actual_area, dtype=float) / math.pi)
 
-    _fixed_flutter = getattr(pmc, "compute_aeroelastic_flutter_margins", lambda **k: {
+    _fixed_flutter: dict[str, Any] = getattr(pmc, "compute_aeroelastic_flutter_margins", lambda **k: {
         "qCritPa": np.zeros_like(q_fixed_final),
         "marginOfSafety": np.full_like(q_fixed_final, 999.0),
         "minMarginOfSafety": 999.0,
@@ -1120,7 +1136,7 @@ def compare_nozzles(params: dict, max_iterations: int = 10, tolerances: Optional
         enable_flutter=enable_flutter
     )
 
-    _adaptive_flutter = getattr(pmc, "compute_aeroelastic_flutter_margins", lambda **k: {
+    _adaptive_flutter: dict[str, Any] = getattr(pmc, "compute_aeroelastic_flutter_margins", lambda **k: {
         "qCritPa": np.zeros_like(q_adaptive_final),
         "marginOfSafety": np.full_like(q_adaptive_final, 999.0),
         "minMarginOfSafety": 999.0,
@@ -2122,6 +2138,14 @@ def compare_nozzles(params: dict, max_iterations: int = 10, tolerances: Optional
             "adaptiveMeanGasConstant": float(np.mean(adaptive_state.get("gasConstant", [R]))),
             "chamberTemperatureK": float(_thermo_core.THERMO.Tc(_thermo_core.THERMO.pc_ref)) if _thermo_core.THERMO is not None else float(params.get("chamberTemperatureK", 3500.0)),
             "cstarMS": float(_thermo_core.THERMO.cstar(_thermo_core.THERMO.pc_ref)) if _thermo_core.THERMO is not None else float(compute_characteristic_velocity(gamma, R, Tc)),
+        },
+        "ablativeMassLoss": {
+            "coupleAblationMass": couple_ablation,
+            "ablativeMassExpelledKg": float(m_abl_expelled) if couple_ablation else 0.0,
+            "liftoffDryMassFixedKg": float(dry_mass_fixed_0),
+            "burnoutDryMassFixedKg": float(np.asarray(dataset["fixedVehicleDryMassKg"]).flat[-1]),
+            "liftoffDryMassAdaptiveKg": float(dry_mass_adaptive_0),
+            "burnoutDryMassAdaptiveKg": float(np.asarray(dataset["adaptiveVehicleDryMassKg"]).flat[-1]),
         },
         "separationSideLoads": {
             "enabled": bool(params.get("enableSeparationSideLoads", NOZZLE_MODEL.get("enable_side_loads", False))),

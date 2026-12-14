@@ -7,19 +7,18 @@ Regression test suite for the reworked actuator model:
 4. Verifies power and electrical current bounds.
 5. Verifies structural and thermal subsystem limits.
 """
-import json
 import math
 import os
 import sys
-import numpy as np
+
 import pytest
 
 HERE = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
-import nozzle_sim_21_v4_evidence as ns
 import actuator_model_rework as amr
+import nozzle_sim_21_v4_evidence as ns
 
 
 def test_legacy_hinge_model_reproduces_torque_fail():

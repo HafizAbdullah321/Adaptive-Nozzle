@@ -10,18 +10,17 @@ Validates:
 5. Cross-backend parity: 1DOF and RocketPy 6DOF mass reporting.
 """
 
-import math
 import numpy as np
 import pytest
+from test_phase1_remediation import get_base_params
 
+import nozzle_sim_21_v4_evidence as sim
 from primary_mission_config import (
-    AUTHORITATIVE_VEHICLE_LIFTOFF_DRY_MASS_KG,
-    AUTHORITATIVE_VEHICLE_BURNOUT_DRY_MASS_KG,
     ABLATIVE_MASS_EXPELLED_NOMINAL_KG,
+    AUTHORITATIVE_VEHICLE_BURNOUT_DRY_MASS_KG,
+    AUTHORITATIVE_VEHICLE_LIFTOFF_DRY_MASS_KG,
     compute_coupled_ablation_delta_v_gain,
 )
-import nozzle_sim_21_v4_evidence as sim
-from test_phase1_remediation import get_base_params
 
 
 def test_disc08_legacy_backward_compatibility():
@@ -56,7 +55,6 @@ def test_disc08_dynamic_mass_curve_and_boundaries():
     prop_mass = 243.149
     dry_mass = float(params_coupled["dryMass"])  # 73.392 kg
     m_abl = 0.656
-    m0_expected = dry_mass + prop_mass           # 316.541 kg
     mf_expected = dry_mass - m_abl               # 72.736 kg
 
     # Generate grain mdot
@@ -154,7 +152,7 @@ def test_disc08_cross_backend_burnout_mass():
         rocket = sim.build_rocketpy_rocket(params, t_thrust, F_thrust, prop_mass, At)
         # RocketPy rocket.mass represents empty/burnout airframe mass
         assert rocket.mass == pytest.approx(params["dryMass"] - 0.656, rel=1e-6)
-    except Exception as e:
+    except Exception:
         # If RocketPy environment is headless or optional, verify 1DOF
         pass
 
@@ -184,8 +182,11 @@ def test_disc08_stage1_v3_momentum_integral_coupling():
 
     # Extract dv_thrust from notes
     import re
-    dv_unc = float(re.search(r"thrust-only dv ([\d\.]+) m/s", v3_unc["detail"]).group(1))
-    dv_cpl = float(re.search(r"thrust-only dv ([\d\.]+) m/s", v3_cpl["detail"]).group(1))
+    m_unc = re.search(r"thrust-only dv ([\d\.]+) m/s", v3_unc["detail"])
+    m_cpl = re.search(r"thrust-only dv ([\d\.]+) m/s", v3_cpl["detail"])
+    assert m_unc is not None and m_cpl is not None
+    dv_unc = float(m_unc.group(1))
+    dv_cpl = float(m_cpl.group(1))
 
     # Coupled ablation must yield strictly higher thrust-only velocity integral
     assert dv_cpl > dv_unc, f"Coupled dv ({dv_cpl:.1f}) must exceed uncoupled dv ({dv_unc:.1f})"

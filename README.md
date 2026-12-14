@@ -54,7 +54,7 @@ A high-fidelity 1-DOF / RocketPy 6-DOF flight-mechanics and multidisciplinary si
 | [`comprehensive_vv_audit.py`](comprehensive_vv_audit.py) | Independent analytical limiting-case & V&V verification runner. |
 
 ### Verification Suites (`pytest`)
-Latest verified baseline: **`150 passed, 1 skipped across tests/core/ (138 passed, 1 skipped) and Rao/gravity/TPS subsystem suites; 0 cycles across 18 src/adaptive_nozzle modules`** across V&V, UQ, GCI, Stage-1 gate, actuator kinematics, mass accounting, gasdynamics, thermal/sealing, and audit suites (`README.md` and `vv_uq_credibility_report.json` synced via `vv_uq_credibility.write_credibility_report_and_sync_readme`).
+Latest verified baseline: **`Automated pytest regression suite verified (see ledger)`** across V&V, UQ, GCI, Stage-1 gate, actuator kinematics, mass accounting, gasdynamics, thermal/sealing, and audit suites (`README.md` and `vv_uq_credibility_report.json` synced via `vv_uq_credibility.write_credibility_report_and_sync_readme`).
 
 ```bash
 python -c "import nozzle_sim_21_v4_evidence as ns, vv_uq_credibility as vv; p=dict(ns.AUTHORITATIVE_MISSION_PRESET); r=ns.compare_nozzles(p); c=vv.evaluate_full_vv_uq_credibility(r,p); vv.write_credibility_report_and_sync_readme(r,p,c)"

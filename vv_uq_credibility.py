@@ -18,21 +18,19 @@ import datetime
 import hashlib
 import json
 import math
-import os
 import pathlib
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple, cast
 
 import numpy as np
 from scipy.integrate import solve_ivp
 from scipy.stats import norm, qmc, spearmanr
 
-import primary_mission_config as pmc
-import thermal_seal_feasibility as tsf
+import adaptive_feasibility_gate as afg
 import advanced_3d_thermal_and_sealing_rigor as tsr
 import mechanical_supplier_and_structural_rigor as msr
+import primary_mission_config as pmc
+import thermal_seal_feasibility as tsf
 import thermal_structural_convergence as tsc
-import adaptive_feasibility_gate as afg
-
 
 HERE = pathlib.Path(__file__).resolve().parent
 
@@ -311,8 +309,8 @@ def _fast_ode_apogee(
     def _apogee_event(t_v: float, y: List[float]) -> float:
         return y[1] if t_v > burn_t else 1.0
 
-    _apogee_event.terminal = True
-    _apogee_event.direction = -1
+    cast(Any, _apogee_event).terminal = True
+    cast(Any, _apogee_event).direction = -1
 
     sol = solve_ivp(_odes, (0.0, 2000.0), [0.0, 0.0], events=_apogee_event, rtol=1e-6, atol=1e-3, max_step=0.5)
     if sol.t_events[0].size > 0:
@@ -549,7 +547,7 @@ def run_monte_carlo_uq_study(
     screw_lead_m = float(p.get("servoLeadMPerRev", 0.020))
     belt_eff = float(p.get("beltDriveEfficiency", 0.985))
     screw_eff = float(p.get("linkageEfficiency", 0.90))
-    usable_torque_Nm = float(p.get("actuatorUsableTorqueNm", p.get("servoTorqueNm", 45.0)))
+    usable_torque_Nm = float(p.get("actuatorUsableTorqueNm") or p.get("servoTorqueNm") or 45.0)
     peak_rpm = float(fa.get("peakSpeedRpm", hm.get("ballScrewRpm", 267.0)))
     omega = peak_rpm * 2.0 * math.pi / 60.0
     burn_t = float(p.get("burnTime", 47.3897))
@@ -797,7 +795,7 @@ def build_nasa_std_7009_credibility_matrix(
     gate_checks = {c["id"]: c["status"] for c in gate.get("stage1Checks", [])}
     s1_consistent = all(s in ("COMPUTED_CONSISTENT", "FINDING") for s in gate_checks.values())
 
-    factors = [
+    factors: List[Dict[str, Any]] = [
         {
             "factor": "1. Verification: Code Verification",
             "level": 4 if (ind_ok and gci_ok) else 2,
@@ -838,7 +836,7 @@ def build_nasa_std_7009_credibility_matrix(
             "level": 3 if apo_max <= 1.0e6 else 2,
             "max_level": 4,
             "basis": f"Max apogee {apo_max/1000:.2f} km (< 1000 km USSA-76 limit: {apo_max <= 1e6}); Stage-1 Gate {gate.get('overall')} (G1.1-G1.10 consistent; S2-S9 open).",
-            "gap": "By-construction equal 3-insert actuation (G1.4 finding); stuck-petal failure mode unsimulated.",
+            "gap": "Nominal flightActuator uses equal 3-insert loads (G1.4 finding); stuck-petal freeze & asymmetric faults evaluated separately in fault_and_envelope_upgrade_report.json without hardware test data.",
         },
         {
             "factor": "7. Coupled Multi-Disciplinary Margins",
@@ -856,7 +854,7 @@ def build_nasa_std_7009_credibility_matrix(
         },
     ]
 
-    verif_mean = float(np.mean([f["level"] for f in factors if not f["factor"].startswith("3.")]))
+    verif_mean = float(np.mean([int(f["level"]) for f in factors if not str(f["factor"]).startswith("3.")]))
     return {
         "standard": "NASA-STD-7009A (Conceptual M&S Credibility Assessment)",
         "validation_scope": "CONCEPTUAL_TRL_2_3_SIMULATION_ONLY (Not Hardware Validated)",
@@ -939,10 +937,10 @@ def write_credibility_report_and_sync_readme(
     test_summary_line: str = "Automated pytest regression suite verified (see ledger)",
 ) -> Tuple[pathlib.Path, pathlib.Path]:
     """Export machine-readable credibility report JSON and synchronize README.md metrics from live results."""
-    if json_path is None:
-        json_path = HERE / "vv_uq_credibility_report.json"
-    if readme_path is None:
-        readme_path = HERE / "README.md"
+    json_path = HERE / "vv_uq_credibility_report.json" if json_path is None else pathlib.Path(json_path)
+    readme_path = HERE / "README.md" if readme_path is None else pathlib.Path(readme_path)
+    json_path.parent.mkdir(parents=True, exist_ok=True)
+    readme_path.parent.mkdir(parents=True, exist_ok=True)
 
     fx_km = float(result["fixed"]["apogee"]) / 1000.0
     ad_km = float(result["adaptive"]["apogee"]) / 1000.0
@@ -1001,6 +999,7 @@ def write_credibility_report_and_sync_readme(
         },
         "test_suite_summary": test_summary_line,
     }
+    json_path.parent.mkdir(parents=True, exist_ok=True)
     json_path.write_text(json.dumps(ledger, indent=2, default=str), encoding="utf-8")
 
     # Write fully synchronized authoritative README.md
@@ -1070,6 +1069,7 @@ pytest -v test_vv_uq_credibility.py test_propulsive_aero_rl10_seal_upgrade.py
 ---
 *Auto-synchronized from live simulation results & SHA-256 provenance ledger.*
 """
+    readme_path.parent.mkdir(parents=True, exist_ok=True)
     readme_path.write_text(readme_text, encoding="utf-8")
     return json_path, readme_path
 

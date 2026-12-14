@@ -17,18 +17,14 @@ Tests:
 10. Nonlinear trajectory mass-sweep results and true break-even mass.
 """
 
+import json
 import math
 import os
-import json
-import pytest
-import numpy as np
 
 HERE = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-import primary_mission_config as pmc
-import petal_rail_structural_analysis as prs
-import actuator_model_rework as amr
-import sliding_petal_sealing_system as sps
 import full_burn_thermal_protection as fbt
+import petal_rail_structural_analysis as prs
+import sliding_petal_sealing_system as sps
 
 
 def test_24_component_mass_summation():
@@ -279,7 +275,7 @@ def test_nonlinear_mass_sweep_results_file():
     json_path = next((p for p in (os.path.join(HERE, "nonlinear_mass_sweep_results.json"), os.path.join(HERE, "outputs", "reports", "nonlinear_mass_sweep_results.json"), os.path.join(HERE, "outputs", "data", "nonlinear_mass_sweep_results.json")) if os.path.exists(p)), os.path.join(HERE, "outputs", "reports", "nonlinear_mass_sweep_results.json"))
     assert os.path.exists(json_path)
 
-    with open(json_path, "r") as f:
+    with open(json_path) as f:
         data = json.load(f)
 
     fixed_apogee = data["fixed_baseline"]["apogee_km"]

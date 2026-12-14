@@ -23,11 +23,12 @@ Addresses:
      and NASA JPL Mars rover Maxon brushless EC drive heritage with Braycote 601EF vacuum grease.
 """
 
-import math
 import json
+import math
 import os
+from typing import Any, Dict
+
 import numpy as np
-from typing import Dict, Any
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUTPUT_JSON = os.path.join(HERE, "outputs", "reports", "mechanical_rigor_results.json")

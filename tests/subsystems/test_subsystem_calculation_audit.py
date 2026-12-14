@@ -11,12 +11,14 @@ Calculation-level audit test suite verifying:
 """
 
 import math
+
 import pytest
-import petal_rail_structural_analysis as prsa
+
 import actuator_model_rework as amr
-import sliding_petal_sealing_system as spss
 import full_burn_thermal_protection as fbtp
 import nozzle_sim_21_v4_evidence as ns
+import petal_rail_structural_analysis as prsa
+import sliding_petal_sealing_system as spss
 
 
 def test_rail_hertz_contact_vs_allowable_and_brinell():

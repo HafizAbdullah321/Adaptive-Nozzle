@@ -31,11 +31,11 @@ Provides:
 """
 
 from __future__ import annotations
-import math
-import os
+
 import json
-from dataclasses import dataclass, asdict
-from typing import Dict, Any, List, Tuple
+import os
+from typing import Any, Dict, List, Optional
+
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -398,7 +398,7 @@ COMPONENT_INVENTORY: Dict[str, Dict[str, Any]] = {
     }
 }
 
-CATEGORIES_13_METADATA = [
+CATEGORIES_13_METADATA: List[Dict[str, Any]] = [
     {"idx": 1, "key": "three_nozzle_petals", "name": "Three Nozzle Petals", "component_ids": ["S-01"]},
     {"idx": 2, "key": "petal_stiffeners", "name": "Petal Stiffeners", "component_ids": ["S-02"]},
     {"idx": 3, "key": "guide_rails", "name": "Guide Rails", "component_ids": ["G-01"]},
@@ -511,7 +511,7 @@ def run_flight_simulation_case(
     mechanism_mass_kg: float = 0.0,
     fixed_extension_mass_kg: float = 0.0,
     force_1dof: bool = True,
-    dry_mass_override: float = None
+    dry_mass_override: Optional[float] = None
 ) -> Dict[str, Any]:
     """Execute a single flight trajectory simulation using nozzle_sim_21_v4_evidence.
 
@@ -520,7 +520,7 @@ def run_flight_simulation_case(
     """
     import nozzle_sim_21_v4_evidence as ns
 
-    with open((os.path.join(HERE, "stage_sep_mission_provenance.json") if os.path.exists(os.path.join(HERE, "stage_sep_mission_provenance.json")) else os.path.join(HERE, "outputs", "reports", "stage_sep_mission_provenance.json"))) as f:
+    with open(os.path.join(HERE, "stage_sep_mission_provenance.json") if os.path.exists(os.path.join(HERE, "stage_sep_mission_provenance.json")) else os.path.join(HERE, "outputs", "reports", "stage_sep_mission_provenance.json")) as f:
         prov = json.load(f)
     params = dict(prov["params"])
 
@@ -684,14 +684,13 @@ def run_comprehensive_mass_and_flight_audit(force_1dof: bool = True) -> Dict[str
 # 6. PLOTTING & VISUALIZATION GENERATION (300 DPI)
 # -----------------------------------------------------------------------------
 
-def generate_mass_audit_plots(results: Dict[str, Any], output_path: str = None) -> str:
+def generate_mass_audit_plots(results: Dict[str, Any], output_path: Optional[str] = None) -> str:
     """Generate publication-grade 300 DPI multi-panel visualization:
 
     Panel 1: Stacked bar chart showing the 13 categories across Optimistic, Nominal, Conservative.
     Panel 2: Flight apogee vs. mechanism mass sensitivity curve showing break-even point and flow separation benefit.
     """
     import matplotlib.pyplot as plt
-    import matplotlib.ticker as ticker
 
     if output_path is None:
         output_path = os.path.join(HERE, "mechanism_mass_breakdown_and_sensitivity.png")

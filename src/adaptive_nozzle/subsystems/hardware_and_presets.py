@@ -2,21 +2,18 @@
 from __future__ import annotations
 
 import warnings
+
 warnings.filterwarnings("ignore", category=RuntimeWarning, module="rocketpy")
 
 import math
 import os
-import sys
-import random
-import csv as csv_module
-from dataclasses import dataclass
-from numbers import Real
-from typing import Optional
+from typing import Any, Optional
 
 os.environ.setdefault("MPLBACKEND", "Agg")
 
 import numpy as np
 
+pmc: Any
 try:
     import primary_mission_config as pmc
 except ImportError:
@@ -44,7 +41,6 @@ from adaptive_nozzle.simulation.thermo_and_flow_core import (
     sizing_isp,
     solve_exit_mach,
 )
-
 
 
 def derive_sea_level_optimal_AR0(params: dict) -> float:
@@ -727,7 +723,7 @@ def resolve_design_point(params: dict) -> dict:
 AR0_DEFAULT = pmc.AR0_PRIMARY if pmc is not None else 15.12533156965944
 ARMAX_DEFAULT = pmc.ARMAX_PRIMARY if pmc is not None else 75.0
 
-SEA_LEVEL_75KM_PRESET = {
+SEA_LEVEL_75KM_PRESET: dict[str, Any] = {
     # Airframe/motor sized so the engine burns all the way to ~80 km for BOTH nozzles and so the adaptive
     # bell can genuinely expand toward ARmax = 75:
     #   * diameter 0.35 m: the AR=75 exit (At=0.0008 m^2 -> Ae=0.06 m^2, 0.276 m dia) physically fits
@@ -805,7 +801,7 @@ SEA_LEVEL_KARMAN_PRESET = SEA_LEVEL_75KM_PRESET
 
 # Authoritative AR75 mission preset (anchored to primary_mission_config standards)
 # Employs Section 46 flight-weight C/SiC composite isogrid sliding petals & precision electromechanical drive
-AUTHORITATIVE_MISSION_PRESET = dict(SEA_LEVEL_75KM_PRESET)
+AUTHORITATIVE_MISSION_PRESET: dict[str, Any] = dict(SEA_LEVEL_75KM_PRESET)
 AUTHORITATIVE_MISSION_PRESET.update({
     "AR0": AR0_DEFAULT,
     "ARmax": ARMAX_DEFAULT,
@@ -868,7 +864,7 @@ AUTHORITATIVE_MISSION_PRESET.update({
     "gravityModel": "inverse_square",
 })
 
-EXPANSION_TEST_PRESET = {
+EXPANSION_TEST_PRESET: dict[str, Any] = {
     # Designed explicitly to push the ideal isentropic target area wide open.
     # burnTime extended to 28.0 s (70,000 Ns impulse), AR0 dropped to 8.0,
     # and At shrunk to 0.00085 to elevate internal chamber pressure.

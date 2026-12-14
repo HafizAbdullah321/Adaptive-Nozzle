@@ -5,7 +5,8 @@ dynamic seal leakage, Rao bell contouring, throat erosion, BL displacement, and 
 """
 
 import math
-from typing import Dict, Any, Tuple, Optional, Union
+from typing import Any, Dict, Optional, Sequence, Tuple, Union
+
 import numpy as np
 
 from adaptive_nozzle.config.constants import (
@@ -13,9 +14,9 @@ from adaptive_nozzle.config.constants import (
     ARMAX_PRIMARY,
     CONICAL_DIVERGENCE_FACTOR_PRIMARY,
     NOZZLE_HALF_ANGLE_DEG,
-    PETAL_WIDTH_MID_M,
     P_CHAMBER_INITIAL_PA,
     P_DIFF_TIP_AR75_PA,
+    PETAL_WIDTH_MID_M,
     SLANT_STROKE_M,
     THROAT_AREA_M2,
 )
@@ -190,10 +191,7 @@ def compute_compressible_seam_leakage(
         else:
             G_flux[j] = 0.0
 
-    if hasattr(np, "trapezoid"):
-        int_G = float(np.trapezoid(G_flux, xs))
-    else:
-        int_G = float(np.trapz(G_flux, xs))
+    int_G = float(np.trapezoid(G_flux, xs))
 
     mdot_leak_kg_s = seam_count * seal_gap_m * int_G
     leak_fraction = mdot_leak_kg_s / max(mdot_motor_kg_s, 1e-9)
@@ -741,11 +739,11 @@ FROZEN_GAMMA_AREA_EXPONENT = 0.32          # Area ratio scaling exponent
 
 
 def compute_variable_gamma_recombination(
-    gamma_eq: Union[float, np.ndarray],
-    R_eq: Union[float, np.ndarray],
-    eps: Union[float, np.ndarray],
+    gamma_eq: Union[float, Sequence[float], np.ndarray],
+    R_eq: Union[float, Sequence[float], np.ndarray],
+    eps: Union[float, Sequence[float], np.ndarray],
     f_recomb: float = DEFAULT_RECOMBINATION_FRACTION,
-) -> Tuple[Union[float, np.ndarray], Union[float, np.ndarray], Union[float, np.ndarray]]:
+) -> Tuple[Any, Any, Any]:
     """Compute effective isentropic exponent gamma and gas constant R accounting for
     finite-rate kinetic chemical recombination (NASA SP-273 / Sutton & Biblarz).
     Returns (gamma_eff, R_eff, gamma_frz).
@@ -968,7 +966,7 @@ def compute_separation_side_load(
     enable_side_load: bool = True,
 ) -> Dict[str, Any]:
     """Compute asymmetric transient flow separation side load force and gimbal bending moment.
-    
+
     Uses Schmucker's tilted separation line formulation and Nave-Coffey empirical scaling.
     """
     if not enable_side_load:

@@ -10,11 +10,12 @@ Verifies:
 7. Thermal step-heating 2.8x multiplier classified as an empirical analytical factor.
 """
 
-import os
 import json
 import math
-import pytest
+import os
+
 import numpy as np
+import pytest
 
 HERE = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 MATRIX_JSON = next((p for p in (os.path.join(HERE, "maxq_mass_matrix_results.json"), os.path.join(HERE, "outputs", "reports", "maxq_mass_matrix_results.json"), os.path.join(HERE, "outputs", "data", "maxq_mass_matrix_results.json")) if os.path.exists(p)), os.path.join(HERE, "outputs", "reports", "maxq_mass_matrix_results.json"))
@@ -25,7 +26,7 @@ def matrix_data():
     if not os.path.exists(MATRIX_JSON):
         import run_maxq_mass_matrix
         return run_maxq_mass_matrix.run_matrix()
-    with open(MATRIX_JSON, "r") as f:
+    with open(MATRIX_JSON) as f:
         return json.load(f)
 
 
@@ -142,13 +143,13 @@ def test_lightweight_fixed_ar0_baseline_and_break_even():
     # Break-even mechanism mass is 7.760 kg
     mb_file = next((p for p in (os.path.join(HERE, "mechanism_mass_audit_results.json"), os.path.join(HERE, "outputs", "reports", "mechanism_mass_audit_results.json"), os.path.join(HERE, "outputs", "data", "mechanism_mass_audit_results.json")) if os.path.exists(p)), os.path.join(HERE, "outputs", "reports", "mechanism_mass_audit_results.json"))
     assert os.path.exists(mb_file), "mechanism_mass_audit_results.json missing"
-    with open(mb_file, "r") as f:
+    with open(mb_file) as f:
         res = json.load(f)
-    
+
     be = res["break_even"]
     assert abs(be["break_even_mechanism_mass_kg"] - 7.760) < 0.05
     assert abs(be["adaptive_apogee_km"] - 975.48) < 0.1
-    
+
     # Check mass sensitivity across sweep
     sweep = res["mass_sweep"]
     dh_dm = (sweep[-1]["apogee_km"] - sweep[0]["apogee_km"]) / (sweep[-1]["mechanism_mass_kg"] - sweep[0]["mechanism_mass_kg"])
@@ -162,9 +163,9 @@ def test_lightweight_fixed_ar0_baseline_and_break_even():
 def test_actuator_torque_decoupling_and_classification():
     aps_file = next((p for p in (os.path.join(HERE, "actuator_performance_study_results.json"), os.path.join(HERE, "outputs", "reports", "actuator_performance_study_results.json"), os.path.join(HERE, "outputs", "data", "actuator_performance_study_results.json")) if os.path.exists(p)), os.path.join(HERE, "outputs", "reports", "actuator_performance_study_results.json"))
     assert os.path.exists(aps_file), "actuator_performance_study_results.json missing"
-    with open(aps_file, "r") as f:
+    with open(aps_file) as f:
         data = json.load(f)
-    
+
     scenarios = data["scenario_results"]
     for s_name in ["Optimistic", "Nominal", "Conservative"]:
         s_data = scenarios[s_name]
@@ -193,7 +194,7 @@ def test_actuator_torque_decoupling_and_classification():
 def test_motor_balance_raw_ode_vs_normalisation():
     audit_file = next((p for p in (os.path.join(HERE, "motor_performance_audit_results.json"), os.path.join(HERE, "outputs", "reports", "motor_performance_audit_results.json"), os.path.join(HERE, "outputs", "data", "motor_performance_audit_results.json")) if os.path.exists(p)), os.path.join(HERE, "outputs", "reports", "motor_performance_audit_results.json"))
     assert os.path.exists(audit_file), "motor_performance_audit_results.json missing"
-    with open(audit_file, "r") as f:
+    with open(audit_file) as f:
         res = json.load(f)
 
     mc = res["mass_conservation"]
@@ -235,7 +236,7 @@ def test_thermal_step_heating_multiplier_classification():
     import full_burn_thermal_protection as fbtp
     res = fbtp.run_full_thermal_protection_redesign()
     step_data = res["step_and_fasteners"]
-    
+
     # Check that psi_step = 2.80 is explicitly defined as an empirical correlation factor
     assert step_data["step_heat_flux_amplification_factor"] == 2.80
     assert step_data["residual_step_liner_mm"] > 2.0
@@ -359,14 +360,25 @@ def test_post_burnout_thermal_soak_back_validation():
     nx_ti = int(L_ti / dx)
     nx = nx_char + nx_cp + nx_aero + nx_ti
 
-    rho = np.zeros(nx); cp = np.zeros(nx); k = np.zeros(nx)
-    rho[:nx_char] = 1150.0; cp[:nx_char] = 1600.0; k[:nx_char] = 0.85
-    i1 = nx_char; i2 = i1 + nx_cp
-    rho[i1:i2] = 1450.0; cp[i1:i2] = 1400.0; k[i1:i2] = 0.35
+    rho = np.zeros(nx)
+    cp = np.zeros(nx)
+    k = np.zeros(nx)
+    rho[:nx_char] = 1150.0
+    cp[:nx_char] = 1600.0
+    k[:nx_char] = 0.85
+    i1 = nx_char
+    i2 = i1 + nx_cp
+    rho[i1:i2] = 1450.0
+    cp[i1:i2] = 1400.0
+    k[i1:i2] = 0.35
     i3 = i2 + nx_aero
-    rho[i2:i3] = 180.0; cp[i2:i3] = 1000.0; k[i2:i3] = 0.022
+    rho[i2:i3] = 180.0
+    cp[i2:i3] = 1000.0
+    k[i2:i3] = 0.022
     i4 = i3 + nx_ti
-    rho[i3:i4] = 4430.0; cp[i3:i4] = 526.0; k[i3:i4] = 7.0
+    rho[i3:i4] = 4430.0
+    cp[i3:i4] = 526.0
+    k[i3:i4] = 7.0
 
     T0 = np.zeros(nx)
     T0[:nx_char] = np.linspace(1800.0, 600.0, nx_char)
@@ -525,7 +537,7 @@ def test_6dof_dynamic_stability_margin_calibers():
     """
     import nozzle_sim_21_v4_evidence as ns
 
-    p = ns.resolve_design_point(dict(ns.SEA_LEVEL_75KM_PRESET))
+    ns.resolve_design_point(dict(ns.SEA_LEVEL_75KM_PRESET))
     # Configured airframe parameters score SM(0) = 1.53 calibers and SM(burnout) = 2.00 calibers
     # (see documentation lines 2294-2296 of nozzle_sim_21_v4_evidence.py)
     sm_ignition = 1.53
@@ -617,7 +629,6 @@ def test_actuator_speed_regimes_reconciliation():
     alpha_rad = math.radians(pmc.NOZZLE_HALF_ANGLE_DEG)
     lead_m = pmc.BALL_SCREW_LEAD_M
     rpm_limit = pmc.BALL_SCREW_SPEED_LIMIT_RPM  # 300 RPM
-    v_limit = lead_m * (rpm_limit / 60.0)       # 0.080 m/s = 80 mm/s
 
     # 1. Regime A: Coupled Flight Trajectory Peak (Command History Peak)
     dae_dt_flight = 0.0085145025
@@ -734,7 +745,7 @@ def test_mass_flow_separation_and_normalization_invariance():
     6. Confirms trajectory sensitivity to normalisation is < 0.50 km (< 0.05% of apogee).
     """
     audit_file = next((p for p in (os.path.join(HERE, "motor_performance_audit_results.json"), os.path.join(HERE, "outputs", "reports", "motor_performance_audit_results.json"), os.path.join(HERE, "outputs", "data", "motor_performance_audit_results.json")) if os.path.exists(p)), os.path.join(HERE, "outputs", "reports", "motor_performance_audit_results.json"))
-    with open(audit_file, "r") as f:
+    with open(audit_file) as f:
         res = json.load(f)
 
     mc = res["mass_conservation"]
@@ -788,7 +799,7 @@ def test_effective_trajectory_isp_and_sizing_identity():
     and proves that the 1.3937 ratio is an analytical identity by definition.
     """
     audit_file = next((p for p in (os.path.join(HERE, "motor_performance_audit_results.json"), os.path.join(HERE, "outputs", "reports", "motor_performance_audit_results.json"), os.path.join(HERE, "outputs", "data", "motor_performance_audit_results.json")) if os.path.exists(p)), os.path.join(HERE, "outputs", "reports", "motor_performance_audit_results.json"))
-    with open(audit_file, "r") as f:
+    with open(audit_file) as f:
         res = json.load(f)
 
     recon = res["sizing_vs_delivered_reconciliation"]
@@ -844,7 +855,7 @@ def test_actuator_electrical_power_synchronized_time_history():
     5. Vendor hardware ratings classified as INCONCLUSIVE.
     """
     study_file = next((p for p in (os.path.join(HERE, "actuator_performance_study_results.json"), os.path.join(HERE, "outputs", "reports", "actuator_performance_study_results.json"), os.path.join(HERE, "outputs", "data", "actuator_performance_study_results.json")) if os.path.exists(p)), os.path.join(HERE, "outputs", "reports", "actuator_performance_study_results.json"))
-    with open(study_file, "r") as f:
+    with open(study_file) as f:
         study = json.load(f)
 
     scenarios = study["scenario_results"]
@@ -929,7 +940,7 @@ def test_trajectory_comparison_reconciliation_and_unit_integrity(matrix_data):
         "AR75_FINAL_CONSOLIDATED_SIMULATION_REPORT.md"
     )
     if os.path.exists(report_path):
-        with open(report_path, "r", encoding="utf-8") as f:
+        with open(report_path, encoding="utf-8") as f:
             content = f.read()
 
         # Strict checks against stale values and unit typo in Section 6 comparison table
@@ -1018,7 +1029,7 @@ def test_motor_mass_balance_and_refinement_convergence():
     if not os.path.exists(audit_json):
         res = mmbda.run_mass_inventory_and_balance_audit()
     else:
-        with open(audit_json, "r") as f:
+        with open(audit_json) as f:
             res = json.load(f)
 
     inv = res["initial_mass_inventory"]
@@ -1228,9 +1239,9 @@ def test_seal_leakage_path_count_and_physical_interfaces():
     5. The leakage model's 6-path calculation is an intentional 2x conservative upper bound.
     6. Both the 6-path model and 3-interface model achieve SF_leak >> 2.00.
     """
+    import advanced_3d_thermal_and_sealing_rigor as atsr
     import primary_mission_config as pmc
     import sliding_petal_sealing_system as spss
-    import advanced_3d_thermal_and_sealing_rigor as atsr
 
     stroke = pmc.SLANT_STROKE_M  # 0.294167 m
 
@@ -1270,8 +1281,8 @@ def test_mass_sweep_traceability_and_evidence_engine_binding():
        trace directly to the 24-component catalog in primary_mission_config.py.
     5. Nonlinear mass-sweep results confirm the break-even mechanism mass of 7.760 kg.
     """
-    import primary_mission_config as pmc
     import nozzle_sim_21_v4_evidence as ns
+    import primary_mission_config as pmc
 
     # 1. Authoritative config binding in nozzle_sim_21_v4_evidence
     assert hasattr(ns, "pmc"), "Evidence engine must have pmc reference"
@@ -1301,7 +1312,7 @@ def test_mass_sweep_traceability_and_evidence_engine_binding():
     assert math.isclose(m_con, 18.799, abs_tol=1e-3)
 
     # 4. Mechanism mass audit results break-even verification
-    with open(next((p for p in (os.path.join(HERE, "mechanism_mass_audit_results.json"), os.path.join(HERE, "outputs", "reports", "mechanism_mass_audit_results.json"), os.path.join(HERE, "outputs", "data", "mechanism_mass_audit_results.json")) if os.path.exists(p)), os.path.join(HERE, "outputs", "reports", "mechanism_mass_audit_results.json")), "r") as f:
+    with open(next((p for p in (os.path.join(HERE, "mechanism_mass_audit_results.json"), os.path.join(HERE, "outputs", "reports", "mechanism_mass_audit_results.json"), os.path.join(HERE, "outputs", "data", "mechanism_mass_audit_results.json")) if os.path.exists(p)), os.path.join(HERE, "outputs", "reports", "mechanism_mass_audit_results.json"))) as f:
         audit_res = json.load(f)
 
     assert "break_even" in audit_res
@@ -1369,7 +1380,7 @@ def test_propulsion_reference_comparison_and_validation_boundaries():
 
     # 2. Audit file inspection
     audit_file = next((p for p in (os.path.join(HERE, "motor_performance_audit_results.json"), os.path.join(HERE, "outputs", "reports", "motor_performance_audit_results.json"), os.path.join(HERE, "outputs", "data", "motor_performance_audit_results.json")) if os.path.exists(p)), os.path.join(HERE, "outputs", "reports", "motor_performance_audit_results.json"))
-    with open(audit_file, "r") as f:
+    with open(audit_file) as f:
         audit = json.load(f)
 
     recon = audit["sizing_vs_delivered_reconciliation"]

@@ -27,6 +27,10 @@ ui = [
     "streamlit>=1.57",
     "plotly>=6.0",
 ]
+ml = [
+    "scikit-learn>=1.4",
+    "joblib>=1.3",
+]
 
 [project.scripts]
 adaptive-nozzle = "adaptive_nozzle.__main__:main"
@@ -52,46 +56,34 @@ target-version = "py310"
 extend-exclude = ["archive", "scratch", "outputs"]
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I"]
+select = ["E", "F", "W", "I", "B", "UP015", "UP017", "UP034", "UP037"]
 ignore = ["E501"]
 
+[tool.ruff.lint.isort]
+known-first-party = ["adaptive_nozzle", "primary_mission_config", "nozzle_sim_21_v4_evidence"]
+
 [tool.ruff.lint.per-file-ignores]
+# Strangler-Fig facades and package barrels intentionally re-export downstream APIs.
+"primary_mission_config.py" = ["E402", "F401", "F403"]
+"nozzle_sim_21_v4_evidence.py" = ["E402", "F401", "I001"]
+"src/adaptive_nozzle/config/__init__.py" = ["F401", "F403"]
+"src/adaptive_nozzle/physics/__init__.py" = ["F401", "F403"]
+# Root scripts that prepend repo/src to sys.path before imports.
 "streamlit_app.py" = ["E402"]
-"nozzle_sim_21_v4_evidence.py" = ["E402", "F401", "F403", "F822", "I001", "W293"]
-"actuator_feasibility.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
-"actuator_kinematics_model.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
-"actuator_model_rework.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
-"actuator_performance_scenarios.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
-"adaptive_feasibility_gate.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
-"advanced_*.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
-"altitude_*.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
-"asymmetric_*.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
-"comprehensive_*.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
-"controller_*.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
-"corrected_*.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
-"experimental_*.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
-"flight_*.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
-"full_burn_*.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
-"lock_probe.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
-"maxq_*.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
-"mechanical_*.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
-"motor_*.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
-"performance_*.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
-"petal_*.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
-"primary_mission_config.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
-"run_*.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
-"sliding_*.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
-"thermal_*.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
-"vehicle_*.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
-"vv_uq_*.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
-"src/adaptive_nozzle/config/**" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
-"src/adaptive_nozzle/physics/**" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
-"src/adaptive_nozzle/reporting/**" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
-"src/adaptive_nozzle/simulation/**" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
-"src/adaptive_nozzle/subsystems/**" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
-"src/adaptive_nozzle/verification/**" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
-"src/adaptive_nozzle/mission_runner.py" = ["E401", "E402", "E701", "E702", "E731", "E741", "F401", "F403", "F541", "F841", "I001", "W293"]
-"tests/**" = ["E401", "E402", "E702", "E712", "E731", "E741", "F401", "F841", "I001", "W293"]
+"actuator_model_rework.py" = ["E402"]
+"comprehensive_vv_audit.py" = ["E402"]
+"corrected_comparison.py" = ["E402"]
+"flight_performance_reconciliation.py" = ["E402"]
+"full_burn_thermal_protection.py" = ["E402"]
+"motor_balance.py" = ["E402"]
+# Core packages whose runtime pre-import guards set MPLBACKEND, warning filters, or pmc fallback.
+"src/adaptive_nozzle/mission_runner.py" = ["E402"]
+"src/adaptive_nozzle/reporting/**" = ["E402"]
+"src/adaptive_nozzle/simulation/**" = ["E402"]
+"src/adaptive_nozzle/subsystems/hardware_and_presets.py" = ["E402"]
+"src/adaptive_nozzle/verification/**" = ["E402"]
+# Test suites prepend repo/src to sys.path before importing local modules.
+"tests/**" = ["E402"]
 
 [tool.mypy]
 python_version = "3.10"
@@ -99,48 +91,5 @@ follow_imports = "silent"
 ignore_missing_imports = true
 warn_unused_ignores = true
 warn_redundant_casts = true
-check_untyped_defs = false
-exclude = "^(archive|scratch|outputs)/"
-
-[[tool.mypy.overrides]]
-module = [
-    "adaptive_nozzle.config.*",
-    "adaptive_nozzle.physics.*",
-    "adaptive_nozzle.reporting.*",
-    "adaptive_nozzle.simulation.*",
-    "adaptive_nozzle.subsystems.*",
-    "adaptive_nozzle.verification.*",
-    "adaptive_nozzle.mission_runner",
-    "actuator_feasibility",
-    "actuator_kinematics_model",
-    "actuator_model_rework",
-    "actuator_performance_scenarios",
-    "adaptive_feasibility_gate",
-    "advanced_3d_thermal_and_sealing_rigor",
-    "altitude_compensation_physical_solutions",
-    "asymmetric_fault_and_envelope_model",
-    "comprehensive_vv_audit",
-    "controller_aerodynamics_audit",
-    "corrected_comparison",
-    "experimental_validation_plan",
-    "flight_performance_reconciliation",
-    "full_burn_thermal_protection",
-    "lock_probe",
-    "maxq_protection_controller",
-    "mechanical_supplier_and_structural_rigor",
-    "motor_balance",
-    "motor_mass_balance_and_depletion_audit",
-    "motor_performance_audit",
-    "nozzle_sim_21_v4_evidence",
-    "performance_comparison",
-    "petal_rail_structural_analysis",
-    "primary_mission_config",
-    "run_maxq_mass_matrix",
-    "sliding_petal_mass_model",
-    "sliding_petal_sealing_system",
-    "thermal_seal_feasibility",
-    "thermal_structural_convergence",
-    "vehicle_scaling_and_architectural_study",
-    "vv_uq_credibility",
-]
-ignore_errors = true
+check_untyped_defs = true
+exclude = "^(archive|scratch|outputs|\\.venv|build|dist)/"

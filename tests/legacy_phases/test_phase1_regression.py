@@ -8,7 +8,6 @@ import json
 import math
 import os
 import sys
-import numpy as np
 
 HERE = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 if HERE not in sys.path:
@@ -59,15 +58,17 @@ def test_order_independence_seed_and_derived():
 def test_explicit_parameterization():
     """Verify that motorGrainCount parameter directly pins the grain count without side effects."""
     p = ns.resolve_design_point(dict(ns.SEA_LEVEL_75KM_PRESET))
-    
+
     # Test pinning N=5
-    p5 = dict(p); p5["motorGrainCount"] = 5
+    p5 = dict(p)
+    p5["motorGrainCount"] = 5
     ns.configure_motor_model(p5)
     d5 = ns.bates_design(616749.44 / (230.0 * ns.G0), 53.0738)
     assert d5["N"] == 5, f"Expected 5 grains, got {d5['N']}"
 
     # Test pinning N=7
-    p7 = dict(p); p7["motorGrainCount"] = 7
+    p7 = dict(p)
+    p7["motorGrainCount"] = 7
     ns.configure_motor_model(p7)
     d7 = ns.bates_design(622406.8 / (230.0 * ns.G0), 53.544)
     assert d7["N"] == 7, f"Expected 7 grains, got {d7['N']}"
@@ -97,7 +98,7 @@ def test_comparison_with_pre_phase1_baseline():
     if not os.path.exists(base_file):
         print("SKIP: motor_baseline_pre_phase1.json not found")
         return
-    with open(base_file, "r") as f:
+    with open(base_file) as f:
         base = json.load(f)
 
     p = ns.resolve_design_point(dict(ns.SEA_LEVEL_75KM_PRESET))
@@ -115,7 +116,8 @@ def test_comparison_with_pre_phase1_baseline():
     assert math.isclose(tc_unpinned["mOutRawKg"], b_unpinned["mOutRawKg"], rel_tol=1e-12)
 
     # Check pinned 7
-    p7 = dict(p); p7["motorGrainCount"] = 7
+    p7 = dict(p)
+    p7["motorGrainCount"] = 7
     ns.configure_motor_model(p7)
     d7 = ns.bates_design(622406.8 / (230.0 * ns.G0), 53.544)
     tc7 = ns.build_thrust_curve(622406.8, 53.544)
@@ -128,7 +130,8 @@ def test_comparison_with_pre_phase1_baseline():
     assert math.isclose(tc7["mOutRawKg"], b7["mOutRawKg"], rel_tol=1e-12)
 
     # Check pinned 5
-    p5 = dict(p); p5["motorGrainCount"] = 5
+    p5 = dict(p)
+    p5["motorGrainCount"] = 5
     ns.configure_motor_model(p5)
     d5 = ns.bates_design(616749.44 / (230.0 * ns.G0), 53.0738)
     tc5 = ns.build_thrust_curve(616749.44, 53.0738)

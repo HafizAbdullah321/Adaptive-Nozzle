@@ -6,7 +6,11 @@ Design requirements:
   3. Physical meaning documented; factors are independent and multiplicative.
   4. configure_motor_model() accepts the public parameter names; MOTOR_MODEL stores the internal names.
 """
-import sys, os, json, math
+import json
+import math
+import os
+import sys
+
 _ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 sys.path.insert(0, _ROOT)
 import nozzle_sim_21_v4_evidence as ns
@@ -67,7 +71,8 @@ def test_phase2_motor_losses():
     # ─── T2: Divergence loss applied exactly once ────────────────────────────────
     print("\nT2: nozzleDivergenceLoss applied exactly once")
     for eta in (1.0, 0.98, 0.95, 0.90):
-        p2 = dict(p); p2["nozzleDivergenceLoss"] = eta
+        p2 = dict(p)
+        p2["nozzleDivergenceLoss"] = eta
         ns.configure_motor_model(p2)
         tc2 = ns.build_thrust_curve(p["impulse"], p["burnTime"])
         ratio = tc2["Fref"] / F_ref_default
@@ -84,7 +89,8 @@ def test_phase2_motor_losses():
     print("\nT3: twoPhaseFlowLoss applied exactly once")
     ns.configure_motor_model(p)          # reset
     for eta in (1.0, 0.97, 0.93):
-        p3 = dict(p); p3["twoPhaseFlowLoss"] = eta
+        p3 = dict(p)
+        p3["twoPhaseFlowLoss"] = eta
         ns.configure_motor_model(p3)
         tc3 = ns.build_thrust_curve(p["impulse"], p["burnTime"])
         ratio = tc3["Fref"] / F_ref_default
@@ -97,7 +103,8 @@ def test_phase2_motor_losses():
     print("\nT4: combustionEfficiency applied exactly once")
     ns.configure_motor_model(p)          # reset
     for eta in (1.0, 0.96, 0.90):
-        p4 = dict(p); p4["combustionEfficiency"] = eta
+        p4 = dict(p)
+        p4["combustionEfficiency"] = eta
         ns.configure_motor_model(p4)
         tc4 = ns.build_thrust_curve(p["impulse"], p["burnTime"])
         ratio = tc4["Fref"] / F_ref_default

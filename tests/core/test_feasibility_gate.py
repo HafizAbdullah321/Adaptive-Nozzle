@@ -1,8 +1,13 @@
 """Tests for adaptive_feasibility_gate.py. The synthetic tests need nothing else; the simulator tests need RocketCEA and the captured run
 (mech_capture.json / mech_capture.npz written by capture_mech.py). Run: python -m pytest test_feasibility_gate.py -q"""
-import copy, importlib.util, json, os, sys
+import importlib.util
+import json
+import os
+import sys
+
 import numpy as np
 import pytest
+
 import adaptive_feasibility_gate as g
 
 HERE = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -106,13 +111,21 @@ except Exception:
 @pytest.mark.skipif(not HAVE, reason="NOT VERIFIED: External benchmark trace (mech_capture.json / mech_capture.npz) not in repository")
 def test_real_run_reproduces_the_traced_findings():
     spec = importlib.util.spec_from_file_location("ns", os.path.join(HERE, "nozzle_sim_21_v4_evidence.py"))
-    ns = importlib.util.module_from_spec(spec); sys.modules["ns"] = ns; spec.loader.exec_module(ns)
-    p = ns.resolve_design_point(dict(ns.SEA_LEVEL_75KM_PRESET)); p["motorGrainCount"] = 5
-    p.update(burnTime=53.0737768837782, impulse=616749.4404538547); ns.configure_nozzle_models(p)
-    z = np.load(next((p for p in (os.path.join(HERE, "mech_capture.npz"), os.path.join(HERE, "outputs", "reports", "mech_capture.npz"), os.path.join(HERE, "outputs", "data", "mech_capture.npz")) if os.path.exists(p)), os.path.join(HERE, "outputs", "reports", "mech_capture.npz"))); j = json.load(open(next((p for p in (os.path.join(HERE, "mech_capture.json"), os.path.join(HERE, "outputs", "reports", "mech_capture.json"), os.path.join(HERE, "outputs", "data", "mech_capture.json")) if os.path.exists(p)), os.path.join(HERE, "outputs", "reports", "mech_capture.json"))))
+    assert spec is not None and spec.loader is not None
+    ns = importlib.util.module_from_spec(spec)
+    sys.modules["ns"] = ns
+    spec.loader.exec_module(ns)
+    p = ns.resolve_design_point(dict(ns.SEA_LEVEL_75KM_PRESET))
+    p["motorGrainCount"] = 5
+    p.update(burnTime=53.0737768837782, impulse=616749.4404538547)
+    ns.configure_nozzle_models(p)
+    z = np.load(next((p for p in (os.path.join(HERE, "mech_capture.npz"), os.path.join(HERE, "outputs", "reports", "mech_capture.npz"), os.path.join(HERE, "outputs", "data", "mech_capture.npz")) if os.path.exists(p)), os.path.join(HERE, "outputs", "reports", "mech_capture.npz")))
+    with open(next((p for p in (os.path.join(HERE, "mech_capture.json"), os.path.join(HERE, "outputs", "reports", "mech_capture.json"), os.path.join(HERE, "outputs", "data", "mech_capture.json")) if os.path.exists(p)), os.path.join(HERE, "outputs", "reports", "mech_capture.json"))) as _fj:
+        j = json.load(_fj)
     fa = {k: v for k, v in j["flightActuator"].items() if not (isinstance(v, dict) and "shape" in v)}
     fa.update(insertTorqueNm=z["torque"], availableTorqueNm=z["avail"], requiredPowerW=z["power"], requiredCurrentA=z["current"])
-    hm = dict(j["hardwareModel"]); hm["flightActuator"] = fa
+    hm = dict(j["hardwareModel"])
+    hm["flightActuator"] = fa
     res = {"hardwareModel": hm, "dataset": {"adaptiveActuatorRate": z["rate"], "adaptiveAreaRatio": z["ar"]}}
     rep = g.evaluate_feasibility_gate(res, p, ns)
     assert rep["overall"] == g.FAIL

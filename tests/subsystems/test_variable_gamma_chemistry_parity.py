@@ -16,10 +16,11 @@ Golden Rules Enforced:
 """
 
 import math
+
 import numpy as np
-import pytest
-import primary_mission_config as pmc
+
 import nozzle_sim_21_v4_evidence as sim
+import primary_mission_config as pmc
 
 
 def test_nasa_sp273_thermo_constants_and_physics():

@@ -17,14 +17,16 @@ Governing physical models:
 """
 
 import math
+
 import numpy as np
+
 import nozzle_sim_21_v4_evidence as ns
 
 
 def compute_aerothermal_heat_flux(Pc_Pa: float, Tc_K: float, gamma: float, gas_const: float,
                                   AR: float, At_m2: float, recovery_factor: float = 0.89) -> dict:
     """Compute local isentropic gas state, convective heat transfer coefficient, and heat flux.
-    
+
     Includes convective heat transfer and 18% aluminum particulate radiation.
     """
     # Authoritative isentropic exit Mach number from nozzle_sim
@@ -36,30 +38,30 @@ def compute_aerothermal_heat_flux(Pc_Pa: float, Tc_K: float, gamma: float, gas_c
     p = Pc_Pa * pr
     rho = p / (gas_const * Ts)
     u = M * math.sqrt(gamma * gas_const * Ts)
-    
+
     # Adiabatic wall (recovery) temperature
     Taw = Ts + recovery_factor * (Tc_K - Ts)
-    
+
     # CEA-consistent transport properties for aluminized APCP exhaust
     mu = 8.5e-5 * ((Ts / 2000.0) ** 0.68)   # Pa*s
     Pr = 0.72
     Cp = (gamma * gas_const) / (gamma - 1.0) # J/(kg*K)
     k_gas = (mu * Cp) / Pr                   # W/(m*K)
-    
+
     # Local diameter
     Ae = AR * At_m2
     D = 2.0 * math.sqrt(Ae / math.pi)
-    
+
     # Reynolds number and convective heat transfer coeff (Dittus-Boelter)
     Re = (rho * u * D) / max(mu, 1e-12)
     Nu = 0.023 * (Re ** 0.8) * (Pr ** 0.4)
     h_conv = Nu * k_gas / max(D, 1e-6)
-    
+
     # Radiative heat flux from condensed Al2O3 particles
     sigma_SB = 5.670374e-8
     eps_cloud = 0.18
     q_rad = eps_cloud * sigma_SB * (Ts ** 4)
-    
+
     q_cold = h_conv * max(Taw - 300.0, 0.0) + q_rad
     q_hot_1500 = h_conv * max(Taw - 1500.0, 0.0) + q_rad
 
@@ -85,17 +87,17 @@ def evaluate_thermal_protection(Q_integrated_MJ_m2: float, skirtArealDensity_kg_
                                 cp_ablator_J_kgK: float = 1500.0,
                                 T_allowable_bondline_K: float = 550.0) -> dict:
     """Evaluate carbon-phenolic ablator survival, recession, and bondline temperature.
-    
+
     Solves 1D transient conduction using the implicit Robin convective solver from mech_thermal_seal.py.
     """
     m_req_areal = Q_integrated_MJ_m2 / H_eff_MJ_kg
     m_alloc_areal = float(skirtArealDensity_kg_m2)
     ablator_margin = m_alloc_areal / max(m_req_areal, 1e-12)
-    
+
     t_init = m_alloc_areal / rho_ablator_kg_m3          # initial thickness (m)
     t_recession = m_req_areal / rho_ablator_kg_m3       # surface recession (m)
     t_residual = max(0.0, t_init - t_recession)         # residual char/virgin thickness (m)
-    
+
     # 1D Transient implicit conduction through the carbon-phenolic layer
     # Using the implicit convective Robin boundary condition from mech_thermal_seal.py
     if t_residual <= 0.0005:
@@ -108,11 +110,11 @@ def evaluate_thermal_protection(Q_integrated_MJ_m2: float, skirtArealDensity_kg_
         dtt = 0.05
         steps = int(burn_time_s / dtt)
         lam = alpha_diff * dtt / (dx * dx)
-        
+
         # Convective heat transfer coefficient and recovery temperature at mid-station
         h_mid = 834.2    # W/(m^2*K) median from CEA trajectory integration
         Taw_mid = 3600.0 # K median recovery temperature
-        
+
         T = np.full(N, 300.0)
         A = np.zeros((N, N))
         for j in range(N):
@@ -164,7 +166,7 @@ def evaluate_seal_leakage_and_ingestion(stroke_m: float,
                                         max_allowable_leak_fraction: float = 0.001) -> dict: # 0.1% max leak
     """Evaluate compressible hot-gas leakage through the 6 sliding petal seams by stroke integration."""
     total_seam_length_m = 6.0 * stroke_m
-    
+
     # Integrate along the seam length (from root x=0 to tip x=stroke)
     N_pts = 41
     xs = np.linspace(0.0, stroke_m, N_pts)
@@ -187,7 +189,7 @@ def evaluate_seal_leakage_and_ingestion(stroke_m: float,
             G_flux[j] = 0.0
 
     # Total leak rate across all 6 seams
-    int_G = float(np.trapezoid(G_flux, xs)) if hasattr(np, "trapezoid") else float(np.trapz(G_flux, xs))
+    int_G = float(np.trapezoid(G_flux, xs))
     mdot_leak_kg_s = 6.0 * seal_gap_m * int_G
     leak_fraction = mdot_leak_kg_s / max(motor_mdot_kg_s, 1e-9)
     leak_margin = max_allowable_leak_fraction / max(leak_fraction, 1e-12)
@@ -436,14 +438,14 @@ def run_comprehensive_thermal_seal_assessment(params: dict, AR0: float, ARmax: f
         Q_mid_MJ_m2 = 193.41  # MJ/m^2 (from CEA trajectory integration)
         skirt_areal_density = float(params.get("skirtArealDensity", 20.5))
         tps = evaluate_thermal_protection(Q_mid_MJ_m2, skirt_areal_density, burn_time_s=burn_time)
-    
+
     # Seal Leakage & Hot-Gas Ingestion
     p_root = aero_root["static_pressure_Pa"]
     p_tip = aero_tip["static_pressure_Pa"]
     p_ambient = 101325.0 * 0.15 # typical ambient pressure during primary expansion
     Ts_root = aero_root["static_temp_K"]
     Ts_tip = aero_tip["static_temp_K"]
-    
+
     impulse = float(params.get("impulse", 622406.8))
     isp = float(params.get("isp", 230.0))
     mdot_motor = impulse / (burn_time * isp * ns.G0)
@@ -465,7 +467,7 @@ def run_comprehensive_thermal_seal_assessment(params: dict, AR0: float, ARmax: f
     )
     seal["seal_architecture"] = seal_arch
     seal["discharge_coeff"] = seal_cd
-    
+
     # Thermomechanical Clearances
     clearance = evaluate_thermomechanical_clearance(width, stroke)
 

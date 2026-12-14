@@ -15,7 +15,9 @@ Covers:
 """
 
 import math
+
 import pytest
+
 import flight_performance_reconciliation as fpr
 import primary_mission_config as pmc
 
@@ -73,7 +75,6 @@ def test_ar75_aerodynamic_parity_performance():
     assert res["aerodynamic_parity_pass"] is True
 
     cases = res["cases"]
-    c_a = cases["case_a_fixed_15"]
     c_c75_eq = cases["case_c_fixed_75_equal_mass"]
     c_b75 = cases["case_b_adaptive_75"]
 

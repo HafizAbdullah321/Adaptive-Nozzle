@@ -72,17 +72,11 @@ def load_authoritative_cache() -> Dict[str, Any]:
         "credibility": _read_json("vv_uq_credibility_report.json"),
         "fault_envelope": _read_json("outputs/reports/fault_and_envelope_upgrade_report.json"),
         "vv_audit": _read_json("outputs/reports/comprehensive_vv_audit_results.json"),
-        "mech_audit": _read_json("outputs/reports/mechanism_mass_audit_results.json"),
         "mech_rigor": _read_json("outputs/reports/mechanical_rigor_results.json"),
         "thermal_rigor": _read_json("outputs/reports/thermal_sealing_rigor_results.json"),
         "alt_solutions": _read_json("outputs/reports/altitude_compensation_physical_solutions_results.json"),
         "vehicle_scaling": _read_json("outputs/reports/vehicle_scaling_and_architectural_results.json"),
-        "flight_reconcile": _read_json("outputs/reports/flight_reconciliation_cache.json"),
-        "maxq_study": _read_json("outputs/reports/maxq_protection_study_results.json"),
-        "maxq_matrix": _read_json("outputs/reports/maxq_mass_matrix_results.json"),
-        "actuator_study": _read_json("outputs/reports/actuator_performance_study_results.json"),
         "motor_balance": _read_json("outputs/reports/motor_mass_balance_audit_results.json"),
-        "motor_perf": _read_json("outputs/reports/motor_performance_audit_results.json"),
         "mass_sweep_nl": _read_json("outputs/reports/nonlinear_mass_sweep_results.json"),
         "burn_df": _read_csv("outputs/data/stage_sep_mission_burn_phase_timeseries.csv"),
         "adaptive_flight_df": _read_csv("outputs/data/stage_sep_mission_adaptive_full_flight.csv"),
@@ -137,6 +131,7 @@ def build_custom_params(
     base["AR0"] = float(ar0)
     base["ARmax"] = float(max(ar_max, ar0 + 0.5))
     base["dryMass"] = float(base["dryMass"]) + float(payload_ballast_kg)
+    base["payloadBallastKg"] = float(payload_ballast_kg)
     base["fixedContourType"] = contour_type
     base["adaptiveContourType"] = contour_type
     base["applyTwoPhaseLoss"] = bool(enable_two_phase)
@@ -531,23 +526,54 @@ def compute_region_breakdown(active: Dict[str, Any], params: Optional[dict] = No
     }
 
 
+def _resolve_radial_flex_gammas(
+    resolved: dict,
+    pc_now: float,
+    ar_now: float,
+    ar_hinge: float,
+) -> Tuple[float, float, str]:
+    """Resolve effective exit & hinge specific-heat ratios via CEA thermo or params fallback."""
+    from adaptive_nozzle.simulation import thermo_and_flow_core as thermo_core
+
+    thermo_mode = str(resolved.get("thermoModel", "cea")).lower().strip()
+    if thermo_mode != "frozen" or "flowChemistryModel" in resolved:
+        with solver_session_guard():
+            if thermo_core.THERMO is None:
+                thermo_core.configure_thermo(resolved)
+            table = thermo_core.THERMO
+            if table is not None:
+                return (
+                    float(table.gamma(pc_now, ar_now)),
+                    float(table.gamma(pc_now, ar_hinge)),
+                    f"CEA ({table.flow_model})",
+                )
+    g_frozen = float(cast(float, resolved.get("gamma", 1.19)))
+    return g_frozen, g_frozen, "Frozen params['gamma']"
+
+
 def compute_radial_flex_mechanics(
     burn_df: Optional[pd.DataFrame],
     params: Optional[dict] = None,
     deploy_fraction: float = 1.0,
 ) -> Dict[str, Any]:
     """Compute hinged 3-petal + 3-V-wedge radial-flex kinematics, hinge moments, seal drag, and flexseal margins."""
+    from adaptive_nozzle.cad.radial_blueprint_plotter import _THROAT_OR_MM
     from adaptive_nozzle.simulation.thermo_and_flow_core import isentropic_pressure_ratio, solve_exit_mach
 
     f = min(max(float(deploy_fraction), 0.0), 1.0)
+    stowed_spec = build_radial_nozzle_cad_spec(0.0)
+    deployed_spec = build_radial_nozzle_cad_spec(1.0)
     rf_spec = build_radial_nozzle_cad_spec(f)
-    r_stowed_m = 0.074
-    r_deployed_m = 0.162
-    r_hinge_m = 0.027
-    l_petal_m = 0.148
-    pivot_radius_m = 0.204
-    gamma_val = 1.21
-    pc_nom = float(cast(float, (params or AUTHORITATIVE_MISSION_PRESET).get("Pc", 4.0e6)))
+
+    r_throat_m = rf_spec.r_throat_mm / 1000.0
+    r_stowed_m = stowed_spec.r_tip_exit_mm / 1000.0
+    r_deployed_m = deployed_spec.r_tip_exit_mm / 1000.0
+    r_hinge_m = rf_spec.r_core_exit_mm / 1000.0
+    l_petal_m = rf_spec.petal_axial_length_mm / 1000.0
+    pivot_radius_m = rf_spec.belt_span_radius_mm / 1000.0
+
+    resolved = dict(params or AUTHORITATIVE_MISSION_PRESET)
+    pc_nom = float(cast(float, resolved.get("Pc", 4.0e6)))
     pa_local = 101325.0
     if burn_df is not None and not burn_df.empty and "chamberPressure" in burn_df and "atmosphericPressureBurn" in burn_df:
         idx = min(max(int(round(f * (len(burn_df) - 1))), 0), len(burn_df) - 1)
@@ -559,9 +585,13 @@ def compute_radial_flex_mechanics(
 
     r_exit_m = rf_spec.r_tip_exit_mm / 1000.0
     ar_now = float(rf_spec.ar_max)
-    m_exit = float(solve_exit_mach(ar_now, gamma_val))
-    pe_now = float(pc_now * isentropic_pressure_ratio(m_exit, gamma_val))
-    p_wall_avg = 0.25 * (pc_now * isentropic_pressure_ratio(float(solve_exit_mach((r_hinge_m / 0.013) ** 2, gamma_val)), gamma_val) + pe_now)
+    ar_hinge = (r_hinge_m / r_throat_m) ** 2
+    gamma_exit, gamma_hinge, gamma_source = _resolve_radial_flex_gammas(resolved, pc_now, ar_now, ar_hinge)
+
+    m_exit = float(solve_exit_mach(ar_now, gamma_exit))
+    pe_now = float(pc_now * isentropic_pressure_ratio(m_exit, gamma_exit))
+    p_wall_hinge = pc_now * isentropic_pressure_ratio(float(solve_exit_mach(ar_hinge, gamma_hinge)), gamma_hinge)
+    p_wall_avg = 0.25 * (p_wall_hinge + pe_now)
 
     s_frust = math.hypot(l_petal_m, max(r_exit_m - r_hinge_m, 0.0))
     petal_area_one = (math.pi * (r_hinge_m + r_exit_m) * s_frust) / 3.0
@@ -580,14 +610,25 @@ def compute_radial_flex_mechanics(
     flexseal_shear_mpa = (hinge_torque_flexseal_nm / 0.00018) / 1e6 + abs(f_aero_petal_n) / 0.0014 / 1e6
     flexseal_sf = 18.0 / max(flexseal_shear_mpa, 0.01)
 
+    stowed_od_mm = 2.0 * (stowed_spec.r_tip_exit_mm + stowed_spec.cc_shell_thick_mm)
+    deployed_od_mm = 2.0 * (deployed_spec.r_tip_exit_mm + deployed_spec.cc_shell_thick_mm)
+    ar_stowed = (r_stowed_m / r_throat_m) ** 2
+    ar_deployed = (r_deployed_m / r_throat_m) ** 2
+
     return {
         "deploy_fraction": f,
         "bell_ar_now": ar_now,
-        "ar_stowed": round((r_stowed_m / 0.013) ** 2, 2),
-        "ar_deployed": round((r_deployed_m / 0.013) ** 2, 2),
+        "ar_stowed": round(ar_stowed, 2),
+        "ar_deployed": round(ar_deployed, 2),
+        "r_throat_mm": round(rf_spec.r_throat_mm, 2),
+        "throat_od_mm": round(2.0 * _THROAT_OR_MM, 1),
+        "stowed_od_mm": round(stowed_od_mm, 1),
+        "deployed_od_mm": round(deployed_od_mm, 1),
         "exit_od_mm": round(2.0 * (rf_spec.r_tip_exit_mm + rf_spec.cc_shell_thick_mm), 1),
         "pivot_angle_deg": round(math.degrees(max(pivot_angle_rad, 0.0)), 2),
         "exit_mach": round(m_exit, 3),
+        "gamma_used": round(gamma_exit, 4),
+        "gamma_source": gamma_source,
         "exit_pressure_kpa": round(pe_now / 1000.0, 2),
         "ambient_pressure_kpa": round(pa_local / 1000.0, 3),
         "aero_load_per_petal_n": round(f_aero_petal_n, 1),
@@ -599,6 +640,7 @@ def compute_radial_flex_mechanics(
         "cr72889_flexseal_sf": round(flexseal_sf, 2),
         "steinetz_rope_temp_drop_k": 820.0,
         "pitch_circle_mm": round(2.0 * pivot_radius_m * 1000.0, 1),
+        "architecture_scope": "Subscale CAD concept demonstrator (Ø26.0 mm throat, AR 32.4->155.3); flight AR75 baseline uses Ø31.9 mm / AR 15.13->75.0",
     }
 
 
@@ -637,3 +679,124 @@ def evaluate_solid_motor_suite(
         "erosive_augmentation_pct": (delta_r_hi / r0_base) * 100.0,
         "ablative_liner_loss_kg": abl_loss,
     }
+
+
+@st.cache_resource(show_spinner=False)
+def _load_surrogate_bundle_cached(mtime_ns: int):
+    """Load or train conformal surrogate bundle keyed by bundle/dataset mtime."""
+    _ = mtime_ns
+    from adaptive_nozzle.ml import load_or_train_surrogate
+
+    return load_or_train_surrogate()
+
+
+def get_cached_ml_surrogate() -> Optional[Dict[str, Any]]:
+    """Return loaded surrogate bundle metadata & object if prebuilt CSV/bundle exists."""
+    from adaptive_nozzle.ml import DEFAULT_BUNDLE_PATH, DEFAULT_DATASET_PATH
+
+    if not DEFAULT_BUNDLE_PATH.exists() and not DEFAULT_DATASET_PATH.exists():
+        return None
+    stamp = max(
+        DEFAULT_BUNDLE_PATH.stat().st_mtime_ns if DEFAULT_BUNDLE_PATH.exists() else 0,
+        DEFAULT_DATASET_PATH.stat().st_mtime_ns if DEFAULT_DATASET_PATH.exists() else 0,
+    )
+    bundle = _load_surrogate_bundle_cached(stamp)
+    return {"bundle": bundle, "report": bundle.eval_report}
+
+
+def predict_ml_surrogate_point(
+    at_cm2: float,
+    ar0: float,
+    ar_max: float,
+    ballast_kg: float,
+    tau_ms: float,
+    model_name: Optional[str] = None,
+) -> Optional[Dict[str, Any]]:
+    """Run sub-millisecond surrogate inference with convex-hull OOD guard & 90% conformal CI."""
+    loaded = get_cached_ml_surrogate()
+    if loaded is None:
+        return None
+    from adaptive_nozzle.ml import predict_with_conformal_guard
+
+    pred = predict_with_conformal_guard(
+        loaded["bundle"],
+        at_cm2=float(at_cm2),
+        ar0=float(ar0),
+        ar_max=float(ar_max),
+        ballast_kg=float(ballast_kg),
+        tau_ms=float(tau_ms),
+        model_name=model_name,
+    )
+    return {
+        "fixed_apogee_km": pred.fixed_apogee_km,
+        "adaptive_apogee_km": pred.adaptive_apogee_km,
+        "gain_pct": pred.gain_pct,
+        "gain_lo_pct": pred.gain_lo_pct,
+        "gain_hi_pct": pred.gain_hi_pct,
+        "adaptive_lo_km": pred.adaptive_lo_km,
+        "adaptive_hi_km": pred.adaptive_hi_km,
+        "hw_limited_pct": pred.hw_limited_pct,
+        "phys_armax": pred.phys_armax,
+        "ood_status": pred.ood_status,
+        "ood_symbol": pred.ood_symbol,
+        "ood_message": pred.ood_message,
+        "model_used": pred.model_used,
+        "inference_ms": pred.inference_ms,
+        "report": loaded["report"],
+    }
+
+
+def verify_surrogate_point_exact(
+    at_cm2: float,
+    ar0: float,
+    ar_max: float,
+    ballast_kg: float,
+    tau_ms: float,
+) -> Dict[str, Any]:
+    """Cross-check any ML surrogate candidate using the untouched 1-DOF Picard solver."""
+    from adaptive_nozzle.ml import evaluate_design_point_with_physics
+
+    return evaluate_design_point_with_physics(
+        at_cm2=float(at_cm2),
+        ar0=float(ar0),
+        ar_max=float(ar_max),
+        ballast_kg=float(ballast_kg),
+        tau_ms=float(tau_ms),
+        lock_ctx=solver_session_guard,
+    )
+
+
+def compute_break_even_mechanism_mass_kg(
+    cache: Optional[Dict[str, Any]] = None,
+    base_mech_kg: float = 4.320,
+) -> float:
+    """Estimate calibrated 6-DOF break-even mechanism mass from payload-ballast sweep data."""
+    report = (cache or {}).get("fault_envelope")
+    if not isinstance(report, dict) or not report:
+        fault_path = ROOT_DIR / "outputs" / "reports" / "fault_and_envelope_upgrade_report.json"
+        if fault_path.exists():
+            try:
+                report = json.loads(fault_path.read_text(encoding="utf-8"))
+            except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+                report = {}
+        else:
+            report = {}
+
+    fixed_km = float((report.get("stuck_petal_faults") or {}).get("fixed_baseline_apogee_km", 0.0) or 0.0)
+    sweep = (report.get("ussa76_ceiling_envelope") or {}).get("payload_ballast_sweep") or []
+    if fixed_km > 0.0 and len(sweep) >= 2:
+        p0, p1 = sweep[0], sweep[-1]
+        b0 = float(p0.get("added_payload_ballast_kg", 0.0))
+        b1 = float(p1.get("added_payload_ballast_kg", 0.0))
+        g0 = float(p0.get("nominal_calibrated_apogee_km", 0.0)) - fixed_km
+        g1 = float(p1.get("nominal_calibrated_apogee_km", 0.0)) - fixed_km
+        if b1 > b0 and g0 > g1:
+            slope = (g0 - g1) / (b1 - b0)
+            return round(float(base_mech_kg) + b0 + g0 / slope, 2)
+
+    nl_sweep = (cache or {}).get("mass_sweep_nl")
+    if isinstance(nl_sweep, dict):
+        be = (nl_sweep.get("provenance") or {}).get("break_even_mass_kg")
+        if be is not None and float(be) > 0.0:
+            return round(float(be), 2)
+    return 7.47

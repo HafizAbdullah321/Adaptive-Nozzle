@@ -4,16 +4,14 @@ Automated regression suite verifying the advanced mechanical feasibility (suppli
 and 2D/3D aerothermal sealing rigor models.
 """
 
-import math
 import os
-import json
+
 import pytest
-import numpy as np
 
 HERE = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 
-import mechanical_supplier_and_structural_rigor as mssr
 import advanced_3d_thermal_and_sealing_rigor as atsr
+import mechanical_supplier_and_structural_rigor as mssr
 
 
 def test_motor_winding_vacuum_thermal_derating():
@@ -193,7 +191,7 @@ def test_aerothermal_mesh_and_timestep_convergence_study():
 
     levels = res["mesh_levels_evaluated"]
     assert len(levels) == 4
-    temps = [l["peak_bondline_temp_C"] for l in levels]
+    temps = [lvl["peak_bondline_temp_C"] for lvl in levels]
 
     # Monotonic convergence: 74.44 -> 66.33 -> 62.67 -> 60.64
     for i in range(len(temps) - 1):
@@ -220,7 +218,7 @@ def test_aerothermal_and_sealing_parametric_sensitivity_suite():
 
     # Check seal precompression sensitivity
     comp = res["seal_precompression_sensitivity"]
-    for c_key, c_val in comp.items():
+    for _c_key, c_val in comp.items():
         assert c_val["containment_margin"] >= 14.0
         assert c_val["status"] == "PASS"
 

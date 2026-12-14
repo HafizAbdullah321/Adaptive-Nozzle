@@ -2,21 +2,18 @@
 from __future__ import annotations
 
 import warnings
+
 warnings.filterwarnings("ignore", category=RuntimeWarning, module="rocketpy")
 
 import math
 import os
-import sys
-import random
-import csv as csv_module
-from dataclasses import dataclass
-from numbers import Real
-from typing import Optional
+from typing import Any, Optional, Union
 
 os.environ.setdefault("MPLBACKEND", "Agg")
 
 import numpy as np
 
+pmc: Any
 try:
     import primary_mission_config as pmc
 except ImportError:
@@ -40,8 +37,6 @@ from adaptive_nozzle.simulation.thermo_and_flow_core import (
     solve_exit_mach,
 )
 
-
-
 # =============================================================================
 # SECTION 2 -- GOVERNING ADAPTIVE-NOZZLE AREA LAW + ACTUATOR DYNAMICS
 # (Section 2's law was replaced: ideal-isentropic Pe=Pa targeting, clamped to
@@ -52,7 +47,7 @@ from adaptive_nozzle.simulation.thermo_and_flow_core import (
 PA_PC_RATIO_MIN = 1.01  # numerical safety clamp: Pc/Pa must exceed this to keep M_ideal real/finite
 
 
-def calculate_pe_pa_target_area(Pa_arr, Pc_arr, At: float, gamma: float):
+def calculate_pe_pa_target_area(Pa_arr, Pc_arr, At: Union[float, np.ndarray], gamma: float):
     """
     THE governing law: continuously target perfect expansion (Pe = Pa).
 
@@ -270,10 +265,7 @@ def compute_seam_leakage_flow(stroke_m: float, p_root: float, p_tip: float, p_am
         else:
             G_flux[j] = 0.0
 
-    if hasattr(np, "trapezoid"):
-        int_G = float(np.trapezoid(G_flux, xs))
-    else:
-        int_G = float(np.trapz(G_flux, xs))
+    int_G = float(np.trapezoid(G_flux, xs))
 
     mdot_leak_kg_s = seam_count * seal_gap_m * int_G
     return {
@@ -284,7 +276,7 @@ def compute_seam_leakage_flow(stroke_m: float, p_root: float, p_tip: float, p_am
     }
 
 
-_NOZZLE_MODEL_DEFAULTS = {"separation": "schmucker", "separation_thrust_cap": "physical", "cf": 0.003, "half_angle_deg": 15.0, "friction_cap": 0.05,
+_NOZZLE_MODEL_DEFAULTS: dict[str, Any] = {"separation": "schmucker", "separation_thrust_cap": "physical", "cf": 0.003, "half_angle_deg": 15.0, "friction_cap": 0.05,
                           "control_law": "net_thrust", "control_margin_pa": 0.0,
                           "cf_model": "van_driest2", "wall_temp_k": 1200.0, "roughness_m": 1.0e-5,
                           "bl_runup_radii": 4.0, "recovery": 0.9, "visc_exp": 0.7,
@@ -311,7 +303,7 @@ _NOZZLE_MODEL_DEFAULTS = {"separation": "schmucker", "separation_thrust_cap": "p
                           "AR0": 15.125,
                           "sync_drive_architecture": "distributed_three_motor",
                           "thermal_protection_mode": "carbon_phenolic_ablative"}
-NOZZLE_MODEL = dict(_NOZZLE_MODEL_DEFAULTS)
+NOZZLE_MODEL: dict[str, Any] = dict(_NOZZLE_MODEL_DEFAULTS)
 _KEYMAP = {"separationModel": "separation", "separationThrustCap": "separation_thrust_cap", "nozzleSkinFrictionCf": "cf", "skirtHalfAngleDeg": "half_angle_deg",
            "frictionMaxFraction": "friction_cap", "controlLaw": "control_law", "controlDeployMarginPa": "control_margin_pa",
            "nozzleCfModel": "cf_model", "nozzleWallTempK": "wall_temp_k", "nozzleWallRoughnessM": "roughness_m",
@@ -351,7 +343,8 @@ _KEYMAP = {"separationModel": "separation", "separationThrustCap": "separation_t
 def configure_nozzle_models(params: dict) -> None:
     configure_thermo(params)            # v12: pre-computed CEA grid (built once per process, cached on disk)
     configure_motor_model(params)       # v11: the motor description travels with the same params dict
-    NOZZLE_MODEL.clear(); NOZZLE_MODEL.update(_NOZZLE_MODEL_DEFAULTS)
+    NOZZLE_MODEL.clear()
+    NOZZLE_MODEL.update(_NOZZLE_MODEL_DEFAULTS)
     for pk, mk in _KEYMAP.items():
         if params.get(pk) is not None:
             NOZZLE_MODEL[mk] = params[pk]
@@ -545,11 +538,12 @@ def _vd_friction_tables(At: float):
             g, R, mu_c = _thermo_core.THERMO.gamma(Pc, ar), _thermo_core.THERMO.R(Pc, ar), _thermo_core.THERMO.mu_chamber(Pc)
             Tc = _thermo_core.THERMO.Tc(Pc)
         else:
-            g = np.full_like(ar, MOTOR_MODEL["gamma"]); R = np.full_like(ar, MOTOR_MODEL["gasConst"])
+            g = np.full_like(ar, MOTOR_MODEL["gamma"])
+            R = np.full_like(ar, MOTOR_MODEL["gasConst"])
             Tc, mu_c = MOTOR_MODEL["Tc"], _MU_FROZEN
-        M = np.array([1.0 if a <= 1.0 + 1e-9 else solve_exit_mach(a, gj) for a, gj in zip(ar, g)])
-        pr = np.array([isentropic_pressure_ratio(m_, gj) for m_, gj in zip(M, g)])
-        Tr = np.array([isentropic_temperature_ratio(m_, gj) for m_, gj in zip(M, g)])
+        M = np.array([1.0 if a <= 1.0 + 1e-9 else solve_exit_mach(a, gj) for a, gj in zip(ar, g, strict=True)])
+        pr = np.array([isentropic_pressure_ratio(m_, gj) for m_, gj in zip(M, g, strict=True)])
+        Tr = np.array([isentropic_temperature_ratio(m_, gj) for m_, gj in zip(M, g, strict=True)])
         Te = Tc * Tr
         p_st = Pc * pr
         rho = p_st / (R * Te)
@@ -600,7 +594,7 @@ def nozzle_friction_force(Pc: float, At: float, AR_eff: float, gamma: float) -> 
     return float(k * Pc * At * np.interp(AR_eff, ar, G))
 
 
-def compute_variable_nozzle_state(mdot, Pa, Ae, At: float, Pc, Tc: float, R: float, gamma: float,
+def compute_variable_nozzle_state(mdot, Pa, Ae, At: Union[float, np.ndarray], Pc, Tc: float, R: float, gamma: float,
                                   divergence_factor: Optional[float] = None):
     """Ae(t)/At -> Me(t) -> Pe(t), Ve(t), momentum/pressure/total thrust.
 
@@ -633,23 +627,40 @@ def compute_variable_nozzle_state(mdot, Pa, Ae, At: float, Pc, Tc: float, R: flo
     Pc = np.asarray(Pc, dtype=np.float64)
     n = len(mdot)
     sep_model = NOZZLE_MODEL["separation"]
-    AR = np.zeros(n); Me = np.zeros(n); Pe = np.zeros(n); Ve = np.zeros(n)
-    momentum_thrust = np.zeros(n); pressure_thrust = np.zeros(n); total_thrust = np.zeros(n)
-    friction_loss = np.zeros(n); separated = np.zeros(n, dtype=bool); AR_eff = np.zeros(n)
-    attached_net_thrust = np.zeros(n); separation_relief = np.zeros(n)
-    seal_leak_rate = np.zeros(n); seal_leak_fraction = np.zeros(n)
-    seal_efficiency = np.ones(n); core_mass_flow = np.zeros(n)
+    AR = np.zeros(n)
+    Me = np.zeros(n)
+    Pe = np.zeros(n)
+    Ve = np.zeros(n)
+    momentum_thrust = np.zeros(n)
+    pressure_thrust = np.zeros(n)
+    total_thrust = np.zeros(n)
+    friction_loss = np.zeros(n)
+    separated = np.zeros(n, dtype=bool)
+    AR_eff = np.zeros(n)
+    attached_net_thrust = np.zeros(n)
+    separation_relief = np.zeros(n)
+    seal_leak_rate = np.zeros(n)
+    seal_leak_fraction = np.zeros(n)
+    seal_efficiency = np.ones(n)
+    core_mass_flow = np.zeros(n)
 
     enable_bl_disp = bool(NOZZLE_MODEL.get("enable_bl_displacement", False))
     bl_ct = float(NOZZLE_MODEL.get("bl_displacement_throat_factor", getattr(pmc, "BL_DISPLACEMENT_THROAT_FACTOR", 0.006)))
     bl_ce = float(NOZZLE_MODEL.get("bl_displacement_coeff", getattr(pmc, "BL_DISPLACEMENT_COEFF", 0.012)))
     bl_exp = float(NOZZLE_MODEL.get("bl_displacement_exponent", getattr(pmc, "BL_DISPLACEMENT_EXIT_EXPONENT", 0.25)))
-    ar_aero_arr = np.zeros(n); eta_bl_arr = np.ones(n)
-    delta_star_t_arr = np.zeros(n); delta_star_e_arr = np.zeros(n)
-    at_eff_arr = np.zeros(n); ae_eff_arr = np.zeros(n)
-    gamma_step_arr = np.zeros(n); R_step_arr = np.zeros(n)
-    two_phase_eff_arr = np.ones(n); d43_arr = np.zeros(n); u_p_ratio_arr = np.ones(n)
-    side_force_arr = np.zeros(n); side_moment_arr = np.zeros(n)
+    ar_aero_arr = np.zeros(n)
+    eta_bl_arr = np.ones(n)
+    delta_star_t_arr = np.zeros(n)
+    delta_star_e_arr = np.zeros(n)
+    at_eff_arr = np.zeros(n)
+    ae_eff_arr = np.zeros(n)
+    gamma_step_arr = np.zeros(n)
+    R_step_arr = np.zeros(n)
+    two_phase_eff_arr = np.ones(n)
+    d43_arr = np.zeros(n)
+    u_p_ratio_arr = np.ones(n)
+    side_force_arr = np.zeros(n)
+    side_moment_arr = np.zeros(n)
 
     At_arr = np.asarray(At, dtype=np.float64)
     if At_arr.ndim == 0:
@@ -741,7 +752,7 @@ def compute_variable_nozzle_state(mdot, Pa, Ae, At: float, Pc, Tc: float, R: flo
         lambda_div = float(divergence_factor if divergence_factor is not None else NOZZLE_MODEL.get("ve_eff", 1.0))
         if NOZZLE_MODEL.get("apply_two_phase_loss", False):
             if NOZZLE_MODEL.get("enable_dynamic_two_phase", False):
-                if divergence_factor is not None and divergence_factor > 0.985:
+                if divergence_factor is not None and 0.985 < divergence_factor < 0.9999:
                     alpha_eff_deg = math.degrees(math.acos(max(min(2.0 * divergence_factor - 1.0, 1.0), -1.0)))
                 else:
                     alpha_eff_deg = alpha_deg
@@ -850,7 +861,7 @@ def compute_variable_nozzle_state(mdot, Pa, Ae, At: float, Pc, Tc: float, R: flo
             re_i = math.sqrt(Ae[i] / math.pi)
             rt_i = math.sqrt(at_i / math.pi)
             pe_pa_i = Pe[i] / max(Pa[i], 1e-9)
-            contour_type_i = "rao" if (divergence_factor is not None and divergence_factor > 0.985) else "conical"
+            contour_type_i = "rao" if (divergence_factor is not None and 0.985 < divergence_factor < 0.9999) else "conical"
             side_k = float(NOZZLE_MODEL.get("side_load_coeff", getattr(pmc, "DEFAULT_SIDE_LOAD_COEFFICIENT", 0.025)))
             diag_side = pmc.compute_separation_side_load(
                 total_thrust[i], pe_pa_i, thr_i, True,
@@ -894,7 +905,7 @@ def compute_variable_nozzle_state(mdot, Pa, Ae, At: float, Pc, Tc: float, R: flo
             "peakSideMomentNm": float(np.max(side_moment_arr)) if len(side_moment_arr) else 0.0}
 
 
-def compute_nozzle_thrust(mdot, Pa, Ae, At: float, Pc, Tc: float, R: float, gamma: float,
+def compute_nozzle_thrust(mdot, Pa, Ae, At: Union[float, np.ndarray], Pc, Tc: float, R: float, gamma: float,
                           divergence_factor: Optional[float] = None):
     state = compute_variable_nozzle_state(mdot, Pa, Ae, At, Pc, Tc, R, gamma, divergence_factor=divergence_factor)
     mdot = np.asarray(mdot, dtype=np.float64)
@@ -971,7 +982,7 @@ def lookahead_deadweight_margin(t_arr, vel_arr, alt_arr, elevation: float, At: f
     return raw_margin
 
 
-def calculate_net_thrust_target_area(Pa_arr, Pc_arr, At: float, gamma: float,
+def calculate_net_thrust_target_area(Pa_arr, Pc_arr, At: Union[float, np.ndarray], gamma: float,
                                      t_arr=None, vel_arr=None, alt_arr=None, elevation: float = 0.0):
     """Friction-aware, acceleration-maximizing target area. With mass flow, chamber pressure, vehicle mass and
     drag fixed, vehicle acceleration is maximised by maximising NET axial thrust F(Ae). For isentropic flow the
@@ -996,7 +1007,8 @@ def calculate_net_thrust_target_area(Pa_arr, Pc_arr, At: float, gamma: float,
     isentropic_pressure_ratio) are unchanged; only this per-timestep threshold gains the extra term."""
     from scipy.optimize import brentq
     base = calculate_pe_pa_target_area(Pa_arr, Pc_arr, At, gamma)
-    Pa_arr = np.asarray(Pa_arr, dtype=np.float64); Pc_arr = np.asarray(Pc_arr, dtype=np.float64)
+    Pa_arr = np.asarray(Pa_arr, dtype=np.float64)
+    Pc_arr = np.asarray(Pc_arr, dtype=np.float64)
     At_arr = np.asarray(At, dtype=np.float64)
     if At_arr.ndim == 0:
         At_arr = np.full(len(Pa_arr), float(At), dtype=np.float64)
@@ -1013,7 +1025,8 @@ def calculate_net_thrust_target_area(Pa_arr, Pc_arr, At: float, gamma: float,
                   if use_lookahead else np.zeros_like(Pa_arr))
     if not use_vd and k <= 0.0 and lam <= 0.0 and not np.any(lambda_look > 0.0):
         return base
-    ideal_area = base["idealArea"].copy(); ideal_mach = base["idealMach"].copy()
+    ideal_area = base["idealArea"].copy()
+    ideal_mach = base["idealMach"].copy()
     for i in range(len(Pa_arr)):
         if base["ratioClamped"][i]:
             continue                                   # choked-flow floor already applied: nothing to optimise
@@ -1023,13 +1036,21 @@ def calculate_net_thrust_target_area(Pa_arr, Pc_arr, At: float, gamma: float,
         if use_vd:                                      # v14: the ONLY change to this law: k is fed the local dynamic Cf
             k = float(nozzle_local_cf(pc, base["idealArea"][i] / at_i, at_i)) * cot_a
         lam_i = lam + float(lambda_look[i])              # v16: instantaneous margin + lookahead dead-weight margin
-        g = lambda M: pc * isentropic_pressure_ratio(M, gamma_i) * (1.0 - 0.5 * k * gamma_i * M * M) - (pa + lam_i)
-        if g(1.0) <= 0.0:
+        def _marginal_return(
+            M: float,
+            _pc: float = pc,
+            _gi: float = gamma_i,
+            _k: float = k,
+            _pa: float = pa,
+            _lam: float = lam_i,
+        ) -> float:
+            return _pc * isentropic_pressure_ratio(M, _gi) * (1.0 - 0.5 * _k * _gi * M * M) - (_pa + _lam)
+        if _marginal_return(1.0) <= 0.0:
             m_star = 1.0                               # marginal return at the throat already <= cost
-        elif g(m_pa) >= 0.0:
+        elif _marginal_return(m_pa) >= 0.0:
             m_star = m_pa
         else:
-            m_star = brentq(g, 1.0, m_pa, xtol=1e-10)
+            m_star = brentq(_marginal_return, 1.0, m_pa, xtol=1e-10)
         ideal_mach[i] = m_star
         ideal_area[i] = at_i * area_mach_relation(m_star, gamma_i)
 
@@ -1043,7 +1064,7 @@ def calculate_net_thrust_target_area(Pa_arr, Pc_arr, At: float, gamma: float,
 
     return {"idealArea": ideal_area, "idealMach": ideal_mach, "ratioClamped": base["ratioClamped"]}
 
-def calculate_target_area_for_control_law(Pa_arr, Pc_arr, At: float, gamma: float,
+def calculate_target_area_for_control_law(Pa_arr, Pc_arr, At: Union[float, np.ndarray], gamma: float,
                                           t_arr=None, vel_arr=None, alt_arr=None, elevation: float = 0.0):
     """Dispatcher used by the adaptive Picard loop. 'pressure_match' = the original Pe = Pa law. The lookahead
     arguments are forwarded to the net_thrust law only; pressure_match ignores them (unchanged, still exactly

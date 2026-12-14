@@ -93,7 +93,9 @@ def test_sqlite_run_store_crud_and_security(tmp_path):
 
     assert set_run_pinned(rid, True, db_path=db_p, runs_dir=runs_d) is True
     assert rename_run(rid, "Renamed Custom", db_path=db_p, runs_dir=runs_d) is True
-    assert load_saved_run(rid, db_path=db_p, runs_dir=runs_d)["label"] == "Renamed Custom"
+    renamed = load_saved_run(rid, db_path=db_p, runs_dir=runs_d)
+    assert renamed is not None
+    assert renamed["label"] == "Renamed Custom"
 
     stats = get_store_stats(db_path=db_p, runs_dir=runs_d)
     assert stats["total_runs"] == 2

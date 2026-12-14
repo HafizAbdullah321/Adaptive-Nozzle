@@ -8,10 +8,10 @@ for the 3 failed pathways:
 4. Single-Stroke Extendable Exit Cone (EEC) Interstage Packaging (Pathway 3)
 """
 
-import os
-import math
 import json
-from typing import Dict, Any, Tuple
+import math
+import os
+from typing import Any, Dict, Tuple
 
 # Physical & Atmospheric Constants
 G0 = 9.80665
@@ -34,7 +34,7 @@ def us_standard_atmosphere(alt_m: float) -> Tuple[float, float, float]:
     else:
         T = 270.65
         P = 79.78 * math.exp(-G0 * (alt_m - 50000.0) / (R_AIR * T))
-        
+
     T_eff = max(T, 100.0)
     rho = P / (R_AIR * T_eff)
     a = math.sqrt(GAMMA_AIR * R_AIR * T_eff)
@@ -62,14 +62,14 @@ def simulate_1dof_trajectory(
 ) -> Dict[str, float]:
     """1DOF trajectory integration until apogee."""
     area = math.pi * (airframe_dia_m / 2.0) ** 2
-    
+
     t = 0.0
     alt = 0.0
     vel = 0.0
     m = glom_kg
     max_q = 0.0
     v_burnout = 0.0
-    
+
     while True:
         g = G0 * (R_EARTH_M / (R_EARTH_M + alt)) ** 2
         P, rho, a = us_standard_atmosphere(alt)
@@ -77,32 +77,32 @@ def simulate_1dof_trajectory(
         q = 0.5 * rho * (vel ** 2)
         if q > max_q:
             max_q = q
-            
+
         cd = drag_coefficient(mach)
         drag = q * cd * area
-        
+
         if t < burn_time_s:
             thrust, mdot = thrust_fn(t, alt, vel, P)
         else:
             if v_burnout == 0.0:
                 v_burnout = vel
             thrust, mdot = 0.0, 0.0
-            
+
         accel = (thrust - drag) / m - g
         vel += accel * dt
         alt += vel * dt
         m -= mdot * dt
         t += dt
-        
+
         if m < m_dry_kg:
             m = m_dry_kg
-            
+
         if vel <= 0.0 and t > burn_time_s:
             break
-            
+
         if alt < -10.0:
             break
-            
+
     return {
         "apogee_km": alt / 1000.0,
         "burnout_vel_m_s": v_burnout,
@@ -125,7 +125,7 @@ def evaluate_dual_bell_solution() -> Dict[str, Any]:
     m_prop = 243.14805986921
     dia = 0.35
     tb = 47.3897
-    
+
     # Baseline fixed nozzle (AR = 15.125)
     def fixed_thrust(t, alt, vel, Pa):
         Isp_sl = 245.8
@@ -133,14 +133,14 @@ def evaluate_dual_bell_solution() -> Dict[str, Any]:
         Isp = max(Isp_sl, Isp_vac - (Isp_vac - Isp_sl) * (Pa / P_SL_PA))
         mdot = m_prop / tb
         return mdot * Isp * G0, mdot
-        
+
     res_fixed = simulate_1dof_trajectory(glom_base, m_dry_core, m_prop, dia, tb, fixed_thrust)
-    
+
     # Dual-Bell nozzle (Static skirt = 1.85 kg)
     m_skirt = 1.850
     m_dry_db = m_dry_core + m_skirt
     glom_db = glom_base + m_skirt
-    
+
     def dual_bell_thrust(t, alt, vel, Pa):
         if Pa >= 12000.0:
             # Sea-level mode: flow cleanly separated at inflection point AR=15.125
@@ -153,11 +153,11 @@ def evaluate_dual_bell_solution() -> Dict[str, Any]:
             Isp = Isp_vac_50 - (Isp_vac_50 - 240.0) * (Pa / P_SL_PA)
         mdot = m_prop / tb
         return mdot * Isp * G0, mdot
-        
+
     res_db = simulate_1dof_trajectory(glom_db, m_dry_db, m_prop, dia, tb, dual_bell_thrust)
-    
+
     net_apogee_gain = res_db["apogee_km"] - res_fixed["apogee_km"]
-    
+
     return {
         "architecture": "Dual-Bell Fluidic Altitude-Compensating Nozzle",
         "moving_parts": 0,
@@ -187,20 +187,20 @@ def evaluate_pneumatic_sleeve_solution() -> Dict[str, Any]:
     m_prop = 243.14805986921
     dia = 0.35
     tb = 47.3897
-    
+
     m_mech_pneumatic = 5.100  # kg
     m_dry_pn = m_dry_core + m_mech_pneumatic
     glom_pn = glom_base + m_mech_pneumatic
-    
+
     def fixed_thrust(t, alt, vel, Pa):
         Isp_sl = 245.8
         Isp_vac = 284.3
         Isp = max(Isp_sl, Isp_vac - (Isp_vac - Isp_sl) * (Pa / P_SL_PA))
         mdot = m_prop / tb
         return mdot * Isp * G0, mdot
-        
+
     res_fixed = simulate_1dof_trajectory(glom_base, m_dry_core, m_prop, dia, tb, fixed_thrust)
-    
+
     # Pneumatic deployment triggered after Max-Q at t = 20 s over 2.0 seconds to AR=45
     def pneumatic_thrust(t, alt, vel, Pa):
         if t < 20.0:
@@ -215,10 +215,10 @@ def evaluate_pneumatic_sleeve_solution() -> Dict[str, Any]:
             Isp = Isp_vac - (Isp_vac - 240.0) * (Pa / P_SL_PA)
         mdot = m_prop / tb
         return mdot * Isp * G0, mdot
-        
+
     res_pn = simulate_1dof_trajectory(glom_pn, m_dry_pn, m_prop, dia, tb, pneumatic_thrust)
     net_gain = res_pn["apogee_km"] - res_fixed["apogee_km"]
-    
+
     return {
         "architecture": "Annular Pneumatic Chamber-Bleed Translating Sleeve",
         "actuator_type": "Hot gas chamber tap-off pneumatic cylinder",
@@ -245,7 +245,7 @@ def evaluate_liquid_booster_scaling_solution() -> Dict[str, Any]:
     m_prop = 13200.0
     dia = 1.80
     tb = 120.0
-    
+
     # Fixed baseline (AR = 16): Isp_sl = 270.0 s, Isp_vac = 302.0 s
     def fixed_thrust(t, alt, vel, Pa):
         Isp_sl = 270.0
@@ -253,14 +253,14 @@ def evaluate_liquid_booster_scaling_solution() -> Dict[str, Any]:
         Isp = max(Isp_sl, Isp_vac - (Isp_vac - Isp_sl) * (Pa / P_SL_PA))
         mdot = m_prop / tb
         return mdot * Isp * G0, mdot
-        
+
     res_fixed = simulate_1dof_trajectory(glom, m_dry_core, m_prop, dia, tb, fixed_thrust)
-    
+
     # Altitude-compensated nozzle (AR 16 -> 40, m_skirt = 65 kg)
     m_skirt = 65.0
     m_dry_adapt = m_dry_core + m_skirt
     glom_adapt = glom + m_skirt
-    
+
     def liquid_adaptive_thrust(t, alt, vel, Pa):
         if t < 35.0:
             Isp_sl = 270.0
@@ -271,13 +271,13 @@ def evaluate_liquid_booster_scaling_solution() -> Dict[str, Any]:
             Isp = Isp_vac - (Isp_vac - 260.0) * (Pa / P_SL_PA)
         mdot = m_prop / tb
         return mdot * Isp * G0, mdot
-        
+
     res_adapt = simulate_1dof_trajectory(glom_adapt, m_dry_adapt, m_prop, dia, tb, liquid_adaptive_thrust)
     delta_apogee = res_adapt["apogee_km"] - res_fixed["apogee_km"]
     delta_vel = res_adapt["burnout_vel_m_s"] - res_fixed["burnout_vel_m_s"]
-    
+
     payload_gain_kg = delta_vel * 1.25
-    
+
     return {
         "architecture": "First-Stage Liquid Ascent Booster Altitude Compensation",
         "glom_kg": glom,
@@ -305,7 +305,7 @@ def evaluate_upper_stage_eec_solution() -> Dict[str, Any]:
     interstage_mass_saved_kg = 72.0
     eec_deployer_mass_kg = 18.0
     net_dry_mass_saved_kg = interstage_mass_saved_kg - eec_deployer_mass_kg
-    
+
     return {
         "architecture": "Single-Stroke Extendable Exit Cone (RL10B-2 Heritage)",
         "deployment_mode": "Single-stroke pre-ignition vacuum deployment",
@@ -324,7 +324,7 @@ def run_all_solutions() -> Dict[str, Any]:
     sol2 = evaluate_pneumatic_sleeve_solution()
     sol3 = evaluate_liquid_booster_scaling_solution()
     sol4 = evaluate_upper_stage_eec_solution()
-    
+
     results = {
         "title": "AR75 Altitude Compensation Physically Grounded Solutions",
         "solution_1_dual_bell": sol1,
@@ -332,7 +332,7 @@ def run_all_solutions() -> Dict[str, Any]:
         "solution_3_liquid_booster_scaling": sol3,
         "solution_4_upper_stage_eec": sol4
     }
-    
+
     out_path = os.path.join(os.path.dirname(__file__), "altitude_compensation_physical_solutions_results.json")
     with open(out_path, "w") as f:
         json.dump(results, f, indent=2)

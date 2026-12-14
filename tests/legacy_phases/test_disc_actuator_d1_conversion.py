@@ -16,12 +16,13 @@ Validates:
 """
 
 import math
+
 import numpy as np
 import pytest
-
-import primary_mission_config as pmc
-import nozzle_sim_21_v4_evidence as sim
 from test_phase1_remediation import get_base_params
+
+import nozzle_sim_21_v4_evidence as sim
+import primary_mission_config as pmc
 
 
 def test_actuator_d1_legacy_finding_preservation():

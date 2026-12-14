@@ -13,15 +13,14 @@ Verifies:
 import math
 import os
 import sys
-import pytest
-import numpy as np
 
 HERE = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 sys.path.insert(0, HERE)
 
-import primary_mission_config as pmc
-import nozzle_sim_21_v4_evidence as sim
 from test_phase1_remediation import get_base_params
+
+import nozzle_sim_21_v4_evidence as sim
+import primary_mission_config as pmc
 
 
 def test_positive_displacement_kinematic_rate():
@@ -84,8 +83,10 @@ def test_torque_and_power_scale_inversely_with_efficiency():
     eff1 = 0.85
     eff2 = 0.70
 
-    p1 = dict(params); p1["linkageEfficiency"] = eff1
-    p2 = dict(params); p2["linkageEfficiency"] = eff2
+    p1 = dict(params)
+    p1["linkageEfficiency"] = eff1
+    p2 = dict(params)
+    p2["linkageEfficiency"] = eff2
 
     hw1 = sim.compute_adaptive_hardware_model(p1, pmc.AR0_PRIMARY, pmc.ARMAX_PRIMARY)
     hw2 = sim.compute_adaptive_hardware_model(p2, pmc.AR0_PRIMARY, pmc.ARMAX_PRIMARY)

@@ -17,7 +17,7 @@ import math
 import pathlib
 import struct
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
@@ -505,7 +505,7 @@ def build_adaptive_rocket_cad_scene(
 
     # 3. Solid Motor BATES 6-Grain Stack (Z = +180 mm upwards)
     z_g = z_plenum_top
-    for g_idx in range(spec.grain_count):
+    for _g_idx in range(spec.grain_count):
         grain_rect = [
             (z_g, spec.grain_core_r_mm),
             (z_g + spec.grain_length_mm, spec.grain_core_r_mm),
@@ -594,7 +594,7 @@ def build_adaptive_rocket_cad_scene(
         p_sto = _petal_inner_profile(spec, stowed=True, n_pts=14)
         p_inner = [
             ((1.0 - f_dep) * zs + f_dep * zd, (1.0 - f_dep) * rs + f_dep * rd)
-            for (zs, rs), (zd, rd) in zip(p_sto, p_dep)
+            for (zs, rs), (zd, rd) in zip(p_sto, p_dep, strict=True)
         ]
     p_mid = [(z, r + spec.cc_shell_thick_mm) for z, r in reversed(p_inner)]
     p_outer = [(z, r + spec.cc_shell_thick_mm + spec.pyrogel_thick_mm + spec.ti_skin_thick_mm) for z, r in reversed(p_inner)]
@@ -1396,7 +1396,7 @@ def render_cad_engineering_views(scene: CadMeshScene, out_path: pathlib.Path) ->
 def export_all_cad_artifacts(
     params: Optional[dict] = None,
     root_dir: Optional[pathlib.Path] = None,
-) -> Dict[str, object]:
+) -> Dict[str, Any]:
     """Generate the complete AutoCAD DXF, ACIS 3DSOLID .scr, binary STL, and engineering views."""
     root = pathlib.Path(root_dir) if root_dir is not None else pathlib.Path(__file__).resolve().parents[3]
     cad_dir = root / "outputs" / "cad"

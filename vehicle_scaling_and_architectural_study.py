@@ -19,9 +19,9 @@ Authoritative physics:
 import json
 import math
 import os
-import numpy as np
-import primary_mission_config as pmc
+
 import nozzle_sim_21_v4_evidence as ns
+import primary_mission_config as pmc
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUTPUT_JSON = os.path.join(HERE, "vehicle_scaling_and_architectural_results.json")
@@ -67,7 +67,6 @@ def size_vehicle_scale_configuration(scale_name: str, glom_kg: float, thrust_vac
     # 3. Independent Bottom-Up Mechanism Subsystem Sizing
     # Scale factor relative to baseline scale (Scale 0: GLOM = 316.644 kg)
     scale_factor = glom_kg / 316.644389
-    linear_dim_factor = math.sqrt(scale_factor)  # r ~ scale^0.5
 
     # A. Petal Structural Shells (3 petals)
     # Baseline nominal: S-01 (1.920 kg) + S-02 (1.150 kg) + S-03..05 (0.670 kg) = 3.740 kg
@@ -155,7 +154,7 @@ def run_trajectory_for_scale(scale_cfg: dict) -> dict:
     2. Adaptive AR75 (Nominal mechanism mass)
     3. Equal-Mass Fixed Baseline (core dry mass + mechanism mass ballast)
     """
-    with open((os.path.join(HERE, "stage_sep_mission_provenance.json") if os.path.exists(os.path.join(HERE, "stage_sep_mission_provenance.json")) else os.path.join(HERE, "outputs", "reports", "stage_sep_mission_provenance.json"))) as f:
+    with open(os.path.join(HERE, "stage_sep_mission_provenance.json") if os.path.exists(os.path.join(HERE, "stage_sep_mission_provenance.json")) else os.path.join(HERE, "outputs", "reports", "stage_sep_mission_provenance.json")) as f:
         prov = json.load(f)
     base_p = dict(prov["params"])
 
@@ -173,7 +172,6 @@ def run_trajectory_for_scale(scale_cfg: dict) -> dict:
     p_fixed["actuatorMass"] = 0.0
     res_fixed = ns.compare_nozzles(p_fixed, max_iterations=2, force_1dof=True)
     h_fixed_km = float(res_fixed["fixed"]["apogee"]) / 1000.0
-    v_bo_fixed = float(res_fixed["fixed"]["maxVelocity"])
 
     # 2. Adaptive AR75 (with Nominal scaled mechanism mass)
     m_mech = scale_cfg["mechanism_subsystems"]["total_mechanism_mass_kg"]
@@ -184,7 +182,6 @@ def run_trajectory_for_scale(scale_cfg: dict) -> dict:
     p_adapt["actuatorMass"] = m_mech
     res_adapt = ns.compare_nozzles(p_adapt, max_iterations=2, force_1dof=True)
     h_adapt_km = float(res_adapt["adaptive"]["apogee"]) / 1000.0
-    v_bo_adapt = float(res_adapt["adaptive"]["maxVelocity"])
 
     # 3. Equal-Mass Fixed Baseline (Ballasted with mechanism mass)
     p_eq = dict(base_p)
@@ -243,13 +240,9 @@ def evaluate_upper_stage_architecture() -> dict:
     # Isp(AR = 150.00, vac) = 328.2 s
 
     # Compare:
-    # Option A: Fixed high-AR vacuum bell (AR = 80, mass = 6.5 kg)
-    # Option B: Adaptive sliding nozzle (AR = 15 -> 80, mass = 13.4 kg)
-    # Option C: Deployable Extendable Exit Cone (EEC, 2-position, RL10B-2 heritage, mass = 8.2 kg)
-
-    isp_fixed_80 = 318.6
-    isp_adaptive_avg = 308.2  # spends initial burn translating from 15 to 80
-    isp_eec = 318.6           # deployed prior to ignition in interstage
+    # Option A: Fixed high-AR vacuum bell (AR = 80, mass = 6.5 kg, vac Isp = 318.6 s)
+    # Option B: Adaptive sliding nozzle (AR = 15 -> 80, mass = 13.4 kg, avg vac Isp = 308.2 s)
+    # Option C: Deployable Extendable Exit Cone (EEC, 2-position, RL10B-2 heritage, mass = 8.2 kg, vac Isp = 318.6 s)
 
     return {
         "application": "Upper-Stage High-Altitude / Orbital Insertion",
@@ -299,16 +292,14 @@ def evaluate_jettison_architecture() -> dict:
     # Apogee altitude = z_bo + v_bo^2 / (2 * g_eff).
     # Jettisoning mass at burnout changes post-burnout dry mass, but does NOT change burnout velocity!
     # Therefore: Delta_h_post_burnout_jettison == 0.0 km!
-    # But carrying the 2.50 kg separation hardware during burn incurs a mass penalty:
-    delta_h_post_burnout_penalty = -2.50 * 16.671  # -41.68 km!
+    # But carrying the 2.50 kg separation hardware during burn incurs a -41.68 km mass penalty.
 
     # Case 2: Mid-Flight Jettisoning (at t = 25.0 s, post-expansion)
     # If petals are jettisoned at t = 25 s:
     # 1. Nozzle expansion drops back from AR=75 to AR=15 for remaining 22.4 s of burn!
     # 2. Vacuum Isp drops by 14 s (from 321 s to 307 s), losing 12.8 kN*s of impulse!
     # 3. Mass drops by 6.48 kg (translating assembly), saving ~ +35 m/s.
-    # Net trade: Impulse loss (-78 km apogee) exceeds mass reduction gain (+42 km apogee).
-    net_mid_flight_delta_km = -36.2  # net deficit
+    # Net trade: Impulse loss (-78 km apogee) exceeds mass reduction gain (+42 km apogee) -> -36.2 km net deficit.
 
     return {
         "jettison_study_title": "AR75 Nozzle Petal In-Flight & Post-Burnout Jettisoning Assessment",

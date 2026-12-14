@@ -2,21 +2,19 @@
 from __future__ import annotations
 
 import warnings
+
 warnings.filterwarnings("ignore", category=RuntimeWarning, module="rocketpy")
 
 import math
 import os
-import sys
-import random
-import csv as csv_module
-from dataclasses import dataclass
 from numbers import Real
-from typing import Optional
+from typing import Any, Optional, Union, cast
 
 os.environ.setdefault("MPLBACKEND", "Agg")
 
 import numpy as np
 
+pmc: Any
 try:
     import primary_mission_config as pmc
 except ImportError:
@@ -48,8 +46,6 @@ from adaptive_nozzle.simulation.thermo_and_flow_core import (
     schmucker_ratio,
 )
 
-
-
 # =============================================================================
 # SECTION 4 -- ROCKETPY TRAJECTORY ENGINE
 # Same approach as nozzle_sim_2.py Section 5 (real Environment + GenericMotor +
@@ -60,11 +56,11 @@ from adaptive_nozzle.simulation.thermo_and_flow_core import (
 
 try:
     from rocketpy import Environment as _RPEnvironment
+    from rocketpy import Flight as _RPFlight
     from rocketpy import Function as _RPFunction
     from rocketpy import GenericMotor as _RPGenericMotor
-    from rocketpy import SolidMotor as _RPSolidMotor
     from rocketpy import Rocket as _RPRocket
-    from rocketpy import Flight as _RPFlight
+    from rocketpy import SolidMotor as _RPSolidMotor
     ROCKETPY_AVAILABLE = True
     _ROCKETPY_IMPORT_ERROR = None
 except Exception as _e:  # pragma: no cover
@@ -164,8 +160,8 @@ def build_environment(params: dict):
                               np.arange(1_000_000.0, ATMOSPHERE_TABLE_TOP_M + 1.0, 10_000.0)])
     p_h, rho_h, _T_h = ussa76(heights)
     T_M = p_h / (rho_h * _R_AIR)
-    p_tab = [[float(h), float(pv)] for h, pv in zip(heights, p_h)]
-    T_tab = [[float(h), float(tv)] for h, tv in zip(heights, T_M)]
+    p_tab = [[float(h), float(pv)] for h, pv in zip(heights, p_h, strict=True)]
+    T_tab = [[float(h), float(tv)] for h, tv in zip(heights, T_M, strict=True)]
     env.set_atmospheric_model(type="custom_atmosphere", pressure=p_tab, temperature=T_tab,
                               wind_u=0.0, wind_v=0.0)
     return env
@@ -180,7 +176,7 @@ def _make_grain_mdot_motor_class(base):
     The thrust handed to RocketPy remains each nozzle's DELIVERED thrust."""
     from rocketpy.mathutils.function import funcify_method as _fm
 
-    class _GrainMdotMotor(base):
+    class _GrainMdotMotor(base):  # type: ignore[valid-type, misc]
         def __init__(self, *args, grain_mdot_t=None, grain_mdot=None, **kwargs):
             self._gm_t = np.asarray(grain_mdot_t, dtype=float)
             self._gm = np.maximum(np.asarray(grain_mdot, dtype=float), 0.0)
@@ -227,7 +223,7 @@ def build_rocketpy_rocket(params: dict, thrust_t, thrust_F, propellant_mass: flo
     else:
         effective_propellant_mdot = propellant_mdot
 
-    thrust_source = [[float(t), float(f)] for t, f in zip(thrust_t, thrust_F)]
+    thrust_source = [[float(t), float(f)] for t, f in zip(thrust_t, thrust_F, strict=True)]
     _MIN_F = 1e-4
     thrust_source = [[t, f if (math.isfinite(f) and f > 0.0) else _MIN_F] for t, f in thrust_source]
 
@@ -285,7 +281,7 @@ def build_rocketpy_rocket(params: dict, thrust_t, thrust_F, propellant_mass: flo
             f_peak_ = max(f for _, f in ts)
             knots_ = [0.0, 0.10, 0.20, 0.30, 0.85, 0.90, 1.0]
             f_shape_ = [0.0, 0.5, 1.0, 1.0, 1.0, 0.5, 0.0]
-            raw_ts_ = [[t0_ + r * (t1_ - t0_), f_peak_ * f] for r, f in zip(knots_, f_shape_)]
+            raw_ts_ = [[t0_ + r * (t1_ - t0_), f_peak_ * f] for r, f in zip(knots_, f_shape_, strict=True)]
             raw_imp_ = sum(0.5 * (raw_ts_[i][1] + raw_ts_[i - 1][1]) * (raw_ts_[i][0] - raw_ts_[i - 1][0])
                            for i in range(1, len(raw_ts_)))
             scale_ = total_imp_ / max(raw_imp_, 1e-9)
@@ -657,7 +653,7 @@ def _isa_pressure(h: float) -> float:
     return float(ussa76(h)[0])
 
 
-def calculate_mission_atmospheric_pressure(target_altitude_m: Real) -> dict:
+def calculate_mission_atmospheric_pressure(target_altitude_m: Union[float, Real]) -> dict:
     """Calculate the design-point ambient pressure at a target altitude.
 
     This is a design-layer lookup only; it does not create or modify a
@@ -667,15 +663,15 @@ def calculate_mission_atmospheric_pressure(target_altitude_m: Real) -> dict:
     """
     if isinstance(target_altitude_m, (bool, np.bool_)) or not isinstance(target_altitude_m, Real):
         raise TypeError("target_altitude_m must be a finite real number in metres")
-    target_altitude_m = float(target_altitude_m)
-    if not math.isfinite(target_altitude_m):
+    target_alt_f = float(target_altitude_m)
+    if not math.isfinite(target_alt_f):
         raise ValueError("target_altitude_m must be finite")
-    if target_altitude_m < 0.0:
+    if target_alt_f < 0.0:
         raise ValueError("target_altitude_m must be non-negative")
 
-    target_pressure_pa = float(ussa76(target_altitude_m)[0])
+    target_pressure_pa = float(ussa76(target_alt_f)[0])
     return {
-        "targetAltitudeM": target_altitude_m,
+        "targetAltitudeM": target_alt_f,
         "targetPressurePa": target_pressure_pa,
         "atmosphericModel": "USSA-76 PCHIP with exponential continuation above 1000 km",
         "calculationType": "design-point atmospheric pressure lookup",
@@ -835,9 +831,10 @@ def _ballistic_1dof(params: dict, thrust_t, thrust_F, propellant_mass: float, dr
         a     = (_thrust(t) - F_d) / _mass(t) - _grav(h_abs)
         return [v, a]
 
-    def _apogee_event(t, y):        # terminal: vertical speed crosses zero going down, after burnout
-        return y[1] if t > burn_time else 1.0
-    _apogee_event.terminal, _apogee_event.direction = True, -1
+    def _apogee_event(t: float, y: Any) -> float:        # terminal: vertical speed crosses zero going down, after burnout
+        return float(y[1]) if t > burn_time else 1.0
+    cast(Any, _apogee_event).terminal = True
+    cast(Any, _apogee_event).direction = -1
 
     max_time = burn_time + 5000.0
     sol = _solve_ivp(_odes, [0.0, max_time], [0.0, 0.0], method="RK45",
@@ -851,7 +848,7 @@ def _ballistic_1dof(params: dict, thrust_t, thrust_F, propellant_mass: float, dr
     h_plot = np.maximum(sol.sol(t_plot)[0], 0.0)
     v_plot = sol.sol(t_plot)[1]
     p_plot = np.array([_isa_pressure(hi + elevation) for hi in h_plot])
-    a_plot = np.array([_odes(t, [h, v])[1] for t, h, v in zip(t_plot, h_plot, v_plot)])
+    a_plot = np.array([_odes(t, [h, v])[1] for t, h, v in zip(t_plot, h_plot, v_plot, strict=True)])
 
     mock = _MockFlight(t_plot, h_plot, v_plot, p_plot, a_plot, elevation)
 
@@ -905,8 +902,8 @@ def _run_with_timeout(fn, args=(), kwargs=None, timeout_s=40.0):
     """
     import threading
     kwargs = kwargs or {}
-    result_box = [None]
-    exc_box    = [None]
+    result_box: list[Any] = [None]
+    exc_box: list[Optional[Exception]] = [None]
 
     def _worker():
         try:
@@ -1254,6 +1251,8 @@ def _burnout_vertical_state(flight: dict, burn_time: float):
     tb = min(burn_time, tf)
     sp = float(fl.speed(tb)) if fl is not None else float(np.interp(burn_time, flight["t"], flight["velocity"]))
     try:
+        if fl is None:
+            raise AttributeError("No RocketPy flight object")
         vz = float(fl.vz(tb))
         vh = math.hypot(float(fl.vx(tb)), float(fl.vy(tb)))
     except Exception:

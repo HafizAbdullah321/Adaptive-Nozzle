@@ -15,11 +15,12 @@ Confirms that:
 """
 
 import math
-import pytest
-import numpy as np
 
-import primary_mission_config as pmc
+import numpy as np
+import pytest
+
 import nozzle_sim_21_v4_evidence as sim
+import primary_mission_config as pmc
 
 
 def test_lenoir_robillard_physics_and_threshold():

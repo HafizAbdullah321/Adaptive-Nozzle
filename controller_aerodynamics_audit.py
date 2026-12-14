@@ -10,7 +10,9 @@ Physics-based verification and diagnostic module for:
 """
 
 import math
+
 import numpy as np
+
 import nozzle_sim_21_v4_evidence as ns
 
 
@@ -34,7 +36,6 @@ def audit_area_ratio_hierarchy(params: dict, Pa_arr: np.ndarray, Pc_arr: np.ndar
     Amin = AR0 * At
     Amax = ARmax * At
     target_area = np.clip(cmd_res["idealArea"], Amin, Amax)
-    AR_target = target_area / At
 
     # 4. Flown actual area ratio through actuator dynamics (tau = 0.005 s, max_rate = 0.02 m^2/s)
     t_dummy = np.linspace(0.0, 50.0, len(Pa_arr))
@@ -187,22 +188,16 @@ def evaluate_3d_petal_step_aerodynamics_and_side_loads(params: dict,
                                                        step_height_mm: float = 1.5,
                                                        overlap_width_mm: float = 2.0) -> dict:
     """Evaluate 3D boundary-layer step shock pressure rise along seams and asymmetric side loads."""
-    At = float(params.get("At", 0.0008))
     AR0 = float(params.get("AR0", 15.125))
-    ARmax = float(params.get("ARmax", 100.0))
     gamma = float(params.get("gamma", 1.2))
     Pc = 9.5e6
 
-    # Mach numbers at root and tip
+    # Mach number at root
     M_root = ns.solve_exit_mach(AR0, gamma)
-    M_tip = ns.solve_exit_mach(ARmax, gamma)
 
-    # Dynamic pressures and static pressures
+    # Dynamic pressure and static pressure at root
     p_root = Pc * ns.isentropic_pressure_ratio(M_root, gamma)
     q_root = 0.5 * gamma * p_root * (M_root ** 2)
-
-    p_tip = Pc * ns.isentropic_pressure_ratio(M_tip, gamma)
-    q_tip = 0.5 * gamma * p_tip * (M_tip ** 2)
 
     # Supersonic boundary-layer displacement thickness delta* along slant stroke
     # delta* ~ 0.046 * x / (Re_x ^ 0.2) ~ 1.8 - 2.5 mm
@@ -218,7 +213,7 @@ def evaluate_3d_petal_step_aerodynamics_and_side_loads(params: dict,
     # Attenuation factor ~ (h / delta*)^0.5 for submerged steps
     attenuation = math.sqrt(min(h_over_delta, 1.0))
     dp_step_root = (gamma * (M_root ** 2) / math.sqrt(max(M_root ** 2 - 1.0, 0.1))) * (step_height_mm / 100.0) * p_root * attenuation
-    
+
     # Margin against step-induced flow separation
     step_separation_margin = crit_dp_root / max(dp_step_root, 1e-6)
     step_separation_safe = (step_separation_margin >= 1.20)

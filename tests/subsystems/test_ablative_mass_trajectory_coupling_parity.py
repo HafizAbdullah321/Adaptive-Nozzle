@@ -14,13 +14,12 @@ Verifies:
   4. Flight mechanics parity: Burnout velocity gain (+15 to +35 m/s) and apogee boost (+10 to +30 km) matching Tsiolkovsky predictions.
 """
 
-import math
 import numpy as np
 import pytest
-
-import primary_mission_config as pmc
-import nozzle_sim_21_v4_evidence as sim
 from test_phase1_remediation import get_base_params
+
+import nozzle_sim_21_v4_evidence as sim
+import primary_mission_config as pmc
 
 
 def test_ablative_mass_physics_constants_and_depletion():
@@ -43,7 +42,6 @@ def test_ablative_mass_physics_constants_and_depletion():
     dep = pmc.compute_ablative_mass_depletion(t_arr, burn_time, total_ablation_mass_kg=0.656, enable_coupling=True)
     m_exp = dep["ablative_mass_expelled_kg"]
     frac = dep["depletion_fraction"]
-    m_dot = dep["ablation_rate_kg_s"]
 
     # Boundary conditions
     assert m_exp[0] == pytest.approx(0.0, abs=1e-9)

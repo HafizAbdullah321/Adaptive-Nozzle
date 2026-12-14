@@ -9,9 +9,6 @@ Advanced Verification Suite for Thermal, Structural, and Convergence Modelling (
 6. Verifies dynamic seal conjugate thermal barrier attenuation and compressible leakage bounds.
 """
 
-import math
-import pytest
-import numpy as np
 import full_burn_thermal_protection as fbtp
 import petal_rail_structural_analysis as prsa
 import thermal_structural_convergence as tsc

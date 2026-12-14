@@ -17,10 +17,11 @@ Golden Rules Enforced:
 """
 
 import math
+
 import numpy as np
-import pytest
-import primary_mission_config as pmc
+
 import nozzle_sim_21_v4_evidence as sim
+import primary_mission_config as pmc
 
 
 def test_nasa_hoerner_base_bleed_constants_and_physics():
@@ -36,7 +37,6 @@ def test_nasa_hoerner_base_bleed_constants_and_physics():
 
     d_body = 0.40
     Ae0 = 0.0084
-    A_body = math.pi * 0.25 * (d_body ** 2)
 
     # 1. At launch (M=0), relief factor must be strictly 1.000 (no unearned relief)
     res_launch = pmc.compute_hoerner_base_drag_relief(0.0, Ae0, d_body, Ae0, Pe_over_Pa=1.0)

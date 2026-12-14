@@ -1,7 +1,11 @@
 """Reproducible checks on the independent motor mass-and-impulse balance (motor_balance.py).
 The data tests read motor_balance_base.json (written by: python capture_run.py base; python motor_balance.py base) and need no simulation.
 The pin test (needs RocketCEA) re-runs the motor DESIGN only, in fresh processes, via lock_probe.py. Run: python -m pytest test_motor_balance.py -q"""
-import json, os, subprocess, sys
+import json
+import os
+import subprocess
+import sys
+
 import pytest
 
 HERE = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -73,7 +77,7 @@ except Exception:
 def test_pinned_grain_count_is_independent_of_call_order(mode):
     out = subprocess.run([sys.executable, os.path.join(HERE, "lock_probe.py"), os.path.join(HERE, "nozzle_sim_21_v4_evidence.py"), mode, "5"],
                          capture_output=True, text=True, timeout=240).stdout
-    rec = json.loads([l for l in out.splitlines() if l.startswith("{")][-1])
+    rec = json.loads([line for line in out.splitlines() if line.startswith("{")][-1])
     assert rec["N"] == 5
 
 
@@ -82,8 +86,11 @@ def test_reported_impulses_reproduce_with_five_grains_and_not_with_seven():
     path = next((p for p in (os.path.join(HERE, "report_reproduction.json"), os.path.join(HERE, "outputs", "reports", "report_reproduction.json"), os.path.join(HERE, "outputs", "data", "report_reproduction.json")) if os.path.exists(p)), os.path.join(HERE, "outputs", "reports", "report_reproduction.json"))
     if not os.path.exists(path):
         pytest.skip("report_reproduction.json not present")
-    d = json.load(open(path)); rep = d["report"]
-    n5 = [r for r in d["runs"] if r["N"] == 5][0]; n7 = [r for r in d["runs"] if r["N"] == 7][0]
+    with open(path) as _fp:
+        d = json.load(_fp)
+    rep = d["report"]
+    n5 = [r for r in d["runs"] if r["N"] == 5][0]
+    n7 = [r for r in d["runs"] if r["N"] == 7][0]
     assert abs(n5["impulseFixed"] / rep["impulseFixedNs"] - 1.0) < 2e-4 and abs(n5["impulseAdaptive"] / rep["impulseAdaptiveNs"] - 1.0) < 2e-4
     assert abs(n7["impulseFixed"] / rep["impulseFixedNs"] - 1.0) > 2e-3
     assert n7["burnoutAltKm"] > 90.0 > n5["burnoutAltKm"] > 79.0     # grain count alone moves powered burnout from about 81 km to about 92 km

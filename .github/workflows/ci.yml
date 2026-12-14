@@ -17,16 +17,21 @@ jobs:
           python-version: "3.11"
           cache: "pip"
 
-      - name: Install package and dev/ui dependencies
+      - name: Install Fortran compiler for RocketCEA
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gfortran
+
+      - name: Install package and dev/ui/ml dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[dev,ui]"
+          pip install -e ".[dev,ui,ml]"
 
-      - name: Lint UI and core architecture
-        run: ruff check streamlit_app.py src/adaptive_nozzle/ui tests/core/test_architecture_dag.py tests/core/test_run_store_and_jobs.py tests/core/test_streamlit_workbench.py
+      - name: Lint entire repository
+        run: ruff check .
 
-      - name: Type check UI modules
-        run: mypy src/adaptive_nozzle/ui
+      - name: Type check entire repository
+        run: mypy .
 
-      - name: Run architectural DAG and core UI/store tests
-        run: pytest tests/core/test_architecture_dag.py tests/core/test_run_store_and_jobs.py tests/core/test_streamlit_workbench.py -v
+      - name: Run architectural, CAD, ML, store, UI, and subsystem gate tests
+        run: pytest tests/core/test_architecture_dag.py tests/core/test_cad_exporter.py tests/core/test_ml_surrogate.py tests/core/test_run_store_and_jobs.py tests/core/test_streamlit_workbench.py tests/core/test_feasibility_gate.py tests/core/test_thermal_seal_feasibility.py tests/core/test_rl10b2_master_belt_parity.py tests/core/test_p4_annular_base_drag.py tests/core/test_motor_performance_audit.py -v

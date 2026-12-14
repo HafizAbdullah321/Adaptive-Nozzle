@@ -50,6 +50,14 @@ def render_systems_and_motor_tab(active: Dict[str, Any], params: dict, cache: Di
         st.markdown("#### :orange[:material/local_fire_department: BATES Solid Motor Environmental Envelope, Erosive Burn & Clearance]")
         _render_bates_envelope_fragment(params)
 
+        cred = cache.get("credibility") or {}
+        cfg = cred.get("configuration") or {}
+        core_dry_kg = float(cfg.get("core_dry_mass_kg", 60.0))
+        mech_act_kg = float(cfg.get("mechanism_mass_kg", 4.32))
+        prop_act_kg = float(cfg.get("propellant_mass_kg", 243.1487))
+        dry_act_kg = core_dry_kg + mech_act_kg
+        glom_act_kg = dry_act_kg + prop_act_kg
+
         mb = cache.get("motor_balance") or {}
         inv = mb.get("initial_mass_inventory") or {}
         three_m = mb.get("three_mass_quantities_separation") or {}
@@ -58,9 +66,10 @@ def render_systems_and_motor_tab(active: Dict[str, Any], params: dict, cache: Di
             mb1, mb2 = st.columns([1.0, 1.15], gap="medium")
             with mb1:
                 mb_rows = [
-                    {"Motor Mass Balance Term": "Propellant grain mass", "Measured Value": f"{float(inv.get('solid_propellant_grain_mass_kg', 243.15)):.3f} kg"},
+                    {"Motor Mass Balance Term": f"Active 6-DOF dry / GLOM ({mech_act_kg:.3f} kg RL10B-2)", "Measured Value": f"{dry_act_kg:.3f} kg dry · {glom_act_kg:.2f} kg GLOM"},
+                    {"Motor Mass Balance Term": "Propellant grain mass", "Measured Value": f"{prop_act_kg:.3f} kg"},
                     {"Motor Mass Balance Term": "Igniter pyrotechnic gas", "Measured Value": f"{float(inv.get('igniter_pyrotechnic_gas_mass_kg', 0.104)):.4f} kg"},
-                    {"Motor Mass Balance Term": "Gross liftoff mass (nominal)", "Measured Value": f"{float(inv.get('gross_liftoff_mass_nominal_kg', 316.54)):.3f} kg"},
+                    {"Motor Mass Balance Term": "Historical 3-motor nominal catalog GLOM (13.392 kg)", "Measured Value": f"{float(inv.get('gross_liftoff_mass_nominal_kg', 316.54)):.3f} kg"},
                     {"Motor Mass Balance Term": "Solid grain consumption", "Measured Value": f"{float(three_m.get('1_solid_grain_consumption_integral_kg', 243.15)):.3f} kg"},
                     {"Motor Mass Balance Term": "Total throat exhaust flow", "Measured Value": f"{float(three_m.get('2_total_throat_exhaust_integral_raw_kg', 243.23)):.3f} kg"},
                     {"Motor Mass Balance Term": "Net vehicle depletion", "Measured Value": f"{float(three_m.get('3_net_vehicle_depletion_expected_kg', 243.23)):.3f} kg"},
@@ -80,20 +89,24 @@ def render_systems_and_motor_tab(active: Dict[str, Any], params: dict, cache: Di
     if alts or vscale:
         with st.container(border=True, key="card_alt_archs"):
             st.markdown("#### :blue[:material/alt_route: Competing Altitude-Compensation Architectures & Vehicle Scaling (Pathways 2 & 3)]")
+            st.caption(
+                f"Note: Pathways 2 & 3 rows below reproduce pre-RL10B-2 archive trade studies for structural scaling contrast; "
+                f"the active 6-DOF AR75 baseline uses {mech_act_kg:.3f} kg ({active.get('net_gain_km', 61.77):+.2f} km gain)."
+            )
             alt_rows = []
             s1 = alts.get("solution_1_dual_bell") or {}
             s2 = alts.get("solution_2_pneumatic_sleeve") or {}
             s3 = alts.get("solution_3_liquid_booster_scaling") or {}
             s4 = alts.get("solution_4_upper_stage_eec") or {}
             if s1:
-                alt_rows.append({"Architecture": s1.get("architecture"), "Added Mass (kg)": float(s1.get("total_added_mass_kg", 0.0)), "Reported Performance": f"{float(s1.get('net_apogee_gain_km', 0.0)):+.2f} km apogee", "Verdict": str(s1.get("verdict", ""))})
+                alt_rows.append({"Architecture": f"{s1.get('architecture')} [Archive baseline]", "Added Mass (kg)": float(s1.get("total_added_mass_kg", 0.0)), "Reported Performance": f"{float(s1.get('net_apogee_gain_km', 0.0)):+.2f} km apogee", "Verdict": str(s1.get("verdict", ""))})
             if s2:
-                alt_rows.append({"Architecture": s2.get("architecture"), "Added Mass (kg)": float(s2.get("total_mechanism_mass_kg", 0.0)), "Reported Performance": f"{float(s2.get('net_apogee_gain_km', 0.0)):+.2f} km apogee", "Verdict": str(s2.get("verdict", ""))})
+                alt_rows.append({"Architecture": f"{s2.get('architecture')} [Archive baseline]", "Added Mass (kg)": float(s2.get("total_mechanism_mass_kg", 0.0)), "Reported Performance": f"{float(s2.get('net_apogee_gain_km', 0.0)):+.2f} km apogee", "Verdict": str(s2.get("verdict", ""))})
             if s3:
-                alt_rows.append({"Architecture": s3.get("architecture"), "Added Mass (kg)": float(s3.get("mechanism_mass_kg", 0.0)), "Reported Performance": f"{float(s3.get('net_apogee_gain_km', 0.0)):+.2f} km apogee", "Verdict": str(s3.get("verdict", ""))})
+                alt_rows.append({"Architecture": f"{s3.get('architecture')} [Archive baseline]", "Added Mass (kg)": float(s3.get("mechanism_mass_kg", 0.0)), "Reported Performance": f"{float(s3.get('net_apogee_gain_km', 0.0)):+.2f} km apogee", "Verdict": str(s3.get("verdict", ""))})
             if s4:
-                alt_rows.append({"Architecture": s4.get("architecture"), "Added Mass (kg)": float(s4.get("upper_stage_deployer_mass_kg", 0.0)), "Reported Performance": f"+{float(s4.get('net_leo_payload_gain_kg', 0.0)):.1f} kg LEO payload", "Verdict": str(s4.get("verdict", ""))})
-            alt_rows.append({"Architecture": "AR75 Sliding-Petal (Authoritative 6-DOF)", "Added Mass (kg)": 4.32, "Reported Performance": f"{float(active.get('net_gain_km', 61.77)):+.2f} km apogee", "Verdict": "PASS (Active 6-DOF Baseline)"})
+                alt_rows.append({"Architecture": f"{s4.get('architecture')} [Archive baseline]", "Added Mass (kg)": float(s4.get("upper_stage_deployer_mass_kg", 0.0)), "Reported Performance": f"+{float(s4.get('net_leo_payload_gain_kg', 0.0)):.1f} kg LEO payload", "Verdict": str(s4.get("verdict", ""))})
+            alt_rows.append({"Architecture": "AR75 Sliding-Petal (Active 6-DOF Baseline)", "Added Mass (kg)": round(mech_act_kg, 3), "Reported Performance": f"{float(active.get('net_gain_km', 61.77)):+.2f} km apogee", "Verdict": "PASS (Active 6-DOF Baseline)"})
             if search_q:
                 alt_rows = filter_rows_by_query(alt_rows, search_q)
             st_dataframe(pd.DataFrame(alt_rows or [], columns=["Architecture", "Added Mass (kg)", "Reported Performance", "Verdict"]), hide_index=True, width="stretch", alt="Competing Altitude-Compensation Architectures")

@@ -22,10 +22,12 @@ Addresses:
 
 import math
 import os
-import json
+from typing import Optional
+
+import matplotlib
 import numpy as np
 import pandas as pd
-import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
@@ -101,7 +103,6 @@ def simulate_full_burn_thermal_history(csv_path: str = "stage_sep_mission_burn_p
     At = 0.0008
 
     for i in range(n_steps):
-        t = times[i]
         pc = Pcs[i]
         ar_now = max(ARs[i], AR0)
         ar_mid = 0.5 * (AR0 + ar_now)
@@ -224,26 +225,31 @@ def solve_dual_layer_conduction_and_ablation(t_cp_m: float,
         if t_aero_m <= 0:
             # Single-layer fallback
             if T[0] >= T_ablation_onset_K:
-                A[0, 0] = 1.0; b[0] = T_ablation_onset_K
+                A[0, 0] = 1.0
+                b[0] = T_ablation_onset_K
             else:
                 A[0, 0] = 1.0 + 2.0 * lam1 + 2.0 * dt * h / (rho_cp * cp_cp_eff * dx1)
-                A[0, 1] = -2.0 * lam1; b[0] += 2.0 * dt * h * taw / (rho_cp * cp_cp_eff * dx1)
+                A[0, 1] = -2.0 * lam1
+                b[0] += 2.0 * dt * h * taw / (rho_cp * cp_cp_eff * dx1)
             for j in range(1, N1 - 1):
                 xi_j = j / float(N1 - 1)
                 v_adv = xi_j * s_dot * dt / dx1
                 A[j, j] = 1.0 + 2.0 * lam1 + v_adv
                 A[j, j - 1] = -lam1
                 A[j, j + 1] = -(lam1 + v_adv)
-            A[N1 - 1, N1 - 1] = 1.0 + 2.0 * lam1; A[N1 - 1, N1 - 2] = -2.0 * lam1
+            A[N1 - 1, N1 - 1] = 1.0 + 2.0 * lam1
+            A[N1 - 1, N1 - 2] = -2.0 * lam1
             T[:N1] = np.linalg.solve(A[:N1, :N1], b[:N1])
             T[N1:] = T[N1 - 1]
         else:
             # Dual-layer solver with Landau coordinate advection
             if T[0] >= T_ablation_onset_K:
-                A[0, 0] = 1.0; b[0] = T_ablation_onset_K
+                A[0, 0] = 1.0
+                b[0] = T_ablation_onset_K
             else:
                 A[0, 0] = 1.0 + 2.0 * lam1 + 2.0 * dt * h / (rho_cp * cp_cp_eff * dx1)
-                A[0, 1] = -2.0 * lam1; b[0] += 2.0 * dt * h * taw / (rho_cp * cp_cp_eff * dx1)
+                A[0, 1] = -2.0 * lam1
+                b[0] += 2.0 * dt * h * taw / (rho_cp * cp_cp_eff * dx1)
             for j in range(1, N1 - 1):
                 xi_j = j / float(N1 - 1)
                 v_adv = xi_j * s_dot * dt / dx1
@@ -259,10 +265,13 @@ def solve_dual_layer_conduction_and_ablation(t_cp_m: float,
 
             # Layer 2 interior
             for j in range(N1, N_tot - 1):
-                A[j, j] = 1.0 + 2.0 * lam2; A[j, j - 1] = -lam2; A[j, j + 1] = -lam2
+                A[j, j] = 1.0 + 2.0 * lam2
+                A[j, j - 1] = -lam2
+                A[j, j + 1] = -lam2
 
             # Bondline backface insulated BC
-            A[-1, -1] = 1.0 + 2.0 * lam2; A[-1, -2] = -2.0 * lam2
+            A[-1, -1] = 1.0 + 2.0 * lam2
+            A[-1, -2] = -2.0 * lam2
 
             if current_t_cp > 0.0005:
                 T = np.linalg.solve(A, b)
@@ -295,7 +304,7 @@ def solve_dual_layer_conduction_and_ablation(t_cp_m: float,
     }
 
 
-def run_full_thermal_protection_redesign(params: dict = None) -> dict:
+def run_full_thermal_protection_redesign(params: Optional[dict] = None) -> dict:
     """Execute complete thermal audit and redesign for the adaptive nozzle."""
     if params is None:
         params = {}

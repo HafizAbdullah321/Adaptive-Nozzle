@@ -7,6 +7,7 @@ separation, torque decoupling, power/energy integration, and saturation dynamics
 import math
 import os
 import sys
+
 import numpy as np
 import pytest
 
@@ -14,8 +15,8 @@ HERE = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
-import primary_mission_config as pmc
 import actuator_performance_scenarios as aps
+import primary_mission_config as pmc
 
 
 @pytest.fixture
@@ -63,7 +64,7 @@ def scenario_runs():
 
 def test_torque_decoupling_and_gearbox_scaling(scenario_runs):
     """Verify that motor torque and screw torque are rigorously decoupled by gearbox ratio and efficiency."""
-    for name, res in scenario_runs.items():
+    for _name, res in scenario_runs.items():
         cfg = res["config"]
         ratio = cfg["gearbox_ratio"]
         eta_gear = cfg["gearbox_efficiency"]
@@ -83,7 +84,7 @@ def test_torque_decoupling_and_gearbox_scaling(scenario_runs):
 
 def test_power_and_efficiency_chain(scenario_runs):
     """Verify electromechanical power conversion and efficiency chain: P_elec = P_mech / eta_total."""
-    for name, res in scenario_runs.items():
+    for _name, res in scenario_runs.items():
         cfg = res["config"]
         eta_screw = cfg["ball_screw_efficiency"]
         eta_gear = cfg["gearbox_efficiency"]
@@ -106,7 +107,7 @@ def test_power_and_efficiency_chain(scenario_runs):
 
 def test_electrical_energy_integration(scenario_runs):
     """Verify that cumulative energy matches the numerical trapezoidal integral of bus power."""
-    for name, res in scenario_runs.items():
+    for _name, res in scenario_runs.items():
         t = res["time_s"]
         P_bus = res["P_elec_total_bus_W"]
         E_cum = res["E_elec_cumulative_J"]
@@ -185,7 +186,7 @@ def test_torque_saturation_under_excessive_acceleration():
 
 def test_tracking_error_and_burnout_convergence(scenario_runs):
     """Verify that all scenarios reach ARmax before burnout and hold with low tracking error."""
-    for name, res in scenario_runs.items():
+    for _name, res in scenario_runs.items():
         sm = res["summary"]
         # All scenarios reach ARmax around t ~ 26s (well before 47.39s burnout)
         assert 24.0 < sm["time_to_reach_armax_s"] < 28.0

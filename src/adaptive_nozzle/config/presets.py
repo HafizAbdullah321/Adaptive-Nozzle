@@ -5,8 +5,7 @@ synchronous belt drive, Rao TOP + radiative 3D C/C-ZrC closure, and NASA RL10 fi
 """
 
 import math
-from typing import Dict, Any, Tuple, Optional, Union
-import numpy as np
+from typing import Any, Dict, Optional
 
 from adaptive_nozzle.config.constants import (
     BALL_SCREW_EFFICIENCY,
@@ -15,9 +14,9 @@ from adaptive_nozzle.config.constants import (
     G0,
     INTEGRATED_NORMAL_FORCE_PER_PETAL_N,
     NOZZLE_HALF_ANGLE_RAD,
-    PROPELLANT_MASS_KG,
     P_DIFF_ROOT_CEA_PA,
     P_DIFF_TIP_AR75_PA,
+    PROPELLANT_MASS_KG,
     SLANT_STROKE_M,
     compute_detailed_bottom_up_mass,
 )
@@ -147,8 +146,6 @@ def evaluate_rl10b2_synchronous_belt_mechanics(
     l_span = (2.0 * math.pi / 3.0) * float(ring_radius_m)
 
     # 1. Total combined driving load at the single master drive pulley
-    total_axial_force_raw_n = 3.0 * max(float(nominal_axial_force_per_screw_N), 0.0)
-    total_axial_force_design_n = total_axial_force_raw_n * float(safety_factor)
     single_screw_torque_design_nm = (
         (max(float(nominal_axial_force_per_screw_N), 0.0) * float(safety_factor) * float(screw_lead_m))
         / (2.0 * math.pi * max(float(screw_efficiency), 1e-6))

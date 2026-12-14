@@ -18,18 +18,14 @@ Coverage:
 8. Trajectory consistency and propellant conservation across all scenarios.
 """
 
-import os
 import json
 import math
-import pytest
-import numpy as np
+import os
 
-from maxq_protection_controller import (
-    MaxQControllerConfig,
-    MaxQProtectionController,
-    get_predefined_maxq_scenarios,
-    evaluate_maxq_protection_profile
-)
+import numpy as np
+import pytest
+
+from maxq_protection_controller import MaxQControllerConfig, MaxQProtectionController, get_predefined_maxq_scenarios
 
 HERE = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 
@@ -236,7 +232,6 @@ def test_scenario_hierarchy_from_json():
 
     nom_m = data["Nominal"]["metrics"]
     con_m = data["Conservative"]["metrics"]
-    dis_m = data["Disabled"]["metrics"]
 
     # 1. Conservative threshold (130 kPa) must engage earlier than Nominal (180 kPa)
     assert con_m["t_engage_s"] < nom_m["t_engage_s"]

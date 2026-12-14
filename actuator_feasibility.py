@@ -7,8 +7,7 @@ nozzle controller or trajectory equations.
 from __future__ import annotations
 
 import math
-from typing import Iterable
-
+from typing import Any, Iterable
 
 DEFAULT_AR_SWEEP = (15.0, 20.0, 25.0, 30.0, 40.0, 50.0, 60.0, 80.0, 100.0)
 DEFAULT_ACTUATOR_CAPABILITIES_NM = (12.0, 15.0, 20.0, 25.0, 30.0, 40.0, 50.0)
@@ -244,7 +243,6 @@ def apply_actuator_dynamics_with_mechanism(
         transmission = _linkage_transmission(params, local["hingeOffsetM"], current_geometry["slantStrokeM"] / 2.0)
         raw_torque = local["hingeMomentPerInsertNm"] * transmission["torqueTransmissionRatio"]
         required = raw_torque * safety_factor
-        angle = transmission["actuatorAngleDeg"]
         available = min(rated_torque, usable_torque)
         insert_torques[index, :] = raw_torque
         available_torque[index] = available
@@ -375,7 +373,7 @@ def _available_torque(params: dict, angle_deg: float, speed_rpm: float) -> dict:
         elif angle_deg >= points[-1][0]:
             curve_factor = points[-1][1] / rated
         else:
-            for (a0, t0), (a1, t1) in zip(points, points[1:]):
+            for (a0, t0), (a1, t1) in zip(points, points[1:], strict=True):
                 if a0 <= angle_deg <= a1:
                     fraction = (angle_deg - a0) / max(a1 - a0, 1e-12)
                     curve_factor = ((1.0 - fraction) * t0 + fraction * t1) / rated
@@ -599,10 +597,10 @@ def mechanism_design_sweep(simulator, params: dict, ar0: float,
                            actuator_capabilities: Iterable[float] = DEFAULT_ACTUATOR_CAPABILITIES_NM,
                            hinge_offsets: Iterable[float] = DEFAULT_HINGE_OFFSETS_M) -> dict:
     """Sweep actuator and mechanism choices and derive the usable AR envelope."""
-    rows = []
-    capability_summary = []
+    rows: list[dict[str, Any]] = []
+    capability_summary: list[dict[str, Any]] = []
     for capability in actuator_capabilities:
-        capability_rows = []
+        capability_rows: list[dict[str, Any]] = []
         for hinge_offset in hinge_offsets:
             for armax in area_ratios:
                 armax = float(armax)
@@ -622,14 +620,14 @@ def mechanism_design_sweep(simulator, params: dict, ar0: float,
                                                        hinge_offset_m=float(hinge_offset))
                 capability_rows.append(result)
                 rows.append(result)
-        feasible = [row["ARmax"] for row in capability_rows if row["status"] == "FULLY_FEASIBLE"]
+        feasible = [float(row["ARmax"]) for row in capability_rows if row["status"] == "FULLY_FEASIBLE"]
         capability_summary.append({
             "actuatorCapabilityNm": float(capability),
             "maximumMechanicallyFeasibleAR": max(feasible, default=None),
             "physicalValidationStatus": "NOT_READY",
         })
     feasible_rows = [row for row in rows if row["status"] == "FULLY_FEASIBLE"]
-    best = max(feasible_rows, key=lambda row: row["ARmax"]) if feasible_rows else None
+    best = max(feasible_rows, key=lambda row: float(row["ARmax"])) if feasible_rows else None
     return {
         "baselineActuatorTorqueNm": float(params.get("servoTorqueNm", 12.0)),
         "actuatorCapabilitiesNm": [float(value) for value in actuator_capabilities],

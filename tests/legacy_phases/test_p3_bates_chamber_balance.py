@@ -12,8 +12,9 @@ Confirms that:
 4. Classification in evidence audit remains 'INT' (internal consistency).
 """
 
-import pytest
 import numpy as np
+import pytest
+
 import nozzle_sim_21_v4_evidence as sim
 
 
@@ -34,7 +35,7 @@ def test_bates_balance_across_all_presets():
         mm = (tt > 5.0) & (tt < ball["tWebBurnout"] - 2.0)
         pc_qs = sim._bates_qs_pressure(ball["burnArea"], dz["cstar"])
         dev = float(np.max(np.abs(ball["Pc"][mm] - pc_qs[mm]) / pc_qs[mm]))
-        
+
         # Max deviation must stay strictly within the physical 3.0% threshold
         assert dev < 0.03, f"Preset {name} failed BATES balance check with dev={dev*100:.3f}% >= 3.0%"
 

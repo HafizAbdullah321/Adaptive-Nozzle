@@ -25,17 +25,17 @@ Evaluates:
 5. Burnout state vectors (velocity, altitude) and true vacuum apogees.
 """
 
-import math
-import os
 import json
+import os
+from typing import Optional
+
 import numpy as np
-import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 import nozzle_sim_21_v4_evidence as ns
 
 
-def run_three_way_flight_reconciliation(params: dict = None,
+def run_three_way_flight_reconciliation(params: Optional[dict] = None,
                                         ar_max: float = 75.0,
                                         force_recompute: bool = False) -> dict:
     """Execute rigorous comparison of Case A (Fixed 15.13), Case C (Fixed large),
@@ -44,7 +44,7 @@ def run_three_way_flight_reconciliation(params: dict = None,
     Supports both ARmax = 50.0 and ARmax = 75.0.
     """
     if params is None:
-        with open((os.path.join(HERE, "stage_sep_mission_provenance.json") if os.path.exists(os.path.join(HERE, "stage_sep_mission_provenance.json")) else os.path.join(HERE, "outputs", "reports", "stage_sep_mission_provenance.json"))) as f:
+        with open(os.path.join(HERE, "stage_sep_mission_provenance.json") if os.path.exists(os.path.join(HERE, "stage_sep_mission_provenance.json")) else os.path.join(HERE, "outputs", "reports", "stage_sep_mission_provenance.json")) as f:
             prov = json.load(f)
         params = prov["params"]
 
@@ -53,11 +53,22 @@ def run_three_way_flight_reconciliation(params: dict = None,
     I_sizing = 548428.97  # N*s (documented reference sizing impulse)
     t_burn = 47.3897      # s
 
-    cache_file = os.path.join(HERE, "flight_reconciliation_cache.json")
+    cache_file = next(
+        (
+            p
+            for p in (
+                os.path.join(HERE, "flight_reconciliation_cache.json"),
+                os.path.join(HERE, "outputs", "reports", "flight_reconciliation_cache.json"),
+                os.path.join(HERE, "outputs", "data", "flight_reconciliation_cache.json"),
+            )
+            if os.path.exists(p)
+        ),
+        os.path.join(HERE, "outputs", "reports", "flight_reconciliation_cache.json"),
+    )
     use_cache = os.path.exists(cache_file) and not force_recompute
 
     if use_cache:
-        with open(cache_file, "r") as f:
+        with open(cache_file) as f:
             cache = json.load(f)
 
         m_a = cache["case_a_fixed_15"]["metrics"]
@@ -100,24 +111,38 @@ def run_three_way_flight_reconciliation(params: dict = None,
 
         # Case A: Fixed Baseline AR = 15.125
         p_a = dict(params)
-        p_a["AR0"] = 15.125; p_a["ARmax"] = 15.125; p_a["actuatorMass"] = 0.0; p_a["dryMass"] = 60.0
+        p_a["AR0"] = 15.125
+        p_a["ARmax"] = 15.125
+        p_a["actuatorMass"] = 0.0
+        p_a["dryMass"] = 60.0
         res_a = ns.compare_nozzles(p_a, max_iterations=2, force_1dof=True)
         m_a = extract_metrics(res_a, "fixed")
         I_a = float(res_a["impulseFixed"])
 
         # AR = 50 runs
         act_m_50 = ns.compute_actuator_mass(params, 15.125, 50.0)
-        p_b50 = dict(params); p_b50["AR0"] = 15.125; p_b50["ARmax"] = 50.0; p_b50["dryMass"] = 60.0
+        p_b50 = dict(params)
+        p_b50["AR0"] = 15.125
+        p_b50["ARmax"] = 50.0
+        p_b50["dryMass"] = 60.0
         res_b50 = ns.compare_nozzles(p_b50, max_iterations=2, force_1dof=True)
         m_b50 = extract_metrics(res_b50, "adaptive")
         I_b50 = float(res_b50["impulseAdaptive"])
 
-        p_c50_eq = dict(params); p_c50_eq["AR0"] = 50.0; p_c50_eq["ARmax"] = 50.0; p_c50_eq["dryMass"] = 60.0 + act_m_50; p_c50_eq["actuatorMass"] = 0.0
+        p_c50_eq = dict(params)
+        p_c50_eq["AR0"] = 50.0
+        p_c50_eq["ARmax"] = 50.0
+        p_c50_eq["dryMass"] = 60.0 + act_m_50
+        p_c50_eq["actuatorMass"] = 0.0
         res_c50_eq = ns.compare_nozzles(p_c50_eq, max_iterations=2, force_1dof=True)
         m_c50_eq = extract_metrics(res_c50_eq, "fixed")
         I_c50_eq = float(res_c50_eq["impulseFixed"])
 
-        p_c50_ph = dict(params); p_c50_ph["AR0"] = 50.0; p_c50_ph["ARmax"] = 50.0; p_c50_ph["dryMass"] = 60.0 + 2.10; p_c50_ph["actuatorMass"] = 0.0
+        p_c50_ph = dict(params)
+        p_c50_ph["AR0"] = 50.0
+        p_c50_ph["ARmax"] = 50.0
+        p_c50_ph["dryMass"] = 60.0 + 2.10
+        p_c50_ph["actuatorMass"] = 0.0
         res_c50_ph = ns.compare_nozzles(p_c50_ph, max_iterations=2, force_1dof=True)
         m_c50_ph = extract_metrics(res_c50_ph, "fixed")
         I_c50_ph = float(res_c50_ph["impulseFixed"])
@@ -125,17 +150,30 @@ def run_three_way_flight_reconciliation(params: dict = None,
 
         # AR = 75 runs
         act_m_75 = ns.compute_actuator_mass(params, 15.125, 75.0)
-        p_b75 = dict(params); p_b75["AR0"] = 15.125; p_b75["ARmax"] = 75.0; p_b75["dryMass"] = 60.0
+        p_b75 = dict(params)
+        p_b75["AR0"] = 15.125
+        p_b75["ARmax"] = 75.0
+        p_b75["dryMass"] = 60.0
         res_b75 = ns.compare_nozzles(p_b75, max_iterations=2, force_1dof=True)
         m_b75 = extract_metrics(res_b75, "adaptive")
         I_b75 = float(res_b75["impulseAdaptive"])
+        sep_pct_b75 = float(res_b75["flowSeparation"]["adaptive"]["percentBurnSeparated"])
 
-        p_c75_eq = dict(params); p_c75_eq["AR0"] = 75.0; p_c75_eq["ARmax"] = 75.0; p_c75_eq["dryMass"] = 60.0 + act_m_75; p_c75_eq["actuatorMass"] = 0.0
+        p_c75_eq = dict(params)
+        p_c75_eq["AR0"] = 75.0
+        p_c75_eq["ARmax"] = 75.0
+        p_c75_eq["dryMass"] = 60.0 + act_m_75
+        p_c75_eq["actuatorMass"] = 0.0
         res_c75_eq = ns.compare_nozzles(p_c75_eq, max_iterations=2, force_1dof=True)
         m_c75_eq = extract_metrics(res_c75_eq, "fixed")
         I_c75_eq = float(res_c75_eq["impulseFixed"])
+        sep_pct_75_eq = float(res_c75_eq["flowSeparation"]["fixed"]["percentBurnSeparated"])
 
-        p_c75_ph = dict(params); p_c75_ph["AR0"] = 75.0; p_c75_ph["ARmax"] = 75.0; p_c75_ph["dryMass"] = 60.0 + 3.10; p_c75_ph["actuatorMass"] = 0.0
+        p_c75_ph = dict(params)
+        p_c75_ph["AR0"] = 75.0
+        p_c75_ph["ARmax"] = 75.0
+        p_c75_ph["dryMass"] = 60.0 + 3.10
+        p_c75_ph["actuatorMass"] = 0.0
         res_c75_ph = ns.compare_nozzles(p_c75_ph, max_iterations=2, force_1dof=True)
         m_c75_ph = extract_metrics(res_c75_ph, "fixed")
         I_c75_ph = float(res_c75_ph["impulseFixed"])
@@ -143,26 +181,13 @@ def run_three_way_flight_reconciliation(params: dict = None,
 
     # Select active focal case based on ar_max parameter
     if abs(ar_max - 50.0) < 1.0:
-        m_b = m_b50; I_b = I_b50; m_c_eq = m_c50_eq; I_c_eq = I_c50_eq; m_c_ph = m_c50_ph; I_c_ph = I_c50_ph
-        act_m = act_m_50; dry_m = 60.0 + act_m; sep_pct = sep_pct_50
+        m_b = m_b50
+        m_c_eq = m_c50_eq
     else:
-        m_b = m_b75; I_b = I_b75; m_c_eq = m_c75_eq; I_c_eq = I_c75_eq; m_c_ph = m_c75_ph; I_c_ph = I_c75_ph
-        act_m = act_m_75; dry_m = 60.0 + act_m; sep_pct = sep_pct_75
+        m_b = m_b75
+        m_c_eq = m_c75_eq
 
     Isp_a = I_a / (m_prop * 9.80665)
-    Isp_b = I_b / (m_prop * 9.80665)
-    Isp_c_eq = I_c_eq / (m_prop * 9.80665)
-    Isp_c_ph = I_c_ph / (m_prop * 9.80665)
-
-    # Decompose gains
-    delta_apogee_b_vs_a_km = (m_b["apogee_m"] - m_a["apogee_m"]) / 1e3
-    pct_gain_b_vs_a = 100.0 * (m_b["apogee_m"] - m_a["apogee_m"]) / m_a["apogee_m"]
-
-    delta_apogee_b_vs_c_km = (m_b["apogee_m"] - m_c_eq["apogee_m"]) / 1e3
-    pct_gain_b_vs_c = 100.0 * (m_b["apogee_m"] - m_c_eq["apogee_m"]) / m_c_eq["apogee_m"]
-
-    delta_apogee_c_vs_a_km = (m_c_ph["apogee_m"] - m_a["apogee_m"]) / 1e3
-    pct_gain_c_vs_a = 100.0 * (m_c_ph["apogee_m"] - m_a["apogee_m"]) / m_a["apogee_m"]
 
     # Genuine pass criteria:
     # 1. Aerodynamic Parity: Adaptive nozzle substantially outperforms equal-mass fixed bell
@@ -170,8 +195,6 @@ def run_three_way_flight_reconciliation(params: dict = None,
     # 2. Net Baseline Pass: Adaptive nozzle overcomes mechanism mass penalty vs 60 kg baseline
     net_baseline_pass = (m_b["apogee_m"] > m_a["apogee_m"])
     genuine_pass_active = aerodynamic_parity_pass
-    genuine_pass_50 = (m_b50["apogee_m"] > m_a["apogee_m"]) and (m_b50["apogee_m"] > m_c50_eq["apogee_m"])
-    genuine_pass_75 = aerodynamic_parity_pass
 
     cases = {
         "case_a_fixed_15": {

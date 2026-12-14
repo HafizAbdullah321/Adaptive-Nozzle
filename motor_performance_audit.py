@@ -10,14 +10,14 @@ This module independently derives, computes, and verifies:
 7. Publication-quality 5-panel plot (300 DPI).
 """
 
-import os
-import sys
 import json
-import math
+import os
+
+import matplotlib
 import numpy as np
 from scipy.integrate import simpson, trapezoid
 from scipy.interpolate import CubicSpline
-import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
@@ -43,7 +43,7 @@ def run_full_propulsion_audit():
     sizing_ve0 = sizing_isp * G0
     m_prop_sizing = sizing_impulse / sizing_ve0
 
-    print(f"\n[1] MISSION SIZING PARAMETERS:")
+    print("\n[1] MISSION SIZING PARAMETERS:")
     print(f"    Sizing Impulse (I_sizing)       : {sizing_impulse:,.2f} N*s")
     print(f"    Sizing Isp (Isp_sizing)         : {sizing_isp:.2f} s")
     print(f"    Sizing Exhaust Velocity (Ve0)   : {sizing_ve0:.2f} m/s")
@@ -53,7 +53,7 @@ def run_full_propulsion_audit():
     # 2. Run Nominal Simulations (Fixed AR0 and Adaptive AR75) in 1-DOF and RocketPy (if available)
     print("\n[2] RUNNING PICARD CONVERGENCE (Case A: Fixed AR0 vs Case B: Adaptive AR75)...")
     res_ab_1dof = nsim.compare_nozzles(params, max_iterations=4, force_1dof=True)
-    
+
     # 3. Run Case C: Hypothetical Fixed ARmax (AR=75.0)
     print("\n[3] RUNNING CASE C: FIXED ARmax (75.0)...")
     params_c = dict(params)
@@ -77,7 +77,6 @@ def run_full_propulsion_audit():
     f_thrust_a = np.asarray(ds_ab["fixedTotalThrust"], dtype=np.float64)
     pe_a = np.asarray(ds_ab["fixedExitPressure"], dtype=np.float64)
     pa_a = np.asarray(ds_ab["fixedAmbientPressure"], dtype=np.float64)
-    ar_a = np.asarray(ds_ab["fixedAreaRatio"], dtype=np.float64)
     isp_inst_a = np.asarray(ds_ab["fixedInstantaneousIsp"], dtype=np.float64)
     sep_a = np.asarray(ds_ab["fixedFlowSeparated"], dtype=bool)
 
@@ -85,7 +84,6 @@ def run_full_propulsion_audit():
     f_thrust_b = np.asarray(ds_ab["adaptiveTotalThrust"], dtype=np.float64)
     pe_b = np.asarray(ds_ab["adaptiveExitPressure"], dtype=np.float64)
     pa_b = np.asarray(ds_ab["atmosphericPressureBurn"], dtype=np.float64)
-    ar_b = np.asarray(ds_ab["adaptiveAreaRatio"], dtype=np.float64)
     isp_inst_b = np.asarray(ds_ab["adaptiveInstantaneousIsp"], dtype=np.float64)
     sep_b = np.asarray(ds_ab["adaptiveFlowSeparated"], dtype=bool)
 
@@ -93,7 +91,6 @@ def run_full_propulsion_audit():
     f_thrust_c = np.asarray(ds_c["fixedTotalThrust"], dtype=np.float64)
     pe_c = np.asarray(ds_c["fixedExitPressure"], dtype=np.float64)
     pa_c = np.asarray(ds_c["fixedAmbientPressure"], dtype=np.float64)
-    ar_c = np.asarray(ds_c["fixedAreaRatio"], dtype=np.float64)
     isp_inst_c = np.asarray(ds_c["fixedInstantaneousIsp"], dtype=np.float64)
     sep_c = np.asarray(ds_c["fixedFlowSeparated"], dtype=bool)
 
@@ -102,7 +99,7 @@ def run_full_propulsion_audit():
     m_int_trapz_a = float(trapezoid(mdot, t))
     m_int_simps_a = float(simpson(mdot, x=t))
     m_int_trapz_c = float(trapezoid(mdot_c, t))
-    
+
     max_mdot_diff = float(np.max(np.abs(mdot - mdot_c)))
     max_pc_diff = float(np.max(np.abs(pc - pc_c)))
 
@@ -146,7 +143,6 @@ def run_full_propulsion_audit():
         i_spline = float(cs.integrate(t[0], t[-1]))
 
         isp_eff_sim = i_sim / (m_prop_sizing * G0)
-        isp_eff_trapz = i_trapz / (m_prop_sizing * G0)
         isp_eff_simps = i_simps / (m_prop_sizing * G0)
 
         quadratures[label] = {
@@ -180,7 +176,6 @@ def run_full_propulsion_audit():
     def analyze_sep(pe, pa, sep_flags, name):
         ratio = pe / np.maximum(pa, 1.0)
         min_ratio = float(np.min(ratio))
-        summerfield_viol = ratio < 0.40
         time_sep = float(np.sum(dt_weights[sep_flags]))
         pct_sep = 100.0 * time_sep / burn_time
         return {
@@ -286,7 +281,7 @@ def run_full_propulsion_audit():
     ax3_twin.set_ylabel("Expansion Ratio AR", fontsize=11, fontweight="bold", color="#333333")
     ax3.grid(True, alpha=0.3)
     lines = p_line + a_line + b_line
-    labels = [l.get_label() for l in lines]
+    labels = [line.get_label() for line in lines]
     ax3.legend(lines, labels, loc="center right", framealpha=0.9)
 
     # Panel 4: Exit Pressure vs Ambient Pressure & Summerfield Threshold

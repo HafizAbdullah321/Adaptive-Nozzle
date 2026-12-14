@@ -13,15 +13,16 @@ Verifies:
 import math
 import os
 import sys
-import pytest
+
 import numpy as np
 
 HERE = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 sys.path.insert(0, HERE)
 
-import primary_mission_config as pmc
-import nozzle_sim_21_v4_evidence as sim
 from test_phase1_remediation import get_base_params
+
+import nozzle_sim_21_v4_evidence as sim
+import primary_mission_config as pmc
 
 
 def test_conical_divergence_formula_against_malina_sutton():
@@ -119,12 +120,19 @@ def test_compare_nozzles_conical_divergence_impact():
         p_ideal = get_base_params()
         p_ideal["dryMass"] = 60.0
         p_ideal["actuatorMass"] = 0.0
+        p_ideal["fixedContourType"] = "conical"
+        p_ideal["adaptiveContourType"] = "conical"
+        p_ideal["applyConicalDivergence"] = False
+        p_ideal["divergenceMode"] = "ideal_1d"
         res_ideal = sim.compare_nozzles(p_ideal, max_iterations=2, force_1dof=True)
 
         p_conical = get_base_params()
         p_conical["dryMass"] = 60.0
         p_conical["actuatorMass"] = 0.0
+        p_conical["fixedContourType"] = "conical"
+        p_conical["adaptiveContourType"] = "conical"
         p_conical["applyConicalDivergence"] = True
+        p_conical["divergenceMode"] = "conical"
         res_conical = sim.compare_nozzles(p_conical, max_iterations=2, force_1dof=True)
 
         h_ideal = res_ideal["fixed"]["apogee"] / 1000.0

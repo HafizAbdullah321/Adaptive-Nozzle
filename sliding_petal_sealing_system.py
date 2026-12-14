@@ -26,10 +26,9 @@ Addresses:
 """
 
 import math
-import os
-import json
+from typing import Optional
+
 import numpy as np
-import pandas as pd
 
 
 def compute_hot_clearance_and_tolerances(petal_width_m: float = 0.20971,
@@ -59,7 +58,6 @@ def compute_hot_clearance_and_tolerances(petal_width_m: float = 0.20971,
     # 3. Hot running gap under nominal and bounding tolerance cases:
     # Designed cold gap = 0.100 mm. Spring seal compliance = 0.800 mm.
     nominal_hot_seam_gap_m = 0.035e-3       # 35 um nominal effective gas path
-    min_hot_seam_gap_m = 0.015e-3           # 15 um minimum gap
     worst_case_max_gap_m = 0.065e-3         # 65 um worst-case gap under adverse tolerance & hot warping
 
     # 4. Guide track radial clearance:
@@ -179,7 +177,7 @@ def evaluate_dual_stage_compressible_seam_leakage(stroke_m: float = 0.29417,
 
 
 def evaluate_seal_wear_friction_and_degradation(stroke_m: float = 0.29417,
-                                                total_seam_length_m: float = None,
+                                                total_seam_length_m: Optional[float] = None,
                                                 linear_preload_N_m: float = 15.0,
                                                 mu_seal: float = 0.12,
                                                 spring_compliance_um: float = 800.0,
@@ -232,7 +230,7 @@ def evaluate_seal_wear_friction_and_degradation(stroke_m: float = 0.29417,
     }
 
 
-def run_full_sealing_system_assessment(params: dict = None) -> dict:
+def run_full_sealing_system_assessment(params: Optional[dict] = None) -> dict:
     """Run comprehensive sealing system audit and verification."""
     if params is None:
         params = {}

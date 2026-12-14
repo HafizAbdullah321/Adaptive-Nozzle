@@ -27,11 +27,13 @@ Tasks & Architecture:
 """
 
 from __future__ import annotations
+
+import json
 import math
 import os
-import json
-from dataclasses import dataclass, field
-from typing import Dict, Any, List, Tuple, Optional
+from dataclasses import dataclass
+from typing import Any, Dict, Optional
+
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -248,7 +250,6 @@ class MaxQProtectionController:
         """
         n = len(t_arr)
         alpha = math.radians(self.config.half_angle_deg)
-        At = self.config.throat_area_m2
         sin_alpha = math.sin(alpha)
 
         # Analytical stroke conversion: r_e(A) = sqrt(A / pi), s(A) = (r_e - r_e0) / sin(alpha)
@@ -351,7 +352,7 @@ def evaluate_maxq_protection_profile(
     """
     config_dict = params.get("maxQControllerConfig", None)
     if hasattr(config_dict, "q_threshold_pa") and hasattr(config_dict, "enabled"):
-        cfg = config_dict
+        cfg: MaxQControllerConfig = config_dict  # type: ignore[assignment]
     elif isinstance(config_dict, dict):
         cfg = MaxQControllerConfig(**config_dict)
     else:
@@ -377,7 +378,7 @@ def run_maxq_protection_scenarios(force_1dof: bool = True) -> Dict[str, Any]:
     """
     import nozzle_sim_21_v4_evidence as ns
 
-    with open((os.path.join(HERE, "stage_sep_mission_provenance.json") if os.path.exists(os.path.join(HERE, "stage_sep_mission_provenance.json")) else os.path.join(HERE, "outputs", "reports", "stage_sep_mission_provenance.json"))) as f:
+    with open(os.path.join(HERE, "stage_sep_mission_provenance.json") if os.path.exists(os.path.join(HERE, "stage_sep_mission_provenance.json")) else os.path.join(HERE, "outputs", "reports", "stage_sep_mission_provenance.json")) as f:
         prov = json.load(f)
     base_params = dict(prov["params"])
     base_params["dryMass"] = 60.000
@@ -389,9 +390,9 @@ def run_maxq_protection_scenarios(force_1dof: bool = True) -> Dict[str, Any]:
     scenario_outputs = {}
 
     for s_name, s_cfg in scenarios.items():
-        print(f"\n==================================================")
+        print("\n==================================================")
         print(f"  RUNNING SCENARIO: {s_name.upper()} (Threshold: {s_cfg.q_threshold_pa / 1e3:.1f} kPa)")
-        print(f"==================================================")
+        print("==================================================")
 
         p = dict(base_params)
         p["useMaxQProtectionController"] = True
@@ -406,7 +407,6 @@ def run_maxq_protection_scenarios(force_1dof: bool = True) -> Dict[str, Any]:
         ds = sim_res["dataset"]
         t_arr = np.array(ds["time"])
         q_arr = np.array(ds["adaptiveDynamicPressure"])
-        p_arr = np.array(ds["atmosphericPressureBurn"])
         t_burn = float(t_arr[-1])
 
         # Burnout state from flight trajectory at t_burn
@@ -422,7 +422,6 @@ def run_maxq_protection_scenarios(force_1dof: bool = True) -> Dict[str, Any]:
         At = float(p["At"])
         Ae0 = float(p["AR0"]) * At
         Amax = float(p["ARmax"]) * At
-        gamma = float(p.get("gamma", 1.2))
         ideal_area_arr = np.array(ds["adaptiveLawCommandExitArea"])
 
         ctrl = MaxQProtectionController(s_cfg)
@@ -498,7 +497,7 @@ def run_maxq_protection_scenarios(force_1dof: bool = True) -> Dict[str, Any]:
 # 5. PUBLICATION-GRADE PLOTTING (300 DPI)
 # -----------------------------------------------------------------------------
 
-def generate_maxq_protection_plots(results: Dict[str, Any], output_path: str = None) -> str:
+def generate_maxq_protection_plots(results: Dict[str, Any], output_path: Optional[str] = None) -> str:
     """Generate publication-quality 300 DPI multi-panel visualization."""
     import matplotlib.pyplot as plt
 

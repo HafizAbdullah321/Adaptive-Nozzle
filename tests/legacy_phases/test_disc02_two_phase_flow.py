@@ -16,36 +16,37 @@ References:
 """
 
 import math
+
 import numpy as np
 import pytest
+from test_phase1_remediation import get_base_params
 
+import nozzle_sim_21_v4_evidence as sim
 from primary_mission_config import (
-    THROAT_AREA_M2,
-    P_CHAMBER_INITIAL_PA,
-    NOZZLE_HALF_ANGLE_DEG,
-    PROPELLANT_ALUMINUM_MASS_FRACTION,
     CONDENSED_ALUMINA_MASS_FRACTION_NOMINAL,
     HERMSEN_D43_MEAN_DIAMETER_UM_NOMINAL,
+    NOZZLE_HALF_ANGLE_DEG,
+    P_CHAMBER_INITIAL_PA,
+    THROAT_AREA_M2,
     TWO_PHASE_EFFICIENCY_NOMINAL,
     TWO_PHASE_MOMENTUM_LOSS_PCT_NOMINAL,
     compute_hermsen_particle_size_and_lag_loss,
 )
-import nozzle_sim_21_v4_evidence as sim
-from test_phase1_remediation import get_base_params
 
 
 def _trapz_compat(y, x):
-    """Trapezoidal integration compatible across NumPy 1.x and 2.x."""
-    if hasattr(np, "trapezoid"):
-        return float(np.trapezoid(y, x))
-    return float(np.trapz(y, x))
+    """Trapezoidal integration using NumPy."""
+    return float(np.trapezoid(y, x))
 
 
 def test_disc02_legacy_backward_compatibility():
     """Verify bitwise legacy identity when applyTwoPhaseLoss is False or omitted."""
     params_default = get_base_params()
+    for _k in ("applyTwoPhaseLoss", "enableDynamicTwoPhase", "twoPhaseFlowLoss"):
+        params_default.pop(_k, None)
     params_explicit_false = get_base_params()
     params_explicit_false["applyTwoPhaseLoss"] = False
+    params_explicit_false["enableDynamicTwoPhase"] = False
     params_explicit_false["twoPhaseFlowLoss"] = 1.0
 
     mdot = np.full(20, 24.3149)
@@ -124,8 +125,12 @@ def test_disc02_hermsen_correlation_and_droplet_sizing():
 def test_disc02_momentum_thrust_derating_vs_pressure_thrust_decoupling():
     """Verify that two-phase particle lag derates momentum thrust strictly while leaving pressure thrust untouched."""
     params_base = get_base_params()
+    params_base["applyTwoPhaseLoss"] = False
+    params_base["enableDynamicTwoPhase"] = False
+    params_base["twoPhaseFlowLoss"] = 1.0
     params_tp = get_base_params()
     params_tp["applyTwoPhaseLoss"] = True
+    params_tp["enableDynamicTwoPhase"] = False
     params_tp["twoPhaseFlowLoss"] = 0.9725  # exactly 2.75% momentum loss
 
     mdot = np.full(20, 24.3149)

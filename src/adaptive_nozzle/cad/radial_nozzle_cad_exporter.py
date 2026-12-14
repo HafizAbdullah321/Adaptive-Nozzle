@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import math
 import pathlib
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional
 
 import numpy as np
 
@@ -451,9 +451,9 @@ def write_radial_autocad_3dsolid_script(
     r_ci = _chamber_to_hinge_inner(z_c)
     r_co = _chamber_to_hinge_outer(z_c)
     cmd.extend(["_UCS _W", f"_UCS _Z {start_az_cham:.1f}", "_UCS _X 90", "_-LAYER _S RF_CHAMBER_THROAT_CORE ", "_PLINE"])
-    for z, r in zip(z_c, r_ci):
+    for z, r in zip(z_c, r_ci, strict=True):
         cmd.append(f"{r:.3f},{z:.3f}")
-    for z, r in zip(z_c[::-1], r_co[::-1]):
+    for z, r in zip(z_c[::-1], r_co[::-1], strict=True):
         cmd.append(f"{r:.3f},{z:.3f}")
     cmd.extend(["_C", f"_REVOLVE _L  0,0 0,1 {rev_sweep}"])
 
@@ -473,9 +473,9 @@ def write_radial_autocad_3dsolid_script(
     r_ti = _chamber_to_hinge_inner(z_ti)
     r_to = _chamber_to_hinge_outer(z_ti) - 1.5
     cmd.extend(["_-LAYER _S RF_SP8115_GRAPHITE_INSERT ", "_PLINE"])
-    for z, r in zip(z_ti, r_ti):
+    for z, r in zip(z_ti, r_ti, strict=True):
         cmd.append(f"{r:.3f},{z:.3f}")
-    for z, r in zip(z_ti[::-1], r_to[::-1]):
+    for z, r in zip(z_ti[::-1], r_to[::-1], strict=True):
         cmd.append(f"{r:.3f},{z:.3f}")
     cmd.extend(["_C", f"_REVOLVE _L  0,0 0,1 {rev_sweep}"])
 
@@ -678,7 +678,7 @@ def export_radial_cad_artifacts(
     root_dir: Optional[pathlib.Path] = None,
     artifact_copy_dir: Optional[pathlib.Path] = None,
     deploy_fraction: float = 1.0,
-) -> Dict[str, object]:
+) -> Dict[str, Any]:
     """Generate all Autodesk AutoCAD DXF, ACIS 3DSOLID .scr, binary STL, and preview PNG files."""
     root = pathlib.Path(root_dir) if root_dir is not None else pathlib.Path(__file__).resolve().parents[3]
     cad_dir = root / "outputs" / "cad"

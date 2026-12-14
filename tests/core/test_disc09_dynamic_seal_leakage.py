@@ -15,24 +15,14 @@ References:
 - ISO 3408-1 / ECSS-E-ST-32-10C Standards for Dynamic Gas Seals.
 """
 
-import math
 import numpy as np
 import pytest
 
+import nozzle_sim_21_v4_evidence as sim
 from primary_mission_config import (
-    AR0_PRIMARY,
-    ARMAX_PRIMARY,
-    THROAT_AREA_M2,
-    NOZZLE_HALF_ANGLE_DEG,
-    P_CHAMBER_INITIAL_PA,
-    DYNAMIC_SEAL_GAP_NOMINAL_M,
-    DYNAMIC_SEAL_DISCHARGE_COEFF,
     DYNAMIC_SEAL_ALLOWABLE_LEAK_FRACTION,
-    SEAM_COUNT_TOTAL,
-    NOMINAL_MISSION_MDOT_KG_S,
     compute_compressible_seam_leakage,
 )
-import nozzle_sim_21_v4_evidence as sim
 
 
 def _legacy_seal_base_params() -> dict:

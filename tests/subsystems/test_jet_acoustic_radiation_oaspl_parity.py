@@ -15,11 +15,12 @@ Governing Aerospace Literature:
 """
 
 import math
+
 import numpy as np
 import pytest
 
-import primary_mission_config as pmc
 import nozzle_sim_21_v4_evidence as nse
+import primary_mission_config as pmc
 
 
 def test_mechanical_and_acoustic_power_scaling():

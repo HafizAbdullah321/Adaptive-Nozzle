@@ -1,0 +1,139 @@
+{
+  "generated_utc": "2026-12-06T19:36:35Z",
+  "dataset_summary": {
+    "n_total": 65,
+    "n_train": 39,
+    "n_cal": 13,
+    "n_test": 13,
+    "n_dropped_invalid": 0,
+    "missing_counts": {
+      "At_cm2": 0,
+      "AR0": 0,
+      "ARmax": 0,
+      "ballast_kg": 0,
+      "tau_ms": 0,
+      "fixed_apogee_km": 0,
+      "adaptive_apogee_km": 0,
+      "gain_pct": 0,
+      "hw_limited_pct": 0
+    },
+    "features": [
+      "At_cm2",
+      "AR0",
+      "ARmax",
+      "ballast_kg",
+      "tau_ms"
+    ],
+    "targets": [
+      "fixed_apogee_km",
+      "adaptive_apogee_km",
+      "gain_pct",
+      "hw_limited_pct"
+    ]
+  },
+  "best_model": "RidgeBaseline",
+  "model_comparison": [
+    {
+      "model": "NaiveMean",
+      "cv_gain_mae_pct": 3.5345,
+      "cv_gain_rmse_pct": 4.6175,
+      "cv_gain_r2": -0.031,
+      "cv_adaptive_mae_km": 44.2518,
+      "cv_adaptive_r2": -0.0601,
+      "test_gain_mae_pct": 4.2113,
+      "test_gain_mae_ci95_pct": [
+        2.5774,
+        6.0334
+      ],
+      "test_gain_r2": -0.0579,
+      "test_adaptive_mae_km": 48.5083,
+      "batch_infer_ms": 0.022
+    },
+    {
+      "model": "RidgeBaseline",
+      "cv_gain_mae_pct": 0.8572,
+      "cv_gain_rmse_pct": 1.1333,
+      "cv_gain_r2": 0.9379,
+      "cv_adaptive_mae_km": 8.7315,
+      "cv_adaptive_r2": 0.9446,
+      "test_gain_mae_pct": 0.7594,
+      "test_gain_mae_ci95_pct": [
+        0.4805,
+        1.0781
+      ],
+      "test_gain_r2": 0.9672,
+      "test_adaptive_mae_km": 7.3289,
+      "batch_infer_ms": 0.849
+    },
+    {
+      "model": "RandomForest",
+      "cv_gain_mae_pct": 2.022,
+      "cv_gain_rmse_pct": 2.507,
+      "cv_gain_r2": 0.6961,
+      "cv_adaptive_mae_km": 12.3248,
+      "cv_adaptive_r2": 0.9035,
+      "test_gain_mae_pct": 1.0951,
+      "test_gain_mae_ci95_pct": [
+        0.5989,
+        1.8456
+      ],
+      "test_gain_r2": 0.8996,
+      "test_adaptive_mae_km": 10.7893,
+      "batch_infer_ms": 39.162
+    },
+    {
+      "model": "DeepMLP",
+      "cv_gain_mae_pct": 1.0336,
+      "cv_gain_rmse_pct": 1.278,
+      "cv_gain_r2": 0.921,
+      "cv_adaptive_mae_km": 8.9157,
+      "cv_adaptive_r2": 0.9345,
+      "test_gain_mae_pct": 0.6443,
+      "test_gain_mae_ci95_pct": [
+        0.3109,
+        1.0773
+      ],
+      "test_gain_r2": 0.9657,
+      "test_adaptive_mae_km": 8.2893,
+      "batch_infer_ms": 0.787
+    }
+  ],
+  "conformal_calibration": {
+    "target_coverage": 0.9,
+    "q90_fixed_km": 17.936,
+    "q90_adaptive_km": 33.9854,
+    "q90_gain_pct": 5.3439,
+    "q90_hw_limited_pct": 21.3255,
+    "test_empirical_coverage_gain": 1.0,
+    "test_empirical_coverage_adaptive": 1.0,
+    "sparse_multiplier": 1.5
+  },
+  "slice_errors_test": [
+    {
+      "slice": "ARmax < 55",
+      "n": 3,
+      "gain_mae_pct": 1.3655,
+      "adaptive_mae_km": 14.3173
+    },
+    {
+      "slice": "ARmax >= 55",
+      "n": 10,
+      "gain_mae_pct": 0.5775,
+      "adaptive_mae_km": 5.2323
+    },
+    {
+      "slice": "Fast servo (tau < 20 ms)",
+      "n": 9,
+      "gain_mae_pct": 0.6395,
+      "adaptive_mae_km": 5.5467
+    },
+    {
+      "slice": "Slow servo (tau >= 20 ms)",
+      "n": 4,
+      "gain_mae_pct": 1.029,
+      "adaptive_mae_km": 11.3388
+    }
+  ],
+  "single_point_infer_ms": 0.724,
+  "scope_notice": "Non-authoritative 1-DOF surrogate trained strictly for fast interactive design exploration; authoritative mission KPIs, 6-DOF RocketPy telemetry, and NASA-STD-7009A ledgers remain unchanged."
+}

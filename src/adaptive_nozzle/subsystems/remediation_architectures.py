@@ -5,8 +5,7 @@ EEC packaging, altitude-compromise baseline, SPGG actuator, and expanded mission
 """
 
 import math
-from typing import Dict, Any, Tuple, Optional, Union
-import numpy as np
+from typing import Any, Dict, Optional
 
 from adaptive_nozzle.config.constants import G0, THROAT_AREA_M2
 from adaptive_nozzle.physics.internal_flow import (

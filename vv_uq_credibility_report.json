@@ -1,12 +1,12 @@
 {
-  "generated_utc": "2026-11-27T10:28:57Z",
+  "generated_utc": "2026-12-09T18:09:41Z",
   "source_sha256": {
-    "primary_mission_config.py": "a7f6928d33d193082f15935c1109971946db34ea7a2ed3b9442616c673329794",
-    "nozzle_sim_21_v4_evidence.py": "77a55039f9d1a887a667a0d80c5968ab5e6dbc380416b32660c792e98fe50981",
-    "adaptive_feasibility_gate.py": "067141c452f8313aa801fb3a530de6bb83c265bc3c0769d54bc748f18f93de2f",
-    "actuator_feasibility_corrected.py": "1d2608bcaf71cb52cc68311d027d719c343c9bbe61eb8a7e196c3ebd90712c9b",
-    "thermal_seal_feasibility.py": "2a08589227aaf04c2cd3c9d9e9362bfdb5ca49d8a1e9b82605525273eae77de6",
-    "vv_uq_credibility.py": "49075344c8159af8ac53063827eb4464cbc798cff6e2972d662ab3ccb7204603"
+    "primary_mission_config.py": "1acd6926f55e78f03ab5e7b912070f6406b75c210bf5f20438c49cf7bfcee82b",
+    "nozzle_sim_21_v4_evidence.py": "377249d1f725e7d966c34ea577daa39d3fb658756975a05d2e5a10b4efb4a383",
+    "adaptive_feasibility_gate.py": "93e0aed81072d0be766d91f06df9aaea03877da051fe8e42d4e7a88ef24299c5",
+    "actuator_feasibility_corrected.py": "03810e18f3ef02f41370e1a3180c87f0bdb6a5a18aba01b42823c07d9287756f",
+    "thermal_seal_feasibility.py": "83a722210a158692bb47334d67b19d581a637e269c4c21cf2654bd397bf5740d",
+    "vv_uq_credibility.py": "9c514ae7208d5ff226505e0f385d7cf06dcaacf6204b293c2926d3eb2a4d66f9"
   },
   "configuration": {
     "AR0": 15.12533156965944,
@@ -254,7 +254,7 @@
         "level": 3,
         "max_level": 4,
         "basis": "Max apogee 995.41 km (< 1000 km USSA-76 limit: True); Stage-1 Gate NOT_DEMONSTRATED (G1.1-G1.10 consistent; S2-S9 open).",
-        "gap": "By-construction equal 3-insert actuation (G1.4 finding); stuck-petal failure mode unsimulated."
+        "gap": "Nominal flightActuator uses equal 3-insert loads (G1.4 finding); stuck-petal freeze & asymmetric faults evaluated separately in fault_and_envelope_upgrade_report.json without hardware test data."
       },
       {
         "factor": "7. Coupled Multi-Disciplinary Margins",
@@ -350,5 +350,5 @@
       }
     ]
   },
-  "test_suite_summary": "150 passed, 1 skipped across tests/core/ (138 passed, 1 skipped) and Rao/gravity/TPS subsystem suites; 0 cycles across 18 src/adaptive_nozzle modules"
+  "test_suite_summary": "Automated pytest regression suite verified (see ledger)"
 }

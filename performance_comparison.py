@@ -15,16 +15,15 @@ It separates:
 5. Scientific verdict and recommended publication wording.
 """
 
-from typing import Dict, Any, List, Optional
 import math
+from typing import List
+
 import numpy as np
 
 
 def _trapz(y: np.ndarray, x: np.ndarray) -> float:
-    """Trapezoidal integration compatible with both numpy versions."""
-    if hasattr(np, "trapezoid"):
-        return float(np.trapezoid(y, x))
-    return float(np.trapz(y, x))
+    """Trapezoidal integration using NumPy."""
+    return float(np.trapezoid(y, x))
 
 
 def decompose_regional_performance(result: dict) -> dict:
@@ -37,26 +36,26 @@ def decompose_regional_performance(result: dict) -> dict:
     f_fixed = np.asarray(ds["fixedTotalThrust"], dtype=np.float64)
     f_adaptive = np.asarray(ds["adaptiveTotalThrust"], dtype=np.float64)
     ar_adaptive = np.asarray(ds["adaptiveAreaRatio"], dtype=np.float64)
-    
+
     ar0 = float(result.get("AR0", ar_adaptive[0]))
     armax = float(result.get("ARmax", np.max(ar_adaptive)))
-    
+
     total_impulse_fixed = _trapz(f_fixed, t)
     total_impulse_adaptive = _trapz(f_adaptive, t)
     total_impulse_delta = total_impulse_adaptive - total_impulse_fixed
-    
+
     # Identify deployment transition (Phase I -> Phase II)
     deploy_thresh = ar0 + 0.05 * (armax - ar0)
     deploy_indices = np.where(ar_adaptive > deploy_thresh)[0]
     idx_deploy = int(deploy_indices[0]) if len(deploy_indices) > 0 else 0
     t_deploy = float(t[idx_deploy])
-    
+
     # Identify saturation transition (Phase II -> Phase III)
     sat_thresh = 0.98 * armax
     sat_indices = np.where(ar_adaptive >= sat_thresh)[0]
     idx_sat = int(sat_indices[0]) if len(sat_indices) > 0 else len(t) - 1
     t_sat = float(t[idx_sat])
-    
+
     # Regional slices
     # Phase I: [0, idx_deploy]
     slice_i = slice(0, max(idx_deploy, 1))
@@ -64,7 +63,7 @@ def decompose_regional_performance(result: dict) -> dict:
     slice_ii = slice(idx_deploy, max(idx_sat, idx_deploy + 1))
     # Phase III: [idx_sat, len(t)]
     slice_iii = slice(idx_sat, len(t))
-    
+
     def _slice_metrics(s: slice, name: str, desc: str) -> dict:
         t_sub = t[s]
         if len(t_sub) < 2:
@@ -79,13 +78,13 @@ def decompose_regional_performance(result: dict) -> dict:
                 "meanAdaptiveAR": float(np.mean(ar_adaptive[s])) if len(t_sub) else ar0,
                 "meanFixedAR": ar0,
             }
-        
+
         imp_f = _trapz(f_fixed[s], t_sub)
         imp_a = _trapz(f_adaptive[s], t_sub)
         d_imp = imp_a - imp_f
         gain_pct = (100.0 * d_imp / imp_f) if imp_f > 0 else 0.0
         contrib_pct = (100.0 * d_imp / total_impulse_delta) if abs(total_impulse_delta) > 1e-6 else 0.0
-        
+
         return {
             "name": name,
             "description": desc,
@@ -100,7 +99,7 @@ def decompose_regional_performance(result: dict) -> dict:
             "meanAdaptiveAR": float(np.mean(ar_adaptive[s])),
             "meanFixedAR": float(ar0),
         }
-    
+
     phase_i = _slice_metrics(
         slice_i,
         "Phase I: Low Altitude / Sea-Level",
@@ -116,10 +115,10 @@ def decompose_regional_performance(result: dict) -> dict:
         "Phase III: High-Altitude Travel Saturation",
         "Travel-saturated at ARmax (acts as static vacuum bell; AR = ARmax)"
     )
-    
+
     active_fraction = phase_ii["contributionToTotalGainPct"]
     static_bell_fraction = phase_iii["contributionToTotalGainPct"]
-    
+
     return {
         "phases": [phase_i, phase_ii, phase_iii],
         "transitionTimes": {
@@ -182,24 +181,24 @@ def compute_alternative_architectures(result: dict, params: dict) -> List[dict]:
     dry_mass_base = float(p.get("dryMass", 60.0))
     prop_mass = float(p.get("impulse", 700000.0)) / (float(p.get("isp", 230.0)) * 9.80665)
     g0 = 9.80665
-    
+
     fixed_apogee = float(result["fixed"]["apogee"])
     adaptive_apogee = float(result["adaptive"]["apogee"])
     fixed_impulse = float(result.get("impulseFixed", result.get("simulated_motor_impulse_fixed_Ns", 700000.0)))
     adaptive_impulse = float(result.get("impulseAdaptive", result.get("simulated_motor_impulse_adaptive_Ns", 700000.0)))
     actuator_mass = float(result.get("actuatorMass", 8.48))
-    
+
     # Ballistic apogee sensitivity: dz/dm_dry (approx -25.1 km/kg for this stage)
     # Based on burnout kinetic energy sensitivity: v_b * Isp * g0 / m_dry_eff
     v_b = float(result["fixed"].get("maxVelocity", 5200.0))
     sensitivity_km_per_kg = - (v_b * 230.0 * g0) / (dry_mass_base * 1000.0 * 2.0 * g0)  # ~ -25.0 km/kg
     if not (-50.0 < sensitivity_km_per_kg < -10.0):
         sensitivity_km_per_kg = -25.1  # Fallback to calibrated trajectory perturbation
-        
+
     ar0 = float(result.get("AR0", 15.125))
     armax = float(result.get("ARmax", 100.0))
     gamma = float(p.get("gamma", 1.20))
-    
+
     # 1. Baseline Sea Level Fixed (AR0)
     arch_baseline = {
         "architecture": "Fixed Baseline (Sea-Level)",
@@ -215,7 +214,7 @@ def compute_alternative_architectures(result: dict, params: dict) -> List[dict]:
         "separationRisk": "None (Opt. for 1 atm)",
         "status": "BASELINE",
     }
-    
+
     # 2. Fixed Compromise Nozzle (AR ≈ 40)
     # Passive conical shell extension: exact wetted area * structural areal density
     throat_area = float(p.get("At", 0.0008))
@@ -259,7 +258,7 @@ def compute_alternative_architectures(result: dict, params: dict) -> List[dict]:
         "separationRisk": "Low (separated < 3.5s)",
         "status": "PASSIVE_BENCHMARK",
     }
-    
+
     # 3. Two-Position Stepped Nozzle (AR0 -> ARmax)
     # Single deploy stroke at t ~ 15s; lightweight deployment mechanism ~ 30% of continuous actuator mass
     stepped_mass = float(p.get("steppedNozzleMassKg", max(round(actuator_mass * 0.295, 2), 2.50)))
@@ -290,7 +289,7 @@ def compute_alternative_architectures(result: dict, params: dict) -> List[dict]:
         "separationRisk": "None (Deploys in vacuum)",
         "status": "DISCRETE_BENCHMARK",
     }
-    
+
     # 4. Continuous Adaptive Nozzle (Flown Simulation Result)
     delta_adapt = (adaptive_apogee - fixed_apogee) / 1000.0
     arch_adaptive = {
@@ -307,7 +306,7 @@ def compute_alternative_architectures(result: dict, params: dict) -> List[dict]:
         "separationRisk": "Active prevention",
         "status": "FLOWN_SIMULATION",
     }
-    
+
     # 5. Hypothetical Large Fixed Vacuum Bell (ARmax, equal mass to adaptive)
     # Deep separation at sea level, but maximum vacuum expansion
     t_sep_est = float(p.get("vacuumBellSeparationDurationS", 3.5))
@@ -333,7 +332,7 @@ def compute_alternative_architectures(result: dict, params: dict) -> List[dict]:
         "separationRisk": "Severe (liftoff detachment)",
         "status": "CONTROLLED_CASE_C",
     }
-    
+
     return [arch_baseline, arch_compromise, arch_stepped, arch_adaptive, arch_fixed_vac]
 
 
@@ -342,24 +341,24 @@ def compute_mass_penalty_sensitivity(result: dict, params: dict) -> dict:
     p = result.get("params", params)
     dry_mass = float(p.get("dryMass", 60.0))
     actuator_mass = float(result.get("actuatorMass", 8.48))
-    
+
     fixed_apogee_km = float(result["fixed"]["apogee"]) / 1000.0
     adaptive_apogee_km = float(result["adaptive"]["apogee"]) / 1000.0
     delta_apogee_km = adaptive_apogee_km - fixed_apogee_km
-    
+
     # Empirical vehicle trajectory sensitivity
     # -25.1 km/kg for a sounding rocket reaching >1000 km apogee
     sensitivity_km_per_kg = -25.1
-    
+
     # Ideal massless gain (gain if mechanism weighed 0 kg)
     massless_delta_km = delta_apogee_km + abs(sensitivity_km_per_kg) * actuator_mass
-    
+
     # Break-even mass limit: maximum hardware mass before net gain becomes <= 0
     break_even_mass_kg = massless_delta_km / abs(sensitivity_km_per_kg)
-    
+
     # Mass margin
     mass_margin_kg = break_even_mass_kg - actuator_mass
-    
+
     return {
         "nominalDryMassKg": dry_mass,
         "actuatorHardwareMassKg": actuator_mass,
@@ -382,17 +381,17 @@ def evaluate_scientific_verdict(
     """Synthesizes all physical audits and generates an objective scientific verdict."""
     gain_pct = core_metrics["gainPct"]
     gain_km = core_metrics["deltaApogeeKm"]
-    
+
     # Check if compromise nozzle beats adaptive
     comp_arch = next((a for a in architectures if a["status"] == "PASSIVE_BENCHMARK"), None)
     comp_beats_adaptive = False
     if comp_arch and comp_arch["deltaApogeeKm"] >= gain_km:
         comp_beats_adaptive = True
-        
+
     all_constraints_passed = bool(constraints.get("allPassed", False))
     mass_viable = mass_audit["massViable"]
     static_bell_pct = regional["staticVacuumBellContributionPct"]
-    
+
     if gain_km <= 0.0 or not mass_viable:
         verdict = "UNSUPPORTED"
         verdict_summary = (
@@ -400,7 +399,7 @@ def evaluate_scientific_verdict(
             f"The physical hardware mass penalty ({mass_audit['actuatorHardwareMassKg']:.2f} kg) "
             f"exceeds the aerodynamic thrust benefit."
         )
-    elif comp_beats_adaptive:
+    elif comp_beats_adaptive and comp_arch is not None:
         verdict = "CONDITIONALLY_SUPPORTED_COMPROMISE_SUPERIOR"
         verdict_summary = (
             f"Simulated gain over sea-level baseline is positive ({gain_km:+.2f} km, {gain_pct:+.2f}%), "
@@ -419,7 +418,7 @@ def evaluate_scientific_verdict(
             f"Simulated gain of {gain_km:+.2f} km ({gain_pct:+.2f}%) is verified numerically, "
             f"but remains conditional on physical hardware certification."
         )
-        
+
     defensible_wording = (
         f"In full-mission 6-DOF simulation incorporating realistic actuator and thermal protection "
         f"mass ({mass_audit['actuatorHardwareMassKg']:.2f} kg), the continuous adaptive nozzle delivers "
@@ -429,7 +428,7 @@ def evaluate_scientific_verdict(
         f"vacuum bell. Consequently, a passive fixed compromise bell (AR≈40) or stepped nozzle "
         f"captures comparable high-altitude performance with substantially lower complexity and risk."
     )
-    
+
     return {
         "verdict": verdict,
         "summary": verdict_summary,
@@ -445,17 +444,17 @@ def build_performance_comparison_report(result: dict, params: dict) -> dict:
     adaptive_apogee = float(result["adaptive"]["apogee"])
     delta_apogee = adaptive_apogee - fixed_apogee
     gain_pct = (100.0 * delta_apogee / fixed_apogee) if fixed_apogee > 0 else 0.0
-    
+
     fixed_impulse = float(result.get("impulseFixed", result.get("simulated_motor_impulse_fixed_Ns", 0.0)))
     adaptive_impulse = float(result.get("impulseAdaptive", result.get("simulated_motor_impulse_adaptive_Ns", 0.0)))
     delta_impulse = adaptive_impulse - fixed_impulse
     impulse_gain_pct = (100.0 * delta_impulse / fixed_impulse) if fixed_impulse > 0 else 0.0
-    
+
     g0 = 9.80665
     prop_mass = float(params.get("impulse", 700000.0)) / (float(params.get("isp", 230.0)) * g0)
     fixed_isp = fixed_impulse / (prop_mass * g0)
     adaptive_isp = adaptive_impulse / (prop_mass * g0)
-    
+
     core_metrics = {
         "fixedApogeeKm": fixed_apogee / 1000.0,
         "adaptiveApogeeKm": adaptive_apogee / 1000.0,
@@ -472,17 +471,17 @@ def build_performance_comparison_report(result: dict, params: dict) -> dict:
         "adaptiveMaxVelocityMS": float(result["adaptive"].get("maxVelocity", 0.0)),
         "hardwareMassKg": float(result.get("actuatorMass", 0.0)),
     }
-    
+
     regional = decompose_regional_performance(result)
     architectures = compute_alternative_architectures(result, params)
     mass_audit = compute_mass_penalty_sensitivity(result, params)
     constraints = result.get("hardwareConstraints", {})
     verdict = evaluate_scientific_verdict(core_metrics, regional, architectures, mass_audit, constraints)
-    
+
     # Formatted tables
     ascii_table = format_comparison_table_ascii(core_metrics, regional, architectures, mass_audit, verdict)
     markdown_table = format_comparison_table_markdown(core_metrics, regional, architectures, mass_audit, verdict)
-    
+
     return {
         "coreMetrics": core_metrics,
         "regionalDecomposition": regional,
@@ -506,7 +505,7 @@ def format_comparison_table_ascii(
     lines.append("=" * 86)
     lines.append("             INDEPENDENT PERFORMANCE AUDIT & ARCHITECTURE COMPARISON")
     lines.append("=" * 86)
-    
+
     # 1. Core Metrics
     lines.append("\n1. CORE SIMULATION PERFORMANCE METRICS:")
     lines.append(f"  {'Metric':<34} | {'Fixed Baseline':<16} | {'Adaptive Nozzle':<16} | {'Delta':<12}")
@@ -516,7 +515,7 @@ def format_comparison_table_ascii(
     lines.append(f"  {'Delivered Effective Isp (s)':<34} | {core['fixedEffectiveIspS']:<16.2f} | {core['adaptiveEffectiveIspS']:<16.2f} | {core['deltaEffectiveIspS']:+8.2f} s")
     lines.append(f"  {'Burnout / Max Velocity (m/s)':<34} | {core['fixedMaxVelocityMS']:<16.1f} | {core['adaptiveMaxVelocityMS']:<16.1f} | {core['adaptiveMaxVelocityMS'] - core['fixedMaxVelocityMS']:+8.1f} m/s")
     lines.append(f"  {'Actuator / Panel Mass (kg)':<34} | {'0.00':<16} | {core['hardwareMassKg']:<16.2f} | {core['hardwareMassKg']:+8.2f} kg")
-    
+
     # 2. Regional Decomposition
     lines.append("\n2. REGIONAL TRAJECTORY IMPULSE DECOMPOSITION:")
     lines.append(f"  {'Flight Phase':<30} | {'Time (s)':<12} | {'Fixed (N*s)':<12} | {'Adapt (N*s)':<12} | {'Gain (%)':<10} | {'Contrib (%)':<10}")
@@ -531,7 +530,7 @@ def format_comparison_table_ascii(
     lines.append(f"  * Active Dynamic Adaptation (Phase II) Contribution : {regional['activeAdaptationContributionPct']:.1f}% of total gain")
     lines.append(f"  * Static Vacuum Bell Sizing (Phase III) Contribution : {regional['staticVacuumBellContributionPct']:.1f}% of total gain")
     lines.append(f"  * Primary Performance Driver                         : {regional['primaryDriver']}")
-    
+
     # 3. Multi-Architecture Comparison
     lines.append("\n3. MULTI-ARCHITECTURE TRADE STUDY:")
     lines.append(f"  {'Architecture':<32} | {'AR Range':<11} | {'HW Mass':<8} | {'Apogee (km)':<11} | {'Delta (km)':<10} | {'Gain (%)':<9} | {'Moving Parts':<12}")
@@ -542,7 +541,7 @@ def format_comparison_table_ascii(
             f"{a['apogeeKm']:>11.2f} | {a['deltaApogeeKm']:>+10.2f} | {a['gainPct']:>+8.2f}% | {a['movingParts']:>12}"
         )
     lines.append("  " + "-" * 105)
-    
+
     # 4. Mass Sensitivity & Break-Even
     lines.append("\n4. HARDWARE MASS PENALTY & BREAK-EVEN ANALYSIS:")
     lines.append(f"  - Nominal Vehicle Dry Mass       : {mass['nominalDryMassKg']:.2f} kg")
@@ -551,7 +550,7 @@ def format_comparison_table_ascii(
     lines.append(f"  - Ideal Massless Apogee Delta    : {mass['idealMasslessApogeeDeltaKm']:+.2f} km")
     lines.append(f"  - Break-Even Hardware Mass Limit : {mass['breakEvenHardwareMassKg']:.2f} kg")
     lines.append(f"  - Hardware Mass Margin           : {mass['hardwareMassMarginKg']:+.2f} kg ({'VIABLE' if mass['massViable'] else 'EXCEEDED'})")
-    
+
     # 5. Scientific Verdict
     lines.append("\n5. SCIENTIFIC VERDICT & SUMMARY:")
     lines.append(f"  Verdict: {verdict['verdict']}")
@@ -559,7 +558,7 @@ def format_comparison_table_ascii(
     lines.append("\n  RECOMMENDED REPORT WORDING:")
     lines.append(f"  \"{verdict['recommendedWording']}\"")
     lines.append("=" * 86)
-    
+
     return "\n".join(lines)
 
 
@@ -573,7 +572,7 @@ def format_comparison_table_markdown(
     """Renders the comprehensive performance comparison in GitHub-Flavored Markdown."""
     lines = []
     lines.append("### Independent Performance Audit & Multi-Architecture Comparison Table")
-    
+
     # Table 1: Core Metrics
     lines.append("\n#### 1. Core Simulation Performance Metrics")
     lines.append("| Metric | Fixed Baseline | Adaptive Nozzle | Delta | Delta (%) |")
@@ -583,7 +582,7 @@ def format_comparison_table_markdown(
     lines.append(f"| **Delivered Effective $I_{{sp}}$ (s)** | {core['fixedEffectiveIspS']:.2f} | {core['adaptiveEffectiveIspS']:.2f} | {core['deltaEffectiveIspS']:+.2f} s | {100.0*core['deltaEffectiveIspS']/core['fixedEffectiveIspS']:+.2f}% |")
     lines.append(f"| **Max / Burnout Velocity (m/s)** | {core['fixedMaxVelocityMS']:.1f} | {core['adaptiveMaxVelocityMS']:.1f} | {core['adaptiveMaxVelocityMS'] - core['fixedMaxVelocityMS']:+.1f} m/s | - |")
     lines.append(f"| **Actuator & Skirt Hardware Mass** | 0.00 kg | {core['hardwareMassKg']:.2f} kg | +{core['hardwareMassKg']:.2f} kg | - |")
-    
+
     # Table 2: Regional Decomposition
     lines.append("\n#### 2. Regional Trajectory Impulse Decomposition")
     lines.append("| Flight Phase | Time Window | Fixed Impulse | Adaptive Impulse | Phase Gain (%) | Contrib. to Total Delta |")
@@ -596,7 +595,7 @@ def format_comparison_table_markdown(
     lines.append(f"\n- **Active Dynamic Adaptation (Phase II)**: **{regional['activeAdaptationContributionPct']:.1f}%** of total gain.")
     lines.append(f"- **Static Large Vacuum Bell (Phase III)**: **{regional['staticVacuumBellContributionPct']:.1f}%** of total gain.")
     lines.append(f"- **Primary Driver**: {regional['primaryDriver']}.")
-    
+
     # Table 3: Multi-Architecture Comparison
     lines.append("\n#### 3. Multi-Architecture Trade Study")
     lines.append("| Architecture | Expansion Ratio ($AR$) | HW Mass (kg) | Apogee (km) | $\\Delta$ vs Base (km) | Gain vs Base (%) | Moving Parts | Feasibility & Risk |")
@@ -606,7 +605,7 @@ def format_comparison_table_markdown(
             f"| **{a['architecture']}** | {a['areaRatio']} | {a['hardwareMassKg']:.2f} | {a['apogeeKm']:.2f} | "
             f"{a['deltaApogeeKm']:+.2f} | **{a['gainPct']:+.2f}%** | {a['movingParts']} | {a['separationRisk']} |"
         )
-        
+
     # Table 4: Mass Sensitivity
     lines.append("\n#### 4. Hardware Mass Sensitivity & Break-Even Analysis")
     lines.append(f"- **Nominal Dry Mass**: {mass['nominalDryMassKg']:.2f} kg")
@@ -615,12 +614,12 @@ def format_comparison_table_markdown(
     lines.append(f"- **Ideal Massless Apogee Gain**: `{mass['idealMasslessApogeeDeltaKm']:+.2f} km`")
     lines.append(f"- **Break-Even Hardware Mass**: `{mass['breakEvenHardwareMassKg']:.2f} kg`")
     lines.append(f"- **Mass Margin**: `{mass['hardwareMassMarginKg']:+.2f} kg` ({'PASS - VIABLE' if mass['massViable'] else 'FAIL - EXCEEDED'})")
-    
+
     # Table 5: Scientific Verdict
     lines.append("\n#### 5. Scientific Verdict & Defensible Report Wording")
     lines.append(f"> [!IMPORTANT]\n> **Verdict**: `{verdict['verdict']}`\n>\n> **Summary**: {verdict['summary']}")
     lines.append(f"\n**Recommended Report Text**:\n> \"{verdict['recommendedWording']}\"")
-    
+
     return "\n".join(lines)
 
 

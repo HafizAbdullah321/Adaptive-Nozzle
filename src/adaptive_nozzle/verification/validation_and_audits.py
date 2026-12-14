@@ -2,21 +2,18 @@
 from __future__ import annotations
 
 import warnings
+
 warnings.filterwarnings("ignore", category=RuntimeWarning, module="rocketpy")
 
 import math
 import os
-import sys
-import random
-import csv as csv_module
-from dataclasses import dataclass
-from numbers import Real
-from typing import Optional
+from typing import Any, Optional
 
 os.environ.setdefault("MPLBACKEND", "Agg")
 
 import numpy as np
 
+pmc: Any
 try:
     import primary_mission_config as pmc
 except ImportError:
@@ -54,15 +51,15 @@ from adaptive_nozzle.simulation.nozzle_physics import (
 )
 from adaptive_nozzle.simulation.picard_solver import compare_nozzles
 from adaptive_nozzle.simulation.thermo_and_flow_core import (
+    _FT_TO_M,
+    _PSI_PER_BAR,
+    _RANKINE_TO_K,
     EARTH_RADIUS_M,
     G0,
     MOTOR_MODEL,
     NOZZLE_EXIT_TO_BODY_DIAMETER_MAX,
     P0_SEA_LEVEL,
     TC_DEFAULT,
-    _FT_TO_M,
-    _PSI_PER_BAR,
-    _RANKINE_TO_K,
     _facade_module,
     gravity_at,
     isentropic_pressure_ratio,
@@ -97,8 +94,6 @@ from adaptive_nozzle.verification.diagnostics_and_metrics import (
     print_separation_audit,
     run_pressure_matching_diagnostics,
 )
-
-
 
 # =============================================================================
 # SECTION 6 -- NUMERICAL AND PHYSICAL VALIDATION CHECKS
@@ -204,7 +199,9 @@ def run_validation_checks(result: dict, params: dict) -> dict:
         # v11: a BATES motor has no flat plateau, so "sea-level optimum" refers to the design (mean) chamber pressure:
         # the time-weighted mean of Pc over the burn samples with mdot >= 50% of its maximum (for the legacy trapezoid
         # this is the plateau). Pe/P0 at that pressure with the fixed bell must be ~1.
-        _t = np.asarray(ds["time"]); _mdot = np.asarray(ds["massFlowRate"]); _pc = np.asarray(ds["chamberPressure"])
+        _t = np.asarray(ds["time"])
+        _mdot = np.asarray(ds["massFlowRate"])
+        _pc = np.asarray(ds["chamberPressure"])
         _live = _mdot >= 0.5 * float(np.max(_mdot))
         _w = np.gradient(_t)[_live]
         _pc_mean = float(np.sum(_pc[_live] * _w) / np.sum(_w))
@@ -353,7 +350,8 @@ def run_validation_checks(result: dict, params: dict) -> dict:
         _Ms = 1.0 if _ar_eff <= 1.0 + 1e-9 else solve_exit_mach(_ar_eff, _gs)
         _resid = abs(_Pc * isentropic_pressure_ratio(_Ms, _gs) / _pa_deep - float(schmucker_ratio(_Ms)))
     finally:
-        NOZZLE_MODEL.clear(); NOZZLE_MODEL.update(_saved_nm)
+        NOZZLE_MODEL.clear()
+        NOZZLE_MODEL.update(_saved_nm)
     add("Schmucker truncation model is continuous across the dynamic criterion Pe/Pa = (1.88 Me - 1)^-0.64 and flags deeper over-expansion",
         abs(_fa - _fs) <= 1e-3 * max(abs(_fa), 1.0) and _flag,
         f"Me = {_Me:.3f}, threshold = {_thr:.3f}; F(attached side) = {_fa:.3f} N, F(separated side) = {_fs:.3f} N")
@@ -666,7 +664,7 @@ def run_phase14_validation_report(base_params: dict, max_iterations: int = 6, fo
     add("Sweep-selected candidate received an independent, freshly-simulated verification run",
         verification["status"] != "ok" or "verificationRunResult" in verification["sweepSelected"])
 
-    import inspect as _inspect   # local, additive import -- avoids touching the module's top-level import block
+    import inspect as _inspect  # local, additive import -- avoids touching the module's top-level import block
     phase14_functions = (evaluate_design_candidate, strengthened_parameter_sweep, select_and_verify_sweep_candidate,
                          run_coarse_to_refine_workflow, compute_full_flight_vehicle_metrics,
                          compute_burn_window_nozzle_metrics, compute_actuator_limitation_diagnostics,
@@ -723,11 +721,12 @@ def classify_validation_checks(validation: dict) -> dict:
                  "Dynamic Cf", "Lookahead", "Schmucker", "Max-Q", "Adaptive nozzle dynamic pressure", "Isp(t) bounded", "Cd(M) bounded",
                  "Mach number non-negative", "Ignition clamp", "Exhaust velocity", "Atmospheric pressure decreases",
                  "respects the physical airframe geometry", "Pe=Pa reachability", "Expansion-freedom", "ideal_required_AR")
-    numerical, physics = [], []
+    numerical: list[dict[str, Any]] = []
+    physics: list[dict[str, Any]] = []
     for c in validation["checks"]:
         (physics if any(k in c["name"] for k in phys_keys) else numerical).append(c)
     return {"numerical": numerical, "physics": physics,
-            "numericalPassed": sum(1 for c in numerical if c["passed"]), "physicsPassed": sum(1 for c in physics if c["passed"])}
+            "numericalPassed": sum(1 for c in numerical if bool(c["passed"])), "physicsPassed": sum(1 for c in physics if bool(c["passed"]))}
 
 
 def run_physics_model_audit(result: dict, params: dict, impulse_rec: Optional[dict] = None) -> list:
@@ -759,7 +758,8 @@ def run_physics_model_audit(result: dict, params: dict, impulse_rec: Optional[di
     sat = 100.0 * float(np.mean(np.asarray(result["dataset"]["actuatorRateSaturated"], dtype=bool)))
     hm = result.get("hardwareModel", {})
     _fa3 = hm.get("flightActuator", {})
-    _T3 = np.asarray(_fa3.get("insertTorqueNm", []), dtype=float); _A3 = np.asarray(_fa3.get("availableTorqueNm", []), dtype=float)
+    _T3 = np.asarray(_fa3.get("insertTorqueNm", []), dtype=float)
+    _A3 = np.asarray(_fa3.get("availableTorqueNm", []), dtype=float)
     _sf3 = float(_fa3.get("safetyFactor", 2.0))
     _flight_margin = (float(np.min(_A3)) / (float(np.max(_T3)) * _sf3)) if (_T3.size and _A3.size and float(np.max(_T3)) > 0.0) else float("nan")
     _flight_flags = [_fa3.get(k) for k in ("torqueValidation", "powerValidation", "currentValidation")]
@@ -1079,7 +1079,9 @@ def run_independent_analytic_checks(result: Optional[dict] = None, atm_tables: O
     for g in (1.1, 1.2, 1.25, 1.4):
         for ar in (2.0, 6.48, 15.0, 50.0, 100.0):
             mc = solve_exit_mach(ar, g)
-            mi = brentq(lambda M: (1.0 / M) * ((2.0 / (g + 1.0)) * (1.0 + 0.5 * (g - 1.0) * M ** 2)) ** ((g + 1.0) / (2.0 * (g - 1.0))) - ar, 1.0000001, 80.0)
+            def _ar_res(M: float, _g: float = g, _ar: float = ar) -> float:
+                return (1.0 / M) * ((2.0 / (_g + 1.0)) * (1.0 + 0.5 * (_g - 1.0) * M ** 2)) ** ((_g + 1.0) / (2.0 * (_g - 1.0))) - _ar
+            mi = brentq(_ar_res, 1.0000001, 80.0)
             t_ratio = 1.0 / (1.0 + 0.5 * (g - 1.0) * mi ** 2)
             rho_ratio = t_ratio ** (1.0 / (g - 1.0))
             ar_cont = (2.0 / (g + 1.0)) ** (1.0 / (g - 1.0)) * math.sqrt(2.0 / (g + 1.0)) / (rho_ratio * mi * math.sqrt(t_ratio))
@@ -1095,7 +1097,7 @@ def run_independent_analytic_checks(result: Optional[dict] = None, atm_tables: O
     r0 = 6356766.0
     dp = drho = dT = 0.0
     n_nodes = 0
-    for zk, tt, pp, rr in zip(t['z_km'], t['T'], t['p'], t['rho']):
+    for zk, tt, pp, rr in zip(t['z_km'], t['T'], t['p'], t['rho'], strict=True):
         if zk * 1000.0 > 84000.0:
             break
         ta, pa, ra = _independent_atmosphere_layers(r0 * zk * 1000.0 / (r0 + zk * 1000.0))
@@ -1152,7 +1154,8 @@ def _textbook_cf_ideal(gamma: float, eps: float, pa_over_pc: float):
     from scipy.optimize import brentq
     g = gamma
     crit = (2.0 / (g + 1.0)) ** (g / (g - 1.0))
-    eps_of = lambda pr: ((2.0 / (g + 1.0)) ** (1.0 / (g - 1.0)) * pr ** (-1.0 / g)) / math.sqrt((g + 1.0) / (g - 1.0) * (1.0 - pr ** ((g - 1.0) / g)))
+    def eps_of(pr: float) -> float:
+        return ((2.0 / (g + 1.0)) ** (1.0 / (g - 1.0)) * pr ** (-1.0 / g)) / math.sqrt((g + 1.0) / (g - 1.0) * (1.0 - pr ** ((g - 1.0) / g)))
     pr = brentq(lambda x: eps_of(x) - eps, 1e-14, crit * (1.0 - 1e-12), xtol=1e-16, rtol=1e-14)
     cf = math.sqrt(2.0 * g * g / (g - 1.0) * (2.0 / (g + 1.0)) ** ((g + 1.0) / (g - 1.0)) * (1.0 - pr ** ((g - 1.0) / g))) + (pr - pa_over_pc) * eps
     return cf, pr
@@ -1183,6 +1186,8 @@ def run_extended_independent_checks(result: Optional[dict], params: dict) -> lis
             "kinetic_freeze_efficiency": 1.0,
             "ve_eff": 1.0,
         })
+        if _thermo_core.THERMO is None:
+            raise RuntimeError("THERMO table must be initialized for N5/N6 checks")
         for pc in (40e5, 80e5, 120e5):
             for eps in (5.0, 15.0, 60.0):
                 for pa in (101325.0, 20e3, 1e3):
@@ -1196,13 +1201,15 @@ def run_extended_independent_checks(result: Optional[dict], params: dict) -> lis
                     worst = max(worst, abs(f_code / (cf * pc * at) - 1.0))
                     n += 1
     finally:
-        NOZZLE_MODEL.clear(); NOZZLE_MODEL.update(saved)
+        NOZZLE_MODEL.clear()
+        NOZZLE_MODEL.update(saved)
     add("N5", "Attached-flow thrust equals the textbook thrust-coefficient relation CF*Pc*At (Pc 40-120 bar, eps 5-60, Pa 1 kPa-1 atm)",
         worst < 1e-6, f"max rel. deviation {worst:.2e} over {n} cases (gamma, R, Tc from the CEA grid; mdot from the analytic c*). "
                       f"Tests the nozzle-state equations only; says nothing about whether the CEA gas properties match a real propellant")
     # N6: spline vs direct RocketCEA at off-grid points
     try:
         import hashlib
+
         from rocketcea.cea_obj import CEA_Obj, add_new_propellant
         pname = "EVID_PROP_" + hashlib.md5(_thermo_core.THERMO.card.encode()).hexdigest()[:10]
         add_new_propellant(pname, _thermo_core.THERMO.card)
@@ -1247,12 +1254,12 @@ def run_stage1_verification_checks(result: dict, params: dict) -> list:
     dev_rule = dev_rep = 0.0
     for side, key in (("fixed", "impulseFixed"), ("adaptive", "impulseAdaptive")):
         F = np.asarray(ds[f"{side}TotalThrust"], dtype=np.float64)
-        i_tr, i_si = float(np.trapezoid(F, t)) if hasattr(np, 'trapezoid') else float(np.trapz(F, t)), float(simpson(F, x=t))
+        i_tr, i_si = float(np.trapezoid(F, t)), float(simpson(F, x=t))
         dev_rule = max(dev_rule, abs(i_tr / i_si - 1.0))
         dev_rep = max(dev_rep, abs(i_tr / float(result[key]) - 1.0))
     add("V1", "Impulse: trapezoid and Simpson agree on the non-uniform grid, and equal the reported impulse", dev_rule < 1e-4 and dev_rep < 1e-6,
         f"max rel. difference trapezoid vs Simpson {dev_rule:.2e}; trapezoid vs reported impulse {dev_rep:.2e}")
-    m_tr = float(np.trapezoid(mdot, t)) if hasattr(np, 'trapezoid') else float(np.trapz(mdot, t))
+    m_tr = float(np.trapezoid(mdot, t))
     m_si = float(simpson(mdot, x=t))
     add("V2", "Propellant mass: integral of mdot (trapezoid and Simpson) equals the sizing mass impulse/(Isp g0)",
         abs(m_tr / m_prop - 1.0) < 2e-3 and abs(m_si / m_prop - 1.0) < 2e-3,
@@ -1268,12 +1275,12 @@ def run_stage1_verification_checks(result: dict, params: dict) -> list:
         F = np.asarray(ds[f"{side}TotalThrust"], dtype=np.float64)
         current_dry = dry - m_abl * frac_burned if couple_ablation else dry
         m = current_dry + np.clip(m_prop - burned, 0.0, m_prop)
-        dv_thrust = float(np.trapezoid(F / m, t)) if hasattr(np, 'trapezoid') else float(np.trapz(F / m, t))
+        dv_thrust = float(np.trapezoid(F / m, t))
         fl = result[side]["flight"]
         tb = float(t[-1])
         v_b = float(np.interp(tb, fl["t"], fl["velocity"]))
         alt = np.interp(t, fl["t"], fl["altitude"])
-        g_loss = float(np.trapezoid(np.array([gravity_at(h) for h in alt]), t)) if hasattr(np, 'trapezoid') else float(np.trapz(np.array([gravity_at(h) for h in alt]), t))
+        g_loss = float(np.trapezoid(np.array([gravity_at(h) for h in alt]), t))
         one_dof = str(result["backends"][side]).startswith("1dof")
         drag_loss = dv_thrust - g_loss - v_b
         ok = (v_b <= dv_thrust * 1.001) and (drag_loss >= -1e-3 * dv_thrust if one_dof else True)
@@ -1297,7 +1304,8 @@ def audit_actuator_dimensional_consistency(params: dict, ar0: float, armax: floa
     rows, worst = [], 1.0
     for ar in np.linspace(ar0 * 1.3, armax, 5):
         h = 1e-3 * ar
-        s = lambda a: compute_three_insert_geometry(params, ar0, a)["slantStrokeM"]
+        def s(a: float, _ar0: float = ar0) -> float:
+            return float(compute_three_insert_geometry(params, _ar0, a)["slantStrokeM"])
         d_num = at * 2.0 * h / (s(ar + h) - s(ar - h))
         r = math.sqrt(ar * at / math.pi)
         d_ana = 2.0 * math.pi * r * math.sin(alpha)
@@ -1345,8 +1353,8 @@ def build_evidence_audit(validation: dict, regime_valid: dict, physics_audit: li
     st = {it["name"]: it["status"] for it in physics_audit}
     has_ref = st.get("Reference-data comparison", "NOT_DONE") != "NOT_DONE"
     has_hw = st.get("Experimental validation", "NOT_DONE") != "NOT_DONE"
-    ind = {c["id"].split("-")[0]: c["passed"] for c in independent}
-    ind_all = lambda k: all(c["passed"] for c in independent if c["id"].startswith(k))
+    def ind_all(k: str) -> bool:
+        return all(c["passed"] for c in independent if c["id"].startswith(k))
     cannot_fail = [r["name"] for r in rows if "cannot fail" in r["note"] or "by construction" in r["note"]]
     components = [
         ("Isentropic relations", component_status(has_ref, has_hw, ind_all("N1"), True)),

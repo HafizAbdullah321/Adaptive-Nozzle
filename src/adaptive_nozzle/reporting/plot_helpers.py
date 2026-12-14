@@ -2,21 +2,18 @@
 from __future__ import annotations
 
 import warnings
+
 warnings.filterwarnings("ignore", category=RuntimeWarning, module="rocketpy")
 
-import math
-import os
-import sys
-import random
 import csv as csv_module
-from dataclasses import dataclass
-from numbers import Real
-from typing import Optional
+import os
+from typing import Any
 
 os.environ.setdefault("MPLBACKEND", "Agg")
 
 import numpy as np
 
+pmc: Any
 try:
     import primary_mission_config as pmc
 except ImportError:
@@ -24,8 +21,7 @@ except ImportError:
 
 from adaptive_nozzle.simulation.thermo_and_flow_core import MISSION_MIN_ALTITUDE_M
 
-
-REAL_ENGINE_REFERENCE = [
+REAL_ENGINE_REFERENCE: list[dict[str, Any]] = [
     {"engine": "SpaceX Raptor", "variant": "Raptor 2, sea-level", "propellants": "LOX / CH4",
      "role": "Sea level (booster)", "expansionRatio": 34.34, "exitOrThroatArea": "exit diameter 1.3 m",
      "source": "https://en.wikipedia.org/wiki/SpaceX_Raptor",

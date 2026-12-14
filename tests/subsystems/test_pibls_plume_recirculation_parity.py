@@ -13,12 +13,11 @@ Governing Aerospace Literature:
    Journal of Spacecraft and Rockets, Vol. 41, No. 5, 2004, pp. 741–748.
 """
 
-import math
 import numpy as np
 import pytest
 
-import primary_mission_config as pmc
 import nozzle_sim_21_v4_evidence as nse
+import primary_mission_config as pmc
 
 
 def test_prandtl_meyer_and_plume_turning_angle_physics():
@@ -83,13 +82,13 @@ def test_pibls_incipient_separation_and_korst_base_pressure():
     )
 
     # Low altitude point (index 0, z = 5 km): PIBLS must be inactive
-    assert res["piblsActive"][0] == False
+    assert not res["piblsActive"][0]
     assert res["upstreamSeparationLengthM"][0] == 0.0
     assert res["basePressureRatio"][0] == 1.0
     assert res["netBaseThrustN"][0] == 0.0
 
     # High altitude point (index -1, z = 35 km): PIBLS must be active
-    assert res["piblsActive"][-1] == True
+    assert bool(res["piblsActive"][-1])
     assert res["upstreamSeparationLengthM"][-1] > 0.02
     assert res["basePressureRatio"][-1] > 1.20
     assert res["netBaseThrustN"][-1] > 5.0

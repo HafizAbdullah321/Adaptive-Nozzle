@@ -15,22 +15,21 @@ Verifies:
 import math
 import os
 import sys
-import pytest
+
 import numpy as np
 
 HERE = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 sys.path.insert(0, HERE)
 
-import primary_mission_config as pmc
-import nozzle_sim_21_v4_evidence as sim
 from test_phase1_remediation import get_base_params
+
+import nozzle_sim_21_v4_evidence as sim
+import primary_mission_config as pmc
 
 
 def _trapz_compat(y, x):
-    """Trapezoidal integration compatible across NumPy 1.x and 2.x."""
-    if hasattr(np, "trapezoid"):
-        return float(np.trapezoid(y, x))
-    return float(np.trapz(y, x))
+    """Trapezoidal integration using NumPy."""
+    return float(np.trapezoid(y, x))
 
 
 def test_realistic_motor_loss_configuration_constants():
@@ -64,6 +63,9 @@ def test_realistic_losses_symmetric_dataset_reporting():
     p = get_base_params()
     p["dryMass"] = 60.0
     p["actuatorMass"] = 0.0
+    p["fixedContourType"] = "conical"
+    p["adaptiveContourType"] = "conical"
+    p["enableDynamicTwoPhase"] = False
     p = pmc.compute_realistic_motor_loss_params(p)
 
     res = sim.compare_nozzles(p, max_iterations=2, force_1dof=True)
@@ -129,12 +131,17 @@ def test_momentum_derating_vs_pressure_thrust_decoupling():
         # 1. Ideal flow
         p_ideal = get_base_params()
         p_ideal["applyConicalDivergence"] = False
+        p_ideal["divergenceMode"] = "ideal_1d"
         p_ideal["applyTwoPhaseLoss"] = False
+        p_ideal["enableDynamicTwoPhase"] = False
         sim.configure_nozzle_models(p_ideal)
         res_ideal = sim.compute_variable_nozzle_state(mdot, pa, ae, at, pc, tc, r, gamma)
 
         # 2. Realistic flow
         p_realistic = get_base_params()
+        p_realistic["fixedContourType"] = "conical"
+        p_realistic["adaptiveContourType"] = "conical"
+        p_realistic["enableDynamicTwoPhase"] = False
         p_realistic = pmc.compute_realistic_motor_loss_params(p_realistic)
         sim.configure_nozzle_models(p_realistic)
         res_realistic = sim.compute_variable_nozzle_state(mdot, pa, ae, at, pc, tc, r, gamma)

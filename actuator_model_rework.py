@@ -11,13 +11,15 @@ import json
 import math
 import os
 import sys
-import numpy as np
+from typing import Any
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
 import nozzle_sim_21_v4_evidence as ns
+
+pmc: Any
 try:
     import primary_mission_config as pmc
 except ImportError:
@@ -44,7 +46,6 @@ def compute_sliding_petal_feasibility(params: dict, AR0: float = 15.125, ARmax: 
     p_diff_root_cea = float(params.get("pDiffRootPa", 97.3e3))
     p_diff_tip_cea = float(params.get("pDiffTipPa", 18.2e3 if abs(ARmax - 75.0) < 1.0 else 12.5e3))
     F_normal_peak_cea = 0.5 * (p_diff_root_cea + p_diff_tip_cea) * area  # ~ 3562.6 N under AR75
-    F_normal_peak_frozen = 0.85 * F_normal_peak_cea
 
     # 2. Guide Bearing & Drivetrain Specifications
     # Conservative standard dry guide bushing vs. rolling element linear rail
@@ -57,7 +58,6 @@ def compute_sliding_petal_feasibility(params: dict, AR0: float = 15.125, ARmax: 
     lead_baseline = 0.005
     lead_corrected = float(params.get("servoLeadMPerRev", 0.016))   # 16 mm/rev precision ball screw
     eta_ball_screw = 0.85
-    eta_lead_screw = 0.70
 
     # ISO 3408 Rigorous Ball Screw Mechanics Formulation
     # Mean screw diameter dm = 16 mm, pitch p = 16 mm
@@ -128,9 +128,7 @@ def compute_sliding_petal_feasibility(params: dict, AR0: float = 15.125, ARmax: 
     T_margin_roller_corr = T_usable_industrial / T_motor_roller_corr
     T_margin_roller_flight = T_usable_flight / T_motor_roller_corr
 
-    # Baseline 5 mm lead screw torque
-    T_motor_bushing_base = ((n_screws_per_motor * (F_axial_req_bushing * lead_baseline) / (2.0 * math.pi * eta_lead_screw)) / max(belt_eff, 1e-6))
-    T_margin_bushing_base = T_usable_industrial / T_motor_bushing_base
+    # Baseline 5 mm lead screw torque omitted (superseded by corrected 16 mm/rev ball screw)
 
     # --- Reflected Inertia and Dynamic Equation of Motion ---
     # J_eq = J_rotor + J_gear_in + (J_gear_out + n_screws*(J_screw + m_eff*(p/2pi)^2) + J_pulleys) / (i^2 * eta_gear)
@@ -190,11 +188,7 @@ def compute_sliding_petal_feasibility(params: dict, AR0: float = 15.125, ARmax: 
     rpm_req_base = (v_stroke_required / lead_baseline) * 60.0
     rpm_req_corr = (v_stroke_required / lead_corrected) * 60.0
 
-    # Flight-verified trajectory peak operating point (evaluated at primary ARmax):
-    r_exit_flight_peak = math.sqrt(ARmax * geom["throatRadiusM"]**2)
-    dae_ds_flight_peak = 2.0 * math.pi * r_exit_flight_peak * math.sin(alpha_rad)
-    v_stroke_flight_actual = dA_dt_cmd / dae_ds_flight_peak
-    rpm_flight_actual_16mm = (v_stroke_flight_actual / lead_corrected) * 60.0
+    # Flight-verified trajectory peak operating point evaluated above at primary ARmax
 
     # --- Power & Current ---
     P_mech_peak = n_screws_per_motor * F_axial_req_bushing * v_stroke_required
@@ -220,7 +214,6 @@ def compute_sliding_petal_feasibility(params: dict, AR0: float = 15.125, ARmax: 
     delta_base = 0.08 * p_diff_root_cea * (width ** 4) / D_base
 
     # Stiffened Panel Solution (Ti-6Al-4V skin with 3 hat-stiffener ribs):
-    sigma_yield_ti = 880.0e6
     E_ti = 114.0e9
     I_eff_stiffened = 2.45e-8  # m^4
     Z_eff_stiffened = 1.73e-6  # m^3

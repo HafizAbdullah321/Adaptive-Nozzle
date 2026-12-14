@@ -7,12 +7,10 @@ Validates that the user's sliding-petal adaptive nozzle design:
 4. Complies with all structural, aeromechanical, and drivetrain torque safety factors (SF >= 2.0).
 """
 
-import math
 import numpy as np
-import pytest
 
-import primary_mission_config as pmc
 import nozzle_sim_21_v4_evidence as nse
+import primary_mission_config as pmc
 
 
 def test_optimized_sliding_petal_configuration():
@@ -56,9 +54,6 @@ def test_optimized_sliding_petal_flight_outperforms_fixed():
     apogee_gain_km = (adaptive_apogee - fixed_apogee) / 1000.0
     assert apogee_gain_km > 50.0  # Demonstrates strong positive flight utility (> +100 km)
 
-    # Verify active pressure matching (Pe = Pa tracking)
-    pe_adaptive = ds["adaptiveExitPressure"]
-    pa = ds["atmosphericPressureBurn"]
     # In the middle/upper atmospheric burn phase, adaptive exit area expands
     assert np.max(ds["adaptiveExitArea"]) > np.min(ds["adaptiveExitArea"])
 

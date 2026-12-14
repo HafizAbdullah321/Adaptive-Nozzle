@@ -2,21 +2,21 @@
 from __future__ import annotations
 
 import warnings
+
 warnings.filterwarnings("ignore", category=RuntimeWarning, module="rocketpy")
 
+import csv as csv_module
 import math
 import os
-import sys
 import random
-import csv as csv_module
-from dataclasses import dataclass
 from numbers import Real
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING, Any, Optional
 
 os.environ.setdefault("MPLBACKEND", "Agg")
 
 import numpy as np
 
+pmc: Any
 try:
     import primary_mission_config as pmc
 except ImportError:
@@ -513,24 +513,28 @@ def resolve_mission_armax_feasibility(params: dict, area_ratio_result: Optional[
 
     # ---- Robust validation ----
     for name, val in (("requiredAreaRatio", ar_mission), ("requiredExitAreaM2", Ae_required), ("throatAreaM2", At)):
-        if not (isinstance(val, Real) and math.isfinite(val)):
+        if not (isinstance(val, (int, float, Real)) and math.isfinite(float(val))):
             raise ValueError(f"{name} must be a finite real number, got {val!r}")
-    if not (isinstance(diameter, Real) and math.isfinite(diameter) and diameter > 0.0):
+    if not (isinstance(diameter, (int, float, Real)) and math.isfinite(float(diameter)) and float(diameter) > 0.0):
         raise ValueError(f"params['diameter'] must be a finite positive real number, got {diameter!r}")
-    if not (isinstance(ar_configured, Real) and math.isfinite(ar_configured) and ar_configured >= 1.0):
+    if not (isinstance(ar_configured, (int, float, Real)) and math.isfinite(float(ar_configured)) and float(ar_configured) >= 1.0):
         raise ValueError(f"params['ARmax'] must be a finite real number >= 1 (the actuator's configured "
                           f"mechanical envelope), got {ar_configured!r}")
-    if not (ar_mission >= 1.0 - 1e-9):
+    diam_f = float(diameter)
+    ar_configured_f = float(ar_configured)
+    ar_mission_f = float(ar_mission)
+    Ae_req_f = float(Ae_required)
+    if not (ar_mission_f >= 1.0 - 1e-9):
         raise ValueError(f"requiredAreaRatio must be >= 1, got {ar_mission!r}")
 
     physical_armax = physical_ARmax_from_geometry(resolved)      # existing function, called as-is, not modified
 
-    required_exit_diameter_m = math.sqrt(4.0 * Ae_required / math.pi)          # only new formula this phase adds
-    max_physical_exit_diameter_m = NOZZLE_EXIT_TO_BODY_DIAMETER_MAX * diameter  # same existing constant/rule used
+    required_exit_diameter_m = math.sqrt(4.0 * Ae_req_f / math.pi)          # only new formula this phase adds
+    max_physical_exit_diameter_m = NOZZLE_EXIT_TO_BODY_DIAMETER_MAX * diam_f  # same existing constant/rule used
                                                                                  # elsewhere (e.g. run_validation_checks)
     eps = 1e-9
-    if ar_mission <= physical_armax + eps:
-        if ar_mission <= ar_configured + eps:
+    if ar_mission_f <= physical_armax + eps:
+        if ar_mission_f <= ar_configured_f + eps:
             classification = "MISSION FEASIBLE"
             explanation = ("mission-required AR fits inside BOTH the configured ARmax and the physical airframe "
                             "envelope -- Pe = Pa at the mission design point is achievable with this hardware")
@@ -730,11 +734,12 @@ def compute_mission_ideal_ar_vs_altitude(params: dict, design_point: Optional[di
     if not np.all(np.diff(altitude_grid_m) > 0.0):
         raise ValueError("altitude_grid_m must be strictly increasing")
 
-    Pc_design = design_point["designChamberPressurePa"]
-    gamma_frozen = resolved["gamma"]
-    At = resolved["At"]
-    if not (isinstance(Pc_design, Real) and math.isfinite(Pc_design) and Pc_design > 0.0):
-        raise ValueError(f"designChamberPressurePa must be finite and positive, got {Pc_design!r}")
+    Pc_design_raw = design_point["designChamberPressurePa"]
+    gamma_frozen = float(resolved["gamma"])
+    At = float(resolved["At"])
+    if not (isinstance(Pc_design_raw, (int, float, Real)) and math.isfinite(float(Pc_design_raw)) and float(Pc_design_raw) > 0.0):
+        raise ValueError(f"designChamberPressurePa must be finite and positive, got {Pc_design_raw!r}")
+    Pc_design = float(Pc_design_raw)
     if not (gamma_frozen > 1.0):
         raise ValueError(f"gamma must be > 1, got {gamma_frozen}")
 
@@ -892,9 +897,10 @@ def audit_mission_ar_chain(result: dict) -> dict:
     it does not silently substitute or re-derive them from scratch.
     """
     ds = result["dataset"]
-    At = result["At"]
-    if not (isinstance(At, Real) and math.isfinite(At) and At > 0.0):
-        raise ValueError(f"result['At'] must be a finite positive real number, got {At!r}")
+    At_raw = result["At"]
+    if not (isinstance(At_raw, (int, float, Real)) and math.isfinite(float(At_raw)) and float(At_raw) > 0.0):
+        raise ValueError(f"result['At'] must be a finite positive real number, got {At_raw!r}")
+    At = float(At_raw)
 
     required_ds_keys = ("time", "atmosphericPressureBurn", "adaptiveIdealRequiredAreaRatio",
                         "adaptiveLawCommandAreaRatio", "adaptiveEffectiveAreaCeiling",
@@ -916,10 +922,10 @@ def audit_mission_ar_chain(result: dict) -> dict:
     ar_max_configured = float(result["ARmax"])                                            # EXISTING
     ar_max_physical = float(result["physicalARmax"])                                      # EXISTING
 
-    all_series = (pa_t, ar_ideal, ar_command, ar_ceiling, ar_clamped, ar_actual)
+    all_series: tuple[np.ndarray, ...] = (pa_t, ar_ideal, ar_command, ar_ceiling, ar_clamped, ar_actual)
     if not all(bool(np.all(np.isfinite(a))) for a in all_series):
         raise ValueError("one or more AR-chain series contains non-finite values")
-    if not all(a.shape == t.shape for a in (pa_t, ar_ideal, ar_command, ar_ceiling, ar_clamped, ar_actual)):
+    if not all(a.shape == t.shape for a in all_series):
         raise ValueError("AR-chain series length mismatch against ds['time']")
 
     return {
@@ -1076,11 +1082,12 @@ def resolve_effective_armax_for_mode(params: dict, armax_mode: Optional[str] = N
     # armax_mode == "mission"
     area_ratio_result = resolve_mission_required_area_ratio(params)                          # Phase 5, unmodified
     feasibility = resolve_mission_armax_feasibility(params, area_ratio_result=area_ratio_result)  # Phase 6, unmodified
-    ar_mission = area_ratio_result["requiredAreaRatio"]
+    ar_mission_raw = area_ratio_result["requiredAreaRatio"]
 
-    if not (isinstance(ar_mission, Real) and math.isfinite(ar_mission)):
-        raise ValueError(f"mission-derived ARmax is not finite ({ar_mission!r}); refusing to use it as the "
+    if not (isinstance(ar_mission_raw, (int, float, Real)) and math.isfinite(float(ar_mission_raw))):
+        raise ValueError(f"mission-derived ARmax is not finite ({ar_mission_raw!r}); refusing to use it as the "
                           "adaptive nozzle's design ceiling")
+    ar_mission = float(ar_mission_raw)
     if ar_mission > physical_armax + 1e-9:
         raise ValueError(
             f"mission-derived ARmax ({ar_mission:.3f}) exceeds physical_ARmax ({physical_armax:.3f}) at this "
@@ -1338,7 +1345,7 @@ def audit_experimental_controls(params: dict, result: dict) -> dict:
 
 
 def run_controlled_experiment_report(params: dict, result: Optional[dict] = None,
-                                      max_iterations: int = 10, tolerances: Optional["PicardTolerances"] = None) -> dict:
+                                      max_iterations: int = 10, tolerances: Optional[PicardTolerances] = None) -> dict:
     """Phase 10's main deliverable: run (or accept an already-computed) `compare_nozzles()` result and assemble
     the requested fixed-vs-adaptive comparison, with absolute/percentage differences, split into three
     explicitly labeled sections: directSimulationOutputs, derivedMetrics, interpretation."""
@@ -2325,11 +2332,11 @@ def _std(vals):
 
 def regression_metrics(y_true, y_pred) -> dict:
     n = len(y_true)
-    mae = sum(abs(y - yp) for y, yp in zip(y_true, y_pred)) / n
-    mse = sum((y - yp) ** 2 for y, yp in zip(y_true, y_pred)) / n
+    mae = sum(abs(y - yp) for y, yp in zip(y_true, y_pred, strict=True)) / n
+    mse = sum((y - yp) ** 2 for y, yp in zip(y_true, y_pred, strict=True)) / n
     mean = sum(y_true) / n
     ss_tot = sum((y - mean) ** 2 for y in y_true)
-    ss_res = sum((y - yp) ** 2 for y, yp in zip(y_true, y_pred))
+    ss_res = sum((y - yp) ** 2 for y, yp in zip(y_true, y_pred, strict=True))
     r2 = 1 - ss_res / ss_tot if ss_tot > 0 else float("nan")
     return {"mae": mae, "rmse": math.sqrt(mse), "r2": r2}
 
@@ -2363,7 +2370,8 @@ def run_ml_surrogate(base_params: dict, n_samples: int = 60, max_attempts_multip
     if ranges["ARmax"] != PARAM_RANGES["ARmax"]:
         print(f"  ML sampler: ARmax range {PARAM_RANGES['ARmax']} capped to {tuple(round(v, 3) for v in ranges['ARmax'])} "
               f"by the airframe geometry (physical ARmax = {physical_ARmax_from_geometry(base_params):.2f}) / AR0")
-    rows, attempts = [], 0
+    rows: list[dict[str, Any]] = []
+    attempts = 0
     rejected = {"exception": 0, "notConverged": 0, "nonPhysical": 0, "nonFiniteGain": 0}
     max_attempts = n_samples * max_attempts_multiplier
 
@@ -2407,8 +2415,10 @@ def run_ml_surrogate(base_params: dict, n_samples: int = 60, max_attempts_multip
     test_size = max(3, round(n_valid * 0.2))
     idx = shuffle_idx(n_valid)
     test_idx, train_idx = idx[:test_size], idx[test_size:]
-    X_train = [X_raw[i] for i in train_idx]; y_train = [y[i] for i in train_idx]
-    X_test = [X_raw[i] for i in test_idx]; y_test = [y[i] for i in test_idx]
+    X_train = [X_raw[i] for i in train_idx]
+    y_train = [y[i] for i in train_idx]
+    X_test = [X_raw[i] for i in test_idx]
+    y_test = [y[i] for i in test_idx]
 
     train_mean = _mean(y_train)
     baseline = regression_metrics(y_test, [train_mean for _ in y_test])
@@ -2419,12 +2429,15 @@ def run_ml_surrogate(base_params: dict, n_samples: int = 60, max_attempts_multip
         rf_model.fit(X_train, y_train)
         rf_pred = rf_model.predict(X_test).tolist()
         rf_holdout = regression_metrics(y_test, rf_pred)
+        rf_imp_list: list[dict[str, Any]] = [
+            {"key": k, "weight": float(w)} for k, w in zip(FEATURE_KEYS, rf_model.feature_importances_, strict=True)
+        ]
         rf_importance = sorted(
-            [{"key": k, "weight": float(w)} for k, w in zip(FEATURE_KEYS, rf_model.feature_importances_)],
-            key=lambda d: d["weight"], reverse=True)
+            rf_imp_list,
+            key=lambda d: float(d["weight"]), reverse=True)
 
     class_counts = {0: y_class.count(0), 1: y_class.count(1)}
-    classification = {"status": "skipped", "reason": "insufficient class balance for a stratified split"}
+    classification: dict[str, Any] = {"status": "skipped", "reason": "insufficient class balance for a stratified split"}
     if class_counts[0] >= 3 and class_counts[1] >= 3:
         pos_idx = [i for i in idx if y_class[i] == 1]
         neg_idx = [i for i in idx if y_class[i] == 0]
@@ -2438,10 +2451,10 @@ def run_ml_surrogate(base_params: dict, n_samples: int = 60, max_attempts_multip
             clf.fit([X_raw[i] for i in strat_train_idx], [y_class[i] for i in strat_train_idx])
             pred = clf.predict([X_raw[i] for i in strat_test_idx])
             y_te = [y_class[i] for i in strat_test_idx]
-            tp = sum(1 for a, b in zip(y_te, pred) if a == 1 and b == 1)
-            tn = sum(1 for a, b in zip(y_te, pred) if a == 0 and b == 0)
-            fp = sum(1 for a, b in zip(y_te, pred) if a == 0 and b == 1)
-            fn = sum(1 for a, b in zip(y_te, pred) if a == 1 and b == 0)
+            tp = sum(1 for a, b in zip(y_te, pred, strict=True) if a == 1 and b == 1)
+            tn = sum(1 for a, b in zip(y_te, pred, strict=True) if a == 0 and b == 0)
+            fp = sum(1 for a, b in zip(y_te, pred, strict=True) if a == 0 and b == 1)
+            fn = sum(1 for a, b in zip(y_te, pred, strict=True) if a == 1 and b == 0)
             acc = (tp + tn) / len(y_te)
             precision = tp / (tp + fp) if (tp + fp) else 0.0
             recall = tp / (tp + fn) if (tp + fn) else 0.0
@@ -2483,7 +2496,7 @@ STRENGTHENED_SWEEP_VARIABLE_KEYS = ("missionDesignAltitudeM", "ARmax", "tau", "m
 def _grid_combinations(grids: dict, keys: tuple) -> list:
     """Cartesian product of `grids[k]` over `keys`, as a list of {key: value} dicts. Pure Python (no new
     dependency); order matches `keys`."""
-    combos = [{}]
+    combos: list[dict[str, Any]] = [{}]
     for k in keys:
         new_combos = []
         for c in combos:
@@ -2888,11 +2901,12 @@ def _fixed_baseline_burnout_altitude(p: dict, force_1dof: bool, passes: int = 3)
     env = None if force_1dof else build_environment(p)
     drag = build_mach_drag_table(p["cd"])
     thrust, flight = F, None
-    for _ in range(passes):
+    for _ in range(max(passes, 1)):
         flight = rocketpy_trajectory(p, env, t, thrust, prop_mass, At, drag_table=drag, force_1dof=force_1dof,
                                      propellant_mdot=((t, mdot) if SIZING_USES_GRAIN_DEPLETION else None))
         pa = sample_pressure(flight, t)
         thrust = compute_nozzle_thrust(mdot, pa, fixed_ae, At, Pc_t, Tc, R, gamma)["totalThrust"]
+    assert flight is not None
     alt = float(flight["_flight"].z(min(p["burnTime"], flight["flightTime"])) - p["elevation"])
     return alt, float(np.max(F) / ((p["dryMass"] + prop_mass) * G0)), flight["_backend"]
 
@@ -2936,7 +2950,9 @@ def derive_mission_parameters(params: dict, target_burnout_altitude: Optional[fl
         return f_peak * (float(T) - ramp_loss)
 
     def make(T):
-        q = dict(p0); q["burnTime"] = float(T); q["impulse"] = impulse_for(T)
+        q = dict(p0)
+        q["burnTime"] = float(T)
+        q["impulse"] = impulse_for(T)
         if seed_n is not None:
             q["motorGrainCount"] = seed_n
         return q

@@ -22,9 +22,11 @@ classified as ASSUMED or CONFIGURABLE. No physical qualification is claimed.
 """
 
 from __future__ import annotations
+
 import math
-from dataclasses import dataclass, asdict
-from typing import Dict, Any, List, Tuple
+from dataclasses import asdict, dataclass
+from typing import Any, Dict
+
 import numpy as np
 
 
@@ -229,7 +231,6 @@ def simulate_scenario_performance(
     sin_alpha = math.sin(alpha_rad)
     cos_alpha = math.cos(alpha_rad)
 
-    r_t = math.sqrt(At / math.pi)
     Ae0 = AR0 * At
     Aemax = ARmax * At
     r_e0 = math.sqrt(Ae0 / math.pi)
@@ -287,10 +288,8 @@ def simulate_scenario_performance(
     n_screws = max(int(getattr(cfg, "screws_per_motor", 3 if is_rl10b2 else 1)), 1)
     belt_eff = float(getattr(cfg, "belt_efficiency", 0.985 if is_rl10b2 else 1.0))
 
-    T_motor_cont = cfg.motor_continuous_torque_Nm
     T_motor_peak = cfg.motor_peak_torque_Nm
     # Available torque per screw stepped up through gearhead (and belt efficiency if coupled)
-    T_screw_cont_avail = (T_motor_cont * cfg.gearbox_ratio * cfg.gearbox_efficiency * belt_eff) / float(n_screws)
     T_screw_peak_avail = (T_motor_peak * cfg.gearbox_ratio * cfg.gearbox_efficiency * belt_eff) / float(n_screws)
 
     # Initial condition

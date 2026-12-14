@@ -11,17 +11,21 @@ import streamlit as st
 from adaptive_nozzle.cad.radial_nozzle_cad_exporter import build_radial_nozzle_cad_spec
 from adaptive_nozzle.ui.analysis_adapters import (
     build_custom_params,
+    compute_break_even_mechanism_mass_kg,
     compute_live_cad_spec_and_metrics,
     compute_live_cad_spec_cached,
     compute_mission_sizing_point,
     compute_radial_flex_mechanics,
     compute_region_breakdown,
     evaluate_solid_motor_suite,
+    get_cached_ml_surrogate,
     load_authoritative_cache,
+    predict_ml_surrogate_point,
     run_bounded_parametric_sweep,
     run_cached_simulation,
     run_live_vv_audit,
     run_simulation_uncached,
+    verify_surrogate_point_exact,
 )
 from adaptive_nozzle.ui.cad_exports import (
     export_cad_bytes,
@@ -128,6 +132,7 @@ __all__ = [
     "build_radial_nozzle_cad_spec",
     "cad_scene_to_plotly_figure",
     "collect_runtime_telemetry",
+    "compute_break_even_mechanism_mass_kg",
     "compute_deploy_fraction",
     "compute_live_cad_spec_and_metrics",
     "compute_live_cad_spec_cached",
@@ -139,7 +144,9 @@ __all__ = [
     "export_complete_engineering_pack_zip",
     "export_radial_blueprint_bytes",
     "export_radial_cad_bytes",
+    "get_cached_ml_surrogate",
     "load_authoritative_cache",
+    "predict_ml_surrogate_point",
     "run_bounded_parametric_sweep",
     "run_cached_simulation",
     "run_live_vv_audit",
@@ -148,4 +155,5 @@ __all__ = [
     "serialize_active_telemetry",
     "solver_session_guard",
     "validate_ui_params",
+    "verify_surrogate_point_exact",
 ]

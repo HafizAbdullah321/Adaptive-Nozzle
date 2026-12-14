@@ -9,12 +9,10 @@ This suite validates:
 4. Strict backward compatibility when transonic buffet modeling is disabled.
 """
 
-import math
 import numpy as np
-import pytest
 
-import primary_mission_config as pmc
 import nozzle_sim_21_v4_evidence as nse
+import primary_mission_config as pmc
 
 
 def test_transonic_buffet_spectrum_and_crest_factor_hand_calc():

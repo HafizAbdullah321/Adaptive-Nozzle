@@ -2,21 +2,18 @@
 from __future__ import annotations
 
 import warnings
+
 warnings.filterwarnings("ignore", category=RuntimeWarning, module="rocketpy")
 
 import math
 import os
-import sys
-import random
-import csv as csv_module
-from dataclasses import dataclass
-from numbers import Real
-from typing import Optional
+from typing import Any, Optional, cast
 
 os.environ.setdefault("MPLBACKEND", "Agg")
 
 import numpy as np
 
+pmc: Any
 try:
     import primary_mission_config as pmc
 except ImportError:
@@ -24,20 +21,19 @@ except ImportError:
 
 from adaptive_nozzle.simulation import thermo_and_flow_core as _thermo_core
 from adaptive_nozzle.simulation.thermo_and_flow_core import (
-    G0,
-    MDOT_ACTIVE_FRACTION,
-    MOTOR_MODEL,
-    MotorInfeasible,
-    THRUST_FALL_S,
-    THRUST_GRID_DT_S,
-    THRUST_RISE_S,
     _BATES_CACHE,
     _MOTOR_DEFAULTS,
     _MOTOR_KEYMAP,
+    G0,
+    MDOT_ACTIVE_FRACTION,
+    MOTOR_MODEL,
+    THRUST_FALL_S,
+    THRUST_GRID_DT_S,
+    THRUST_RISE_S,
+    MotorInfeasible,
     compute_characteristic_velocity,
     sizing_isp,
 )
-
 
 
 def configure_motor_model(params: dict) -> None:
@@ -60,7 +56,8 @@ def configure_motor_model(params: dict) -> None:
     _new_key = tuple(sorted(new.items()))
     if _new_key != _curr_key:
         _BATES_CACHE.clear()
-    MOTOR_MODEL.clear(); MOTOR_MODEL.update(new)
+    MOTOR_MODEL.clear()
+    MOTOR_MODEL.update(new)
 
 
 def _bates_case_radius() -> float:
@@ -128,13 +125,14 @@ def bates_design(m_prop: float, burn_time: float, grain_count: Optional[int] = N
         else:
             n_candidates = list(range(2, int(cfg["max_grains"]) + 1))
         for N in n_candidates:
-            g = lambda r0: _bates_quasi_steady_burn_time(r0, R, V, N, cstar)[0] - t_target
+            def _qs_err(r0: float, _n: int = N, _tt: float = t_target) -> float:
+                return _bates_quasi_steady_burn_time(r0, R, V, _n, cstar)[0] - _tt
             lo, hi = cfg["r0_min"], R - 0.004
-            if g(lo) < 0.0:
+            if _qs_err(lo) < 0.0:
                 continue                                # even the smallest core is too fast for the target web time
-            if g(hi) > 0.0:
+            if _qs_err(hi) > 0.0:
                 continue
-            r0 = brentq(g, lo, hi, xtol=1e-9)
+            r0 = brentq(_qs_err, lo, hi, xtol=1e-9)
             tb, L, Ab = _bates_quasi_steady_burn_time(r0, R, V, N, cstar)
             web = R - r0
             if L < 2.05 * web:                          # ends would consume the grain before the web does
@@ -152,6 +150,7 @@ def bates_design(m_prop: float, burn_time: float, grain_count: Optional[int] = N
         V_free0 = best["N"] * math.pi * best["r0"] ** 2 * best["L"] + math.pi * R * R * cfg["plenum_m"]\
             + (best["N"] - 1) * math.pi * R * R * cfg["grain_sep_m"]
         tail = 5.0 * (V_free0 + V) * cstar / (RTc * At)
+    assert best is not None
     best.update({"m_prop": m_prop, "burn_time": burn_time, "t_web_target": burn_time - tail, "tail_s": tail,
                  "V_free0": V_free0, "V_total": V_free0 + V, "cstar": cstar})
     _BATES_CACHE[key] = best
@@ -202,15 +201,21 @@ def bates_ballistics(design: dict, t_grid) -> dict:
         mgen = rho * Ab * rb
         return [(_rtc(Pc) / Vc) * (mgen - Pc * At / _cst(Pc)) - Pc * (Ab * rb) / Vc, rb]
 
-    def web_done(t, y): return web - y[1]
-    web_done.terminal, web_done.direction = True, -1
+    def web_done(t: float, y: Any) -> float:
+        return web - float(y[1])
+
+    cast(Any, web_done).terminal = True
+    cast(Any, web_done).direction = -1
     sol = solve_ivp(rhs, [0.0, float(t_grid[-1])], [cfg["igniter_pa"], 0.0], method="LSODA", rtol=1e-8,
                     atol=[1.0, 1e-10], events=web_done, dense_output=True, max_step=0.5)
     t_e = float(sol.t[-1]) if sol.t_events[0].size else float("inf")
     if sol.t_events[0].size:
-        t_e = float(sol.t_events[0][0]); Pc_e = float(sol.sol(t_e)[0])
+        t_e = float(sol.t_events[0][0])
+        Pc_e = float(sol.sol(t_e)[0])
     tau = V_total * _cst(Pc_e if sol.t_events[0].size else 8.0e6) / (_rtc(Pc_e if sol.t_events[0].size else 8.0e6) * At)
-    Pc = np.zeros_like(t_grid); x = np.zeros_like(t_grid); Ab = np.zeros_like(t_grid)
+    Pc = np.zeros_like(t_grid)
+    x = np.zeros_like(t_grid)
+    Ab = np.zeros_like(t_grid)
     for i, t in enumerate(t_grid):
         if t <= t_e:
             Pc[i], x[i] = sol.sol(t)[0], sol.sol(t)[1]
@@ -278,19 +283,20 @@ def motor_max_feasible_burn_time(impulse_for, T_lo: float, T_hi: float, grain_co
     fit the case). Returns T_hi for the prescribed-thrust model."""
     if MOTOR_MODEL["model"] != "bates":
         return T_hi
-    def ok(T):
+    def _ok(T: float) -> bool:
         try:
-            _bates_thrust_curve(impulse_for(T), T, grain_count=grain_count); return True
+            _bates_thrust_curve(impulse_for(T), T, grain_count=grain_count)
+            return True
         except MotorInfeasible:
             return False
-    if ok(T_hi):
+    if _ok(T_hi):
         return T_hi
-    if not ok(T_lo):
+    if not _ok(T_lo):
         raise MotorInfeasible("even the shortest sizing burn is not realisable with this grain/propellant")
     lo, hi = T_lo, T_hi
     for _ in range(40):
         mid = 0.5 * (lo + hi)
-        lo, hi = (mid, hi) if ok(mid) else (lo, mid)
+        lo, hi = (mid, hi) if _ok(mid) else (lo, mid)
     return lo
 
 def build_thrust_curve(total_impulse: float, burn_time: float, n_points: Optional[int] = None,
@@ -316,7 +322,8 @@ def build_thrust_curve(total_impulse: float, burn_time: float, n_points: Optiona
     denom = t_flat + t_rise / 2 + t_fall / 2
     f_peak = total_impulse / denom if denom > 0 else total_impulse / burn_time
 
-    t = np.zeros(n_points); F = np.zeros(n_points)
+    t = np.zeros(n_points)
+    F = np.zeros(n_points)
     for i in range(n_points):
         ti = (burn_time * i) / (n_points - 1)
         t[i] = ti
@@ -504,7 +511,7 @@ def build_mach_drag_table(cd_base: float = 0.32, Ae=None, D_body: Optional[float
                                    flare_visc_factor=flare_visc_factor)
     else:
         Cd_pts = compute_mach_drag(M_pts, cd_base)
-    return [[float(m), float(c)] for m, c in zip(M_pts, Cd_pts)]
+    return [[float(m), float(c)] for m, c in zip(M_pts, Cd_pts, strict=True)]
 
 
 def compute_instantaneous_isp(

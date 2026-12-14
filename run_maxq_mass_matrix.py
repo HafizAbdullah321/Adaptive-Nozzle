@@ -15,20 +15,14 @@ Also evaluates Equal-Mass Fixed AR0 (15.125) and Equal-Mass Fixed AR75 (75.0)
 for every mass tier to strictly separate the aerodynamic benefit from the mass penalty.
 """
 
-import os
-import sys
 import json
-import math
+import os
+
 import numpy as np
 
 import nozzle_sim_21_v4_evidence as ns
-from maxq_protection_controller import (
-    MaxQControllerConfig,
-    MaxQProtectionController,
-    get_predefined_maxq_scenarios
-)
-
 import primary_mission_config as pmc
+from maxq_protection_controller import MaxQProtectionController, get_predefined_maxq_scenarios
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUTPUT_JSON = os.path.join(HERE, "maxq_mass_matrix_results.json")
@@ -45,7 +39,7 @@ def run_matrix():
     print("RUNNING COMPLETE 3x3 MAX-Q AND MASS-TIER MATRIX")
     print("=" * 80)
 
-    with open((os.path.join(HERE, "stage_sep_mission_provenance.json") if os.path.exists(os.path.join(HERE, "stage_sep_mission_provenance.json")) else os.path.join(HERE, "outputs", "reports", "stage_sep_mission_provenance.json"))) as f:
+    with open(os.path.join(HERE, "stage_sep_mission_provenance.json") if os.path.exists(os.path.join(HERE, "stage_sep_mission_provenance.json")) else os.path.join(HERE, "outputs", "reports", "stage_sep_mission_provenance.json")) as f:
         prov = json.load(f)
     base_params = dict(prov["params"])
     base_params["AR0"] = 15.12533156965944
@@ -56,9 +50,9 @@ def run_matrix():
 
     for tier_name, m_mech in TIERS.items():
         m_dry_tier = 60.000 + m_mech
-        print(f"\n================================================================================")
+        print("\n================================================================================")
         print(f"  TIER: {tier_name.upper()} | Mechanism Mass = {m_mech:.3f} kg | Vehicle Dry Mass = {m_dry_tier:.3f} kg")
-        print(f"================================================================================")
+        print("================================================================================")
 
         tier_dict = {
             "tier_name": tier_name,

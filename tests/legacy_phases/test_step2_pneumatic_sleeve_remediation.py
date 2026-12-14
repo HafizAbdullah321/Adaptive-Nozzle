@@ -14,14 +14,15 @@ Covers:
 import math
 import os
 import sys
-import pytest
+
 import numpy as np
+import pytest
 
 HERE = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 sys.path.insert(0, HERE)
 
-import primary_mission_config as pmc
 import nozzle_sim_21_v4_evidence as sim
+import primary_mission_config as pmc
 
 
 def test_pneumatic_piston_force_and_margin():

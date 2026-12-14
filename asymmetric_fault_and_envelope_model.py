@@ -21,9 +21,9 @@ WITHOUT altering any nominal simulator parameters, trajectory outputs, or existi
 
 from __future__ import annotations
 
+import json
 import math
 import pathlib
-import json
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
@@ -31,7 +31,6 @@ from scipy.stats import norm, qmc
 
 import primary_mission_config as pmc
 import vv_uq_credibility as vuc
-
 
 HERE = pathlib.Path(__file__).resolve().parent
 
@@ -361,7 +360,7 @@ def analyze_stuck_petal_fault_scenarios(
                 mdot, pa, ae_jam_cap, At, pc, Tc_nom, R_nom, gamma_nom, divergence_factor=ad_lambda
             )
             f_sync = np.asarray(st_sync["totalThrust"], dtype=np.float64)
-            imp_sync = float(np.trapezoid(f_sync, t)) if hasattr(np, "trapezoid") else float(np.trapz(f_sync, t))
+            imp_sync = float(np.trapezoid(f_sync, t))
 
             if use_bdr:
                 blend = (ar_jam - ar0) / max(armax - ar0, 1e-9)
@@ -652,7 +651,8 @@ def evaluate_ussa76_ceiling_envelope_trade(
     # Identical stratified LHS draws (seed=42, d=8) as vv_uq_credibility.run_monte_carlo_uq_study
     sampler = qmc.LatinHypercube(d=8, seed=seed)
     u = np.clip(sampler.random(n=n_samples), 1e-4, 1.0 - 1e-4)
-    _tn = lambda q, mu, s, lo, hi: np.clip(mu + s * norm.ppf(q), lo, hi)
+    def _tn(q: Any, mu: float, s: float, lo: float, hi: float) -> Any:
+        return np.clip(mu + s * norm.ppf(q), lo, hi)
     cd_scales = _tn(u[:, 0], 1.00, 0.05, 0.85, 1.15)
     rho_scales = _tn(u[:, 1], 1.00, 0.05, 0.85, 1.15)
     mech_masses = _tn(u[:, 2], mech_nom, 0.25, max(mech_nom - 0.75, 2.5), mech_nom + 0.75)
@@ -799,7 +799,9 @@ def run_full_fault_and_envelope_upgrade(
         "ussa76_ceiling_envelope": env,
     }
     if export_json_path is not None:
-        _ep = pathlib.Path(export_json_path); _ep.parent.mkdir(parents=True, exist_ok=True); _ep.write_text(json.dumps(out, indent=2), encoding="utf-8")
+        _ep = pathlib.Path(export_json_path)
+        _ep.parent.mkdir(parents=True, exist_ok=True)
+        _ep.write_text(json.dumps(out, indent=2), encoding="utf-8")
     return out
 
 
@@ -813,7 +815,7 @@ if __name__ == "__main__":
     env_blk = report["ussa76_ceiling_envelope"]
     print("\n=== ADDITIVE MODELING UPGRADE: ASYMMETRIC/FAULT & USSA-76 ENVELOPE ===")
     print(f"Baseline preserved unchanged: {report['additive_only_authoritative_unchanged']}")
-    print(f"Asymmetric 20% pressure + [0.0025, 0.0035, 0.0080] rail friction:")
+    print("Asymmetric 20% pressure + [0.0025, 0.0035, 0.0080] rail friction:")
     print(f"  Per-petal torques distinct: {as_blk['per_petal_torque_columns_distinct']} | peaks={ [round(x, 3) for x in as_blk['peak_per_petal_torque_Nm']] } N*m")
     print(f"  Belt tensile SF={as_blk['belt_tensile_safety_factor']:.2f} | tooth SF={as_blk['belt_tooth_shear_safety_factor']:.2f} | skew={as_blk['max_elastic_petal_skew_mm']:.4f} mm (SF={as_blk['skew_safety_factor']:.1f})")
     print(f"  Lateral side force={as_blk['peak_lateral_side_force_N']:.1f} N (gimbal trim={as_blk['peak_required_gimbal_deg']:.3f} deg) -> {as_blk['verdict']}")

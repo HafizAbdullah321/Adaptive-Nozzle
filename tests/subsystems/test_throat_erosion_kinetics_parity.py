@@ -14,11 +14,10 @@ Golden Rules Enforced:
   3. 100% backward compatibility for all legacy tests when enableThroatErosion is False/omitted.
 """
 
-import math
 import numpy as np
-import pytest
-import primary_mission_config as pmc
+
 import nozzle_sim_21_v4_evidence as sim
+import primary_mission_config as pmc
 
 
 def test_geisler_bartz_materials_and_scaling_constants():

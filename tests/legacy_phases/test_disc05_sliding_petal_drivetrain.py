@@ -18,20 +18,20 @@ Verifies:
 import math
 import os
 import sys
-import pytest
-import numpy as np
 
 HERE = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 sys.path.insert(0, HERE)
 
-import primary_mission_config as pmc
-import nozzle_sim_21_v4_evidence as sim
 from test_phase1_remediation import get_base_params
+
+import nozzle_sim_21_v4_evidence as sim
+import primary_mission_config as pmc
 
 
 def test_zero_hinges_and_linkages_architecture():
     """Verify that the sliding-petal mechanism has zero hinges and zero crank linkages."""
     params = get_base_params()
+    params["syncDriveArchitecture"] = "distributed_three_motor"
     hw = sim.compute_adaptive_hardware_model(params, pmc.AR0_PRIMARY, pmc.ARMAX_PRIMARY)
 
     mb = hw["massBreakdownKg"]
@@ -48,6 +48,7 @@ def test_linear_ball_screw_force_and_torque_mechanics():
     tau_motor = (F_axial_design * lead) / (2 * pi * eta * reduction_ratio).
     """
     params = get_base_params()
+    params["syncDriveArchitecture"] = "distributed_three_motor"
     lead = 0.016
     eta = 0.85
     i_red = 1.0
@@ -78,12 +79,11 @@ def test_exact_mechanical_power_conservation():
     P_mech = tau_motor * omega_motor == (F_axial_design * v_linear) / eta.
     """
     params = get_base_params()
+    params["syncDriveArchitecture"] = "distributed_three_motor"
     hw = sim.compute_adaptive_hardware_model(params, pmc.AR0_PRIMARY, pmc.ARMAX_PRIMARY)
 
     f_design = hw["axialForceDesignN"]
-    lead = params.get("servoLeadMPerRev", 0.016)
     eta = params.get("linkageEfficiency", 0.85)
-    i_red = params.get("linkageReductionRatio", 1.0)
     v_linear = hw["effectiveMaxRateM2PerS"] / (
         2.0 * math.pi * hw["geometry"]["tipRadiusM"] * math.sin(math.radians(15.0))
     )
@@ -120,7 +120,10 @@ def test_legacy_drivetrain_mode_compatibility():
     and preserves backward compatibility.
     """
     params = get_base_params()
+    params["syncDriveArchitecture"] = "distributed_three_motor"
     params["drivetrainModel"] = "legacy_hinged_linkage"
+    params["linkageReductionRatio"] = 10.0
+    params["servoTorqueNm"] = 90.0
     hw = sim.compute_adaptive_hardware_model(params, pmc.AR0_PRIMARY, pmc.ARMAX_PRIMARY)
 
     assert hw["drivetrainModel"] == "legacy_hinged_linkage"

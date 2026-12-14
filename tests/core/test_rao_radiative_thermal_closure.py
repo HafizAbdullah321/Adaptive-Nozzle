@@ -8,6 +8,7 @@ with Variable Hot-Wall Boundary-Layer / Pressure-Gradient Physics.
 import math
 import os
 import sys
+
 import numpy as np
 import pytest
 
@@ -15,9 +16,9 @@ HERE = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
+import nozzle_sim_21_v4_evidence as ns
 import primary_mission_config as pmc
 import thermal_seal_feasibility as tsf
-import nozzle_sim_21_v4_evidence as ns
 
 
 def test_rao_sliding_petal_arc_kinematics_and_divergence():

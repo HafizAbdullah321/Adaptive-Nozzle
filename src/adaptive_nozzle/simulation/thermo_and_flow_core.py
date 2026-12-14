@@ -2,21 +2,19 @@
 from __future__ import annotations
 
 import warnings
+
 warnings.filterwarnings("ignore", category=RuntimeWarning, module="rocketpy")
 
 import math
 import os
 import sys
-import random
-import csv as csv_module
-from dataclasses import dataclass
-from numbers import Real
-from typing import Optional
+from typing import Any, Optional
 
 os.environ.setdefault("MPLBACKEND", "Agg")
 
 import numpy as np
 
+pmc: Any
 try:
     import primary_mission_config as pmc
 except ImportError:
@@ -232,7 +230,10 @@ def build_thermo_table(card: Optional[str] = None,
                        flow_model: str = "equilibrium", recombination_fraction: float = 1.0) -> ThermoTable:
     """Pre-computation step: query RocketCEA over the (Pc, eps) grid and fit the equivalent (gamma_e, R_e). Cached
     in memory and on disk (keyed by the propellant card and grid), so CEA is queried once per machine."""
-    import hashlib, os, tempfile
+    import hashlib
+    import os
+    import tempfile
+
     from scipy.optimize import brentq
     card = card or CEA_PROPELLANT_CARD_DEFAULT
     key = hashlib.md5((card + repr(pc_bar) + repr(eps_grid)).encode()).hexdigest()[:16]
@@ -275,11 +276,11 @@ def build_thermo_table(card: Optional[str] = None,
                 cstar_ms, Tc_k = float(cstar_fts) * _FT_TO_M, float(tc_r) * _RANKINE_TO_K
                 pe_pc = 1.0 / pcope
                 ve = G0 * float(ivac) - pe_pc * eps * cstar_ms          # CEA exit velocity
-                def f(g):
-                    m = 1.0 if eps <= 1.0 + 1e-9 else solve_exit_mach(eps, g)
-                    return isentropic_pressure_ratio(m, g) - pe_pc
+                def _pe_residual(g: float, _eps: float = eps, _pe_pc: float = pe_pc) -> float:
+                    m = 1.0 if _eps <= 1.0 + 1e-9 else solve_exit_mach(_eps, g)
+                    return isentropic_pressure_ratio(m, g) - _pe_pc
                 try:
-                    g_eff = brentq(f, 1.01, 1.67, xtol=1e-10)
+                    g_eff = brentq(_pe_residual, 1.01, 1.67, xtol=1e-10)
                 except ValueError:
                     g_eff = 1.15
                 term = 1.0 - pe_pc ** ((g_eff - 1.0) / g_eff)
@@ -290,8 +291,8 @@ def build_thermo_table(card: Optional[str] = None,
         fields = {"gamma": gam, "R": Reff, "Tc": Tcm, "cstar": cst, "rtc": rtc, "mu": muc}
         try:
             np.savez(path, **fields)
-        except Exception:
-            pass
+        except Exception as exc:
+            warnings.warn(f"CEA spline disk cache write skipped ({path}): {exc}", RuntimeWarning, stacklevel=2)
     table = ThermoTable(ln_pc, ln_eps, fields, card, flow_model=flow_model, recombination_fraction=recombination_fraction)
     _THERMO_CACHE[key] = table
     return table
@@ -372,13 +373,14 @@ def find_schmucker_station(Pc: float, Pa: float, ar_e: float, m_e: float, gamma:
     g_i, R_i, T_i = gamma, R, Tc
     M_s, ar_s = m_e, ar_e
     for _ in range(3 if THERMO is not None else 1):
-        f = lambda M: Pc * isentropic_pressure_ratio(M, g_i) / Pa - float(schmucker_ratio(M))
-        if f(1.0) <= 0.0:
+        def _schmucker_res(M: float, _g: float = g_i) -> float:
+            return Pc * isentropic_pressure_ratio(M, _g) / Pa - float(schmucker_ratio(M))
+        if _schmucker_res(1.0) <= 0.0:
             M_s = 1.0                                   # criterion violated even at the throat
-        elif f(m_e) >= 0.0:
+        elif _schmucker_res(m_e) >= 0.0:
             M_s = m_e                                   # attached at this station (numerical edge)
         else:
-            M_s = brentq(f, 1.0, m_e, xtol=1e-12)
+            M_s = brentq(_schmucker_res, 1.0, m_e, xtol=1e-12)
         ar_s = min(max(area_mach_relation(M_s, g_i), 1.0), ar_e)
         if THERMO is None:
             break
@@ -418,7 +420,7 @@ class MotorInfeasible(ValueError):
     """Requested burn cannot be realised by a BATES grain inside the motor case (web too thick / core too small)."""
 
 
-_MOTOR_DEFAULTS = {"model": "bates", "rho_p": 1750.0, "a": 5.9e-6, "n": 0.35, "r0_min": 0.02, "igniter_pa": 1.2e6,
+_MOTOR_DEFAULTS: dict[str, Any] = {"model": "bates", "rho_p": 1750.0, "a": 5.9e-6, "n": 0.35, "r0_min": 0.02, "igniter_pa": 1.2e6,
                    "plenum_m": 0.15, "wall_m": 0.012, "grain_sep_m": 0.006, "max_grains": 14,
                    "At": 0.0008, "Tc": 2860.0, "gamma": 1.2, "gasConst": 300.0, "diameter": 0.35, "isp": 230.0,
                    "fixed_N": None,   # motorGrainCount pins the BATES grain count explicitly (None = optimal evaluation)
@@ -433,7 +435,7 @@ _MOTOR_DEFAULTS = {"model": "bates", "rho_p": 1750.0, "a": 5.9e-6, "n": 0.35, "r
                    "alpha_erosive": 6.0e-7,          # Lenoir-Robillard alpha [m^2.6 / (s^0.2 * kg^0.8)] (5% to 8% spike)
                    "beta_erosive": 85.0,             # Lenoir-Robillard beta transpiration damping parameter
                    "g_crit_erosive": 180.0}          # G_crit threshold [kg/(m^2*s)]
-MOTOR_MODEL = dict(_MOTOR_DEFAULTS)
+MOTOR_MODEL: dict[str, Any] = dict(_MOTOR_DEFAULTS)
 _MOTOR_KEYMAP = {"motorModel": "model", "propellantDensity": "rho_p", "burnRateA": "a", "burnRateN": "n",
                  "coreRadiusMinM": "r0_min", "igniterPressurePa": "igniter_pa", "motorPlenumLengthM": "plenum_m",
                  "caseWallThicknessM": "wall_m", "grainSeparationM": "grain_sep_m",

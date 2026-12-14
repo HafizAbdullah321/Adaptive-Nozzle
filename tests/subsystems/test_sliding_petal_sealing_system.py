@@ -9,6 +9,7 @@ Automated test suite verifying the sliding petal sealing system:
 """
 
 import pytest
+
 import sliding_petal_sealing_system as spss
 
 

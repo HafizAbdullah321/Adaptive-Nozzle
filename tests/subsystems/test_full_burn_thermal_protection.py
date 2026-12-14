@@ -9,8 +9,8 @@ across all axial stations, guide rails, and overlap seams:
 5. Verifies vehicle mass consistency and apogee sensitivity.
 """
 
-import os
 import pytest
+
 import full_burn_thermal_protection as fbtp
 
 

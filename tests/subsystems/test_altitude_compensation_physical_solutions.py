@@ -3,9 +3,8 @@ test_altitude_compensation_physical_solutions.py
 Pytest suite verifying the 4 physically grounded altitude compensation solutions.
 """
 
-import math
-import pytest
 import altitude_compensation_physical_solutions as acps
+
 
 def test_dual_bell_solution_outperforms_fixed_baseline():
     """Verify that the Dual-Bell nozzle achieves positive net apogee gain with zero moving parts."""

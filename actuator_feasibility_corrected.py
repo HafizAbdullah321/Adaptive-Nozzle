@@ -499,7 +499,7 @@ def _available_torque(params: dict, angle_deg: float, speed_rpm: float) -> dict:
         elif angle_deg >= points[-1][0]:
             curve_factor = points[-1][1] / rated
         else:
-            for (a0, t0), (a1, t1) in zip(points, points[1:]):
+            for (a0, t0), (a1, t1) in zip(points, points[1:], strict=True):
                 if a0 <= angle_deg <= a1:
                     fraction = (angle_deg - a0) / max(a1 - a0, 1e-12)
                     curve_factor = ((1.0 - fraction) * t0 + fraction * t1) / rated

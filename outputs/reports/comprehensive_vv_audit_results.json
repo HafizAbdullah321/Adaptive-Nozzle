@@ -4,14 +4,14 @@
   "validation_scope": "SIMULATION_ONLY (No Physical Flight or Hot-Fire Validation Claimed)",
   "overall_status": "PASS",
   "configuration_hashes_sha256": {
-    "primary_mission_config.py": "a7f6928d33d193082f15935c1109971946db34ea7a2ed3b9442616c673329794",
-    "flight_performance_reconciliation.py": "4b2706e08db729570a5c00d840228c8c041d87791b8a24978030dceb502b334d",
-    "petal_rail_structural_analysis.py": "3aab85240959d76f8fdc96a018041db10de1737f28683620243e724293cef16c",
-    "actuator_model_rework.py": "636227fe1fe073aa99062c08d8acefde17b7e2d491be7b2faec776d363e4bb4d",
-    "sliding_petal_sealing_system.py": "fb43655d8aed533657af4337b989db3605f367ebf2937593c6d2c733ca15eeb9",
-    "full_burn_thermal_protection.py": "d2665c7d08cde820684f9069dbfda2ae29f6623310ebef4dbf778d690e422850",
-    "thermal_structural_convergence.py": "b3b7788c55fbd06e0edfdebc1aefd7e468f01b64c3473f04f39657cbb9593d85",
-    "nozzle_sim_21_v4_evidence.py": "77a55039f9d1a887a667a0d80c5968ab5e6dbc380416b32660c792e98fe50981"
+    "primary_mission_config.py": "1acd6926f55e78f03ab5e7b912070f6406b75c210bf5f20438c49cf7bfcee82b",
+    "flight_performance_reconciliation.py": "d7fb4b8fbdf5c158722a6cf18b1d8e526aa88e98c1533687adc08b208a5ddab2",
+    "petal_rail_structural_analysis.py": "af122c740c8449b8d6229eae91538d4bd028417f2f7884d58d9e84764d0781ea",
+    "actuator_model_rework.py": "76b62d5b252b67443cede5492ec8c396c6c9a796df333d8649a8f17e755e7100",
+    "sliding_petal_sealing_system.py": "53ad62d7cf5a0db97c42762c3577cb7a5b7eb5d74c07825a063c60ccbe5a2269",
+    "full_burn_thermal_protection.py": "b9a4e8d4dcf7c8ce78af49f80c3d6ea9475a9f4f294ab4a25484730a44d177bf",
+    "thermal_structural_convergence.py": "ce77a7446eed9399deeb1aaa72b7ccdf834521d2a804c6deea8ad36662a50ef7",
+    "nozzle_sim_21_v4_evidence.py": "377249d1f725e7d966c34ea577daa39d3fb658756975a05d2e5a10b4efb4a383"
   },
   "limiting_cases": {
     "verdict": "PASS",
@@ -43,19 +43,20 @@
   },
   "numerical_convergence": {
     "trajectory_time_step": {
+      "benchmark_scope": "Simplified Euler 1-DOF sea-level sizing thrust curve (548.4 kNs, Isp=230s) discretization check at 64.320 kg dry mass; full CEA 6-DOF GCI (~937.1 / 999.3 km) is in live_vv_uq_credibility.",
       "dt_fine_s": 0.01,
       "dt_medium_s": 0.02,
       "dt_coarse_s": 0.04,
       "refinement_ratio_r": 2.0,
-      "apogee_fine_m": 372087.68320773315,
-      "apogee_medium_m": 372117.22895460605,
-      "apogee_coarse_m": 372169.2069751717,
-      "burnout_velocity_fine_m_s": 2373.909732929358,
-      "burnout_altitude_fine_m": 64979.91005023168,
-      "apparent_order_p": 0.814951225363216,
-      "richardson_extrapolated_apogee_m": 372048.76824216906,
-      "relative_discretization_error_pct": 0.007940533429698325,
-      "GCI_trajectory_apogee_pct": 0.013073183862408197,
+      "apogee_fine_m": 306620.7859081505,
+      "apogee_medium_m": 306669.46136507887,
+      "apogee_coarse_m": 306738.48047140404,
+      "burnout_velocity_fine_m_s": 2216.9359474338003,
+      "burnout_altitude_fine_m": 43443.17772245225,
+      "apparent_order_p": 0.5038012716170154,
+      "richardson_extrapolated_apogee_m": 306504.32203969825,
+      "relative_discretization_error_pct": 0.01587480665546309,
+      "GCI_trajectory_apogee_pct": 0.047478788867541644,
       "verdict": "PASS"
     },
     "thermal_spatial_mesh": {
@@ -117,138 +118,152 @@
       "passed": true
     },
     "vehicle_mass_invariance": {
-      "initial_mass_kg": 316.54200000000003,
-      "final_burnout_mass_kg": 73.392,
+      "initial_mass_kg": 307.47,
+      "final_burnout_mass_kg": 64.32,
+      "catalog_nominal_dry_mass_kg": 73.392,
       "net_mass_loss_kg": 243.15000000000003,
       "passed": true
     }
   },
   "cross_backend_comparison": {
     "verdict": "PASS",
-    "fixed_apogee_1dof_km": 1104.1067881001695,
-    "fixed_apogee_6dof_km": 1099.1433396746095,
-    "delta_apogee_km": -4.9634484255600455,
-    "percent_apogee_difference": -0.4495442360336,
-    "percent_impulse_difference": -0.0003083347435355088,
-    "attribution_notes": "53% of the fixed-nozzle apogee difference is already present in the burnout STATE (the 6-DOF burnout vertical velocity is -4.4 m/s vs 1-DOF, with 199 m/s horizontal at 87.2 deg flight-path angle versus a strictly vertical 1-DOF flight), i.e. the 6-DOF flight spends part of its speed horizontally. The remainder arises in the coast (drag/atmosphere/attitude).",
-    "explanation": "The two backends agree: fixed-nozzle impulse differs by -0.000%, apogee by -0.45% and the adaptive apogee gain by +0.017 percentage points. 53% of the fixed-nozzle apogee difference is already present in the burnout STATE (the 6-DOF burnout vertical velocity is -4.4 m/s vs 1-DOF, with 199 m/s horizontal at 87.2 deg flight-path angle versus a strictly vertical 1-DOF flight), i.e. the 6-DOF flight spends part of its speed horizontally. The remainder arises in the coast (drag/atmosphere/attitude). The 6-DOF result remains the primary trajectory result; the vertical 1-DOF backend is a consistent fast cross-check. (A much larger apogee gap would indicate a backend inconsistency, e.g. the RocketPy gravity freeze above 80 km fixed in v21; see RP_FULL_RANGE_GRAVITY.)"
+    "fixed_apogee_1dof_km": 928.6833463081211,
+    "fixed_apogee_6dof_km": 925.1515726752815,
+    "delta_apogee_km": -3.531773632839645,
+    "percent_apogee_difference": -0.38029901654635395,
+    "percent_impulse_difference": -0.0003630178979473987,
+    "attribution_notes": "56% of the fixed-nozzle apogee difference is already present in the burnout STATE (the 6-DOF burnout vertical velocity is -3.7 m/s vs 1-DOF, with 174 m/s horizontal at 87.4 deg flight-path angle versus a strictly vertical 1-DOF flight), i.e. the 6-DOF flight spends part of its speed horizontally. The remainder arises in the coast (drag/atmosphere/attitude).",
+    "explanation": "The two backends agree: fixed-nozzle impulse differs by -0.000%, apogee by -0.38% and the adaptive apogee gain by +0.015 percentage points. 56% of the fixed-nozzle apogee difference is already present in the burnout STATE (the 6-DOF burnout vertical velocity is -3.7 m/s vs 1-DOF, with 174 m/s horizontal at 87.4 deg flight-path angle versus a strictly vertical 1-DOF flight), i.e. the 6-DOF flight spends part of its speed horizontally. The remainder arises in the coast (drag/atmosphere/attitude). The 6-DOF result remains the primary trajectory result; the vertical 1-DOF backend is a consistent fast cross-check. (A much larger apogee gap would indicate a backend inconsistency, e.g. the RocketPy gravity freeze above 80 km fixed in v21; see RP_FULL_RANGE_GRAVITY.)"
   },
   "sensitivity_and_uncertainty": {
     "mass_budget_sensitivity": {
       "tiers": {
+        "Optimized_Composite": {
+          "mech_mass_kg": 4.32,
+          "dry_mass_kg": 64.32,
+          "apogee_km": 998.29
+        },
         "Optimistic": {
-          "mech_mass_kg": 9.983,
-          "dry_mass_kg": 69.983,
-          "apogee_km": 941.5
+          "mech_mass_kg": 8.773,
+          "dry_mass_kg": 68.773,
+          "apogee_km": 914.03
         },
         "Nominal": {
-          "mech_mass_kg": 13.392,
-          "dry_mass_kg": 73.392,
-          "apogee_km": 875.2
+          "mech_mass_kg": 11.902,
+          "dry_mass_kg": 71.902,
+          "apogee_km": 861.64
         },
         "Conservative": {
-          "mech_mass_kg": 18.739,
-          "dry_mass_kg": 78.739,
-          "apogee_km": 790.8
+          "mech_mass_kg": 16.885,
+          "dry_mass_kg": 76.885,
+          "apogee_km": 787.82
         }
       },
-      "d_apogee_d_dry_mass_km_per_kg": -17.211055276381913
+      "d_apogee_d_dry_mass_km_per_kg": -16.750497413450038
     },
     "actuator_rate_sensitivity": {
       "0.006_m2_s": {
         "slew_rate": 0.006,
-        "apogee_km": 873.1,
+        "peak_demand_m2_s": 0.00833,
+        "apogee_km": 998.27,
         "choked": true
       },
       "0.012_m2_s": {
         "slew_rate": 0.012,
-        "apogee_km": 875.2,
+        "peak_demand_m2_s": 0.00833,
+        "apogee_km": 998.3,
         "choked": false
       },
       "0.024_m2_s": {
         "slew_rate": 0.024,
-        "apogee_km": 875.5,
+        "peak_demand_m2_s": 0.00833,
+        "apogee_km": 998.3,
         "choked": false
       }
     },
     "actuator_latency_sensitivity": {
-      "0_ms": {
-        "latency_s": 0.0,
-        "apogee_km": 875.2
+      "1_ms_near_ideal": {
+        "latency_s": 0.001,
+        "apogee_km": 998.29
+      },
+      "5_ms_nominal": {
+        "latency_s": 0.005,
+        "apogee_km": 998.3
       },
       "50_ms": {
         "latency_s": 0.05,
-        "apogee_km": 874.8
+        "apogee_km": 998.29
       },
       "100_ms": {
         "latency_s": 0.1,
-        "apogee_km": 874.1
+        "apogee_km": 998.28
       }
     },
     "atmospheric_density_uncertainty": {
       "-10%_density": {
         "rho_factor": 0.9,
-        "apogee_km": 884.6,
-        "delta_pct": 1.07
+        "apogee_km": 1027.93,
+        "delta_pct": 2.97
       },
       "nominal_ussa76": {
         "rho_factor": 1.0,
-        "apogee_km": 875.2,
+        "apogee_km": 998.29,
         "delta_pct": 0.0
       },
       "+10%_density": {
         "rho_factor": 1.1,
-        "apogee_km": 866.1,
-        "delta_pct": -1.04
+        "apogee_km": 969.17,
+        "delta_pct": -2.92
       }
     },
     "flow_separation_criteria": {
       "schmucker_criterion": {
         "criterion": "p_sep/p_a = (1.88*M - 1)^(-0.64)",
-        "separation_burn_pct": 34.18,
-        "apogee_km": 748.51
+        "separation_burn_pct": 30.64,
+        "apogee_km": 891.24
       },
       "summerfield_criterion": {
-        "criterion": "p_sep/p_a = 0.40",
-        "separation_burn_pct": 31.8,
-        "apogee_km": 752.1
+        "criterion": "p_sep/p_a = 0.35 (Summerfield)",
+        "separation_burn_pct": 34.94,
+        "apogee_km": 906.18
       },
       "adaptive_elimination": {
-        "criterion": "Continuous AR Matching",
+        "criterion": "Continuous AR Matching (AR0 -> ARmax)",
         "separation_burn_pct": 0.15,
-        "apogee_km": 875.2
+        "apogee_km": 998.3
       }
     },
     "thermal_ablation_uncertainty": {
       "H_eff_low_8_MJ_kg": {
         "H_eff": 8.0,
-        "baseline_recession_mm": 16.1,
-        "step_recession_mm": 18.95,
+        "baseline_recession_mm": 14.78,
+        "step_recession_mm": 17.25,
+        "residual_mm": 0.75,
         "burnthrough_risk": "MARGINAL"
       },
       "H_eff_nominal_10_MJ_kg": {
         "H_eff": 10.0,
-        "baseline_recession_mm": 12.88,
-        "step_recession_mm": 15.16,
-        "residual_mm": 2.84,
+        "baseline_recession_mm": 12.99,
+        "step_recession_mm": 14.97,
+        "residual_mm": 3.03,
         "verdict": "PASS"
       },
       "H_eff_high_12_MJ_kg": {
         "H_eff": 12.0,
-        "baseline_recession_mm": 10.74,
-        "step_recession_mm": 12.64,
-        "residual_mm": 5.36,
+        "baseline_recession_mm": 11.03,
+        "step_recession_mm": 12.68,
+        "residual_mm": 5.32,
         "verdict": "PASS"
       },
       "psi_step_low_2.0": {
         "psi_step": 2.0,
-        "step_recession_mm": 14.51,
-        "residual_mm": 3.49
+        "step_recession_mm": 14.09,
+        "residual_mm": 3.91
       },
       "psi_step_nominal_2.8": {
         "psi_step": 2.8,
-        "step_recession_mm": 15.16,
-        "residual_mm": 2.84
+        "step_recession_mm": 14.97,
+        "residual_mm": 3.03
       },
       "psi_step_high_3.5": {
         "psi_step": 3.5,
@@ -286,14 +301,45 @@
     "validation_scope": "SIMULATION_ONLY (No physical flight or hot-fire experimental validation is claimed)."
   },
   "live_vv_uq_credibility": {
-    "generated_utc": "2026-12-05T08:28:01Z",
+    "generated_utc": "2026-12-09T18:09:41Z",
     "source_sha256": {
-      "primary_mission_config.py": "a7f6928d33d193082f15935c1109971946db34ea7a2ed3b9442616c673329794",
-      "nozzle_sim_21_v4_evidence.py": "77a55039f9d1a887a667a0d80c5968ab5e6dbc380416b32660c792e98fe50981",
-      "adaptive_feasibility_gate.py": "067141c452f8313aa801fb3a530de6bb83c265bc3c0769d54bc748f18f93de2f",
-      "actuator_feasibility_corrected.py": "1d2608bcaf71cb52cc68311d027d719c343c9bbe61eb8a7e196c3ebd90712c9b",
-      "thermal_seal_feasibility.py": "2a08589227aaf04c2cd3c9d9e9362bfdb5ca49d8a1e9b82605525273eae77de6",
-      "vv_uq_credibility.py": "49075344c8159af8ac53063827eb4464cbc798cff6e2972d662ab3ccb7204603"
+      "primary_mission_config.py": "1acd6926f55e78f03ab5e7b912070f6406b75c210bf5f20438c49cf7bfcee82b",
+      "nozzle_sim_21_v4_evidence.py": "377249d1f725e7d966c34ea577daa39d3fb658756975a05d2e5a10b4efb4a383",
+      "adaptive_feasibility_gate.py": "93e0aed81072d0be766d91f06df9aaea03877da051fe8e42d4e7a88ef24299c5",
+      "actuator_feasibility_corrected.py": "03810e18f3ef02f41370e1a3180c87f0bdb6a5a18aba01b42823c07d9287756f",
+      "thermal_seal_feasibility.py": "83a722210a158692bb47334d67b19d581a637e269c4c21cf2654bd397bf5740d",
+      "vv_uq_credibility.py": "9c514ae7208d5ff226505e0f385d7cf06dcaacf6204b293c2926d3eb2a4d66f9"
+    },
+    "configuration": {
+      "AR0": 15.12533156965944,
+      "ARmax": 75.0,
+      "contour": "rao_parabolic",
+      "thermal_mode": "radiative_cc_composite",
+      "sync_drive": "rl10b2_master_belt",
+      "seal_architecture": "rl10_double_finger",
+      "mechanism_mass_kg": 4.32,
+      "core_dry_mass_kg": 60.0,
+      "propellant_mass_kg": 243.14865755468952,
+      "burn_duration_s": 47.3897
+    },
+    "kpis": {
+      "backends": {
+        "fixed": "rocketpy_6dof",
+        "adaptive": "rocketpy_6dof"
+      },
+      "fixed_apogee_km": 933.6451991161852,
+      "adaptive_apogee_km": 995.4131267089718,
+      "net_apogee_gain_km": 61.76792759278669,
+      "net_apogee_gain_pct": 6.615781632172259,
+      "fixed_impulse_Ns": 715738.0087366032,
+      "adaptive_impulse_Ns": 745467.770131,
+      "fixed_effective_isp_s": 300.1660215167312,
+      "adaptive_effective_isp_s": 312.6340811830746,
+      "mean_seal_leak_pct": 0.015610610886143773,
+      "two_phase_efficiency": 0.9705040859335611,
+      "bl_eta_fixed": 0.9751512666174003,
+      "bl_eta_adaptive": 0.9581917551953076,
+      "mean_powered_base_bleed_relief_pct": 53.711839490293535
     },
     "gci_convergence": {
       "standard": "ASME V&V 20-2009",
@@ -304,46 +350,46 @@
       },
       "refinement_ratio_r": 2.0,
       "fixed": {
-        "fine_m": 937079.4803700927,
-        "medium_m": 937077.8339687004,
-        "coarse_m": 937093.1767780553,
-        "richardson_extrapolated_m": 937080.0291705568,
+        "fine_m": 937091.7262301771,
+        "medium_m": 937090.0772912418,
+        "coarse_m": 937105.4114895976,
+        "richardson_extrapolated_m": 937092.2758764889,
         "apparent_order_p": 2.0,
         "monotonic_convergence": false,
-        "rel_error_fine_med_pct": 0.00017569495723518804,
-        "gci_fine_pct": 7.320623218132835e-05,
-        "gci_medium_pct": 0.0006822098442055563,
+        "rel_error_fine_med_pct": 0.00017596345043868376,
+        "gci_fine_pct": 7.331810434945157e-05,
+        "gci_medium_pct": 0.0006818180524738651,
         "asymptotic_ratio": 1.0
       },
       "adaptive": {
-        "fine_m": 999051.6270649028,
-        "medium_m": 999049.8765094451,
-        "coarse_m": 999065.7465714662,
-        "richardson_extrapolated_m": 999052.2105833887,
+        "fine_m": 999314.5493480396,
+        "medium_m": 999312.7971295123,
+        "coarse_m": 999328.6654461024,
+        "richardson_extrapolated_m": 999315.1334208819,
         "apparent_order_p": 2.0,
         "monotonic_convergence": false,
-        "rel_error_fine_med_pct": 0.00017522172130449856,
-        "gci_fine_pct": 7.300905054354106e-05,
-        "gci_medium_pct": 0.0006618814533281427,
+        "rel_error_fine_med_pct": 0.00017534204104171984,
+        "gci_fine_pct": 7.305918376738327e-05,
+        "gci_medium_pct": 0.0006616345350720274,
         "asymptotic_ratio": 1.0
       },
       "net_apogee_gain": {
-        "fine_m": 61972.14669481013,
-        "medium_m": 61972.04254074476,
-        "coarse_m": 61972.56979341095,
-        "richardson_extrapolated_m": 61972.18141283192,
+        "fine_m": 62222.823117862456,
+        "medium_m": 62222.71983827045,
+        "coarse_m": 62223.25395650475,
+        "richardson_extrapolated_m": 62222.857544393126,
         "apparent_order_p": 2.0,
         "monotonic_convergence": false,
-        "rel_error_fine_med_pct": 0.00016806593110399405,
-        "gci_fine_pct": 7.002747129333084e-05,
-        "gci_medium_pct": 0.00035449632108965935,
+        "rel_error_fine_med_pct": 0.00016598345563337933,
+        "gci_fine_pct": 6.915977318057472e-05,
+        "gci_medium_pct": 0.0003576656000711447,
         "asymptotic_ratio": 1.0
       },
       "verdict": "PASS"
     },
     "monte_carlo_uq": {
       "method": "Latin Hypercube Sampling (LHS, scipy.stats.qmc)",
-      "n_samples": 32,
+      "n_samples": 48,
       "seed": 42,
       "input_distributions": {
         "cd_scale": "TruncNorm(mu=1.00, sigma=0.05, [0.85, 1.15]) [shared]",
@@ -356,424 +402,115 @@
         "cstar_scale": "TruncNorm(mu=1.00, sigma=0.010, [0.97, 1.03]) [shared]"
       },
       "fixed_apogee_km": {
-        "mean": 936.5231963593844,
-        "std": 27.29042044216849,
-        "p05": 899.4299753470315,
-        "p50": 939.1683039244713,
-        "p95": 978.8384314188498,
-        "min": 895.2281404979386,
-        "max": 995.8883098108244
+        "mean": 936.7012094419074,
+        "std": 21.265334438601762,
+        "p05": 901.218965454163,
+        "p50": 934.5714718005302,
+        "p95": 971.5597281947807,
+        "min": 894.8196475305117,
+        "max": 995.568982379403
       },
       "adaptive_apogee_km": {
-        "mean": 998.7655437593567,
-        "std": 28.424911317793065,
-        "p05": 960.6341563786076,
-        "p50": 997.0882823256088,
-        "p95": 1045.7143821351556,
-        "min": 955.5568335700162,
-        "max": 1055.8786539638506
+        "mean": 999.2669545340324,
+        "std": 24.063472246627843,
+        "p05": 961.324053886971,
+        "p50": 998.6335168243776,
+        "p95": 1032.5513258408455,
+        "min": 950.7213849893546,
+        "max": 1068.3748741277482
       },
       "gain_km": {
-        "mean": 62.24234739997209,
-        "std": 5.112018694820434,
-        "p05": 55.288667174710895,
-        "p50": 61.91562964670749,
-        "p95": 71.00323177219657,
-        "min": 50.795846900419065,
-        "max": 72.45698502863752
+        "mean": 62.56574509212495,
+        "std": 5.39970225646022,
+        "p05": 54.00535618813437,
+        "p50": 62.272356283850115,
+        "p95": 72.28115278367858,
+        "min": 51.90296044405761,
+        "max": 75.26950327540044
       },
       "gain_pct": {
-        "mean": 6.6495221874944335,
-        "std": 0.5495052220299579,
-        "p05": 5.698320491458299,
-        "p50": 6.744668729577647,
-        "p95": 7.528235827780659,
-        "min": 5.457555095970495,
-        "max": 7.649218537344602
+        "mean": 6.677269953788546,
+        "std": 0.5294097518541778,
+        "p05": 5.85404781197357,
+        "p50": 6.698778188562391,
+        "p95": 7.488527746569462,
+        "min": 5.562093018201756,
+        "max": 8.033759884107845
       },
       "prob_adaptive_outperforms_fixed": 1.0,
-      "prob_apogee_below_1000km": 0.5,
+      "prob_apogee_below_1000km": 0.5416666666666666,
       "hardware_uq_bounds": {
         "seal_leak_mean_pct": {
-          "mean": 0.015606055116883705,
-          "std": 0.0037022136601395543,
-          "p05": 0.009957394611349183,
-          "p50": 0.015598464448024905,
-          "p95": 0.021300342954699944,
-          "min": 0.006690200811288084,
-          "max": 0.023616400770347126
+          "mean": 0.015656823088751284,
+          "std": 0.0035662881616723738,
+          "p05": 0.010016523091868838,
+          "p50": 0.01569151954212117,
+          "p95": 0.021166584588318618,
+          "min": 0.008207704638777066,
+          "max": 0.024652780774174952
         },
         "torque_margin_sf": {
-          "mean": 43.57430251044849,
-          "std": 1.226690593380525,
-          "p05": 41.8190949615362,
-          "p50": 43.57336522882223,
-          "p95": 45.4165253987891,
-          "min": 41.6050519205691,
-          "max": 45.68342840247447
+          "mean": 43.57938507018778,
+          "std": 1.2333440547434886,
+          "p05": 41.77531503643223,
+          "p50": 43.57694820372176,
+          "p95": 45.49042505893579,
+          "min": 41.58692756931021,
+          "max": 45.755426075622616
         },
         "master_motor_power_W": {
-          "mean": 18.05919203941509,
-          "std": 0.507924108998527,
-          "p05": 17.31339889257217,
-          "p50": 18.045818048696827,
-          "p95": 18.802795100403817,
-          "min": 17.212221360657225,
-          "max": 18.89946643206521
+          "mean": 18.057380892282186,
+          "std": 0.51046606962147,
+          "p05": 17.285268687193504,
+          "p50": 18.04427205498981,
+          "p95": 18.822449126639704,
+          "min": 17.185137362234173,
+          "max": 18.907703168661094
         },
         "rail_bondline_temp_K": {
-          "mean": 460.5133936221763,
-          "std": 1.9751134195712658,
-          "p05": 458.3589793618405,
-          "p50": 459.8997924784842,
-          "p95": 464.51451056059847,
-          "min": 457.7452411063579,
-          "max": 464.74506178568606
+          "mean": 460.5126169225925,
+          "std": 2.2628416629231043,
+          "p05": 456.9921519923691,
+          "p50": 460.37372917181074,
+          "p95": 464.3536900399544,
+          "min": 454.5313575376324,
+          "max": 465.0875364844886
         },
         "p95_seal_leak_below_allowable": true,
         "p05_torque_margin_above_1": true,
         "p95_rail_temp_below_550K": true
       },
       "spearman_rank_gain_pct": {
-        "cd_scale": 0.2346041055718475,
-        "rho_scale": 0.09677419354838708,
-        "mech_mass_kg": -0.9695747800586508,
-        "seal_gap_um": -0.23313782991202345,
-        "rail_friction_mu": 0.20931085043988265,
-        "two_phase_eta_delta": 0.04032258064516129,
-        "heat_flux_scale": -0.2166422287390029,
-        "cstar_scale": -0.12096774193548386
+        "cd_scale": -0.09237950499348675,
+        "rho_scale": -0.07924446374294399,
+        "mech_mass_kg": -0.9716673903603995,
+        "seal_gap_um": 0.10681719496309162,
+        "rail_friction_mu": 0.00911854103343465,
+        "two_phase_eta_delta": 0.26726009552757274,
+        "heat_flux_scale": 0.10453755970473297,
+        "cstar_scale": 0.00206252713851498
       },
       "spearman_rank_adaptive_apogee": {
-        "cd_scale": -0.6972140762463341,
-        "rho_scale": -0.7551319648093842,
-        "mech_mass_kg": -0.12170087976539588,
-        "seal_gap_um": 0.09054252199413489,
-        "rail_friction_mu": 0.17998533724340174,
-        "two_phase_eta_delta": 0.5421554252199413,
-        "heat_flux_scale": 0.1411290322580645,
-        "cstar_scale": -0.11840175953079178
+        "cd_scale": -0.6554494138080764,
+        "rho_scale": -0.5131350412505428,
+        "mech_mass_kg": -0.5489578810247503,
+        "seal_gap_um": -0.07653061224489796,
+        "rail_friction_mu": 0.05959617889709075,
+        "two_phase_eta_delta": 0.22818063395570992,
+        "heat_flux_scale": -0.08304385584020843,
+        "cstar_scale": -0.08955709943551889
       },
       "variance_contribution_gain_pct": {
-        "cd_scale": 4.720993981308968,
-        "rho_scale": 0.803306632132104,
-        "mech_mass_kg": 80.63523417501725,
-        "seal_gap_um": 4.662165970370001,
-        "rail_friction_mu": 3.757904293603411,
-        "two_phase_eta_delta": 0.1394629569673792,
-        "heat_flux_scale": 4.025765377894476,
-        "cstar_scale": 1.255166612706413
+        "cd_scale": 0.8105942303410576,
+        "rho_scale": 0.5964720641765885,
+        "mech_mass_kg": 89.67832795482455,
+        "seal_gap_um": 1.083763661045913,
+        "rail_friction_mu": 0.007897742324695079,
+        "two_phase_eta_delta": 6.784541217059106,
+        "heat_flux_scale": 1.0379990648965638,
+        "cstar_scale": 0.00040406533152138934
       },
       "verdict": "PASS"
-    },
-    "coupled_thermal_structural_rigor": {
-      "coupled_source": "live_mission_flight_loads",
-      "overall_verdict": "PASS",
-      "motor_vacuum_thermal": {
-        "motor_model": "Maxon EC-4pole 30 (200W, 48V, 4-pole BLDC)",
-        "vacuum_cooling_mode": "Conduction to mount bracket + Thermal Radiation (h_conv = 0)",
-        "peak_current_A": 1.0594295234653146,
-        "rms_current_A": 0.2340120089110788,
-        "burn_time_s": 47.3897,
-        "ambient_temp_K": 295.0,
-        "peak_winding_temp_K": 297.2851832724637,
-        "peak_winding_temp_C": 24.135183272463735,
-        "peak_housing_temp_K": 295.14497704910644,
-        "peak_housing_temp_C": 21.994977049106467,
-        "class_F_limit_C": 155.0,
-        "safety_factor_thermal": 58.26666141155834,
-        "verdict": "PASS"
-      },
-      "planetary_gearbox_fatigue": {
-        "gearbox_model": "Maxon GP 32 HP (15:1 two-stage planetary reduction)",
-        "material": "Case-hardened steel (16MnCr5 / AISI 8620, 58-62 HRC)",
-        "peak_output_torque_Nm": 3.5241231552901318,
-        "sun_gear_torque_Nm": 0.9106261383178634,
-        "tangential_force_per_planet_mesh_N": 93.08622747249271,
-        "tooth_root_bending_stress_MPa": 186.65727904640468,
-        "allowable_bending_stress_MPa": 460.0,
-        "safety_factor_tooth_bending": 2.4644096514748823,
-        "flank_contact_stress_MPa": 456.78483992577947,
-        "allowable_contact_stress_MPa": 1500.0,
-        "safety_factor_flank_contact": 3.283821766597436,
-        "first_principles_allowable_torque_Nm": 8.684883116883116,
-        "historical_catalog_rating_Nm": 8.0,
-        "historical_catalog_torque_sf": 2.1316280309086064,
-        "catalog_rating_evidence_classification": "INCONCLUSIVE (UNVERIFIED AGAINST PRIMARY SUPPLIER DATASHEET)",
-        "authoritative_structural_standard": "AGMA 2001-D04 / ISO 6336 (First-Principles Analytical Stress & Fatigue)",
-        "verdict": "PASS"
-      },
-      "ball_screw_life_whirling": {
-        "screw_specification": "Precision ground miniature ball screw 12mm dia x 16mm lead",
-        "dynamic_rating_Ca_N": 4200.0,
-        "static_rating_C0a_N": 7800.0,
-        "equivalent_dynamic_load_N": 327.15867071340244,
-        "L10_revolutions": 2115790030.3989348,
-        "L10_travel_km": 42315.800607978694,
-        "equivalent_mission_life": 143849388.90906996,
-        "critical_whirling_speed_rpm": 13235.29411764706,
-        "peak_flight_screw_speed_rpm": 266.9773774449108,
-        "safety_factor_whirling": 49.57459034287684,
-        "verdict": "PASS"
-      },
-      "combined_3d_stress_tensor": {
-        "material": "Ti-6Al-4V Grade 5 (derated at 450 K bondline temperature)",
-        "derated_yield_strength_MPa": 740.0,
-        "stress_components_MPa": {
-          "sigma_x_bending": 48.7,
-          "sigma_y_thermal_hoop": 109.74626865671645,
-          "sigma_z_axial_plus_15g": 3.1891452887755105,
-          "tau_xy": 14.5,
-          "tau_yz": 8.6,
-          "tau_xz": 4.2
-        },
-        "principal_stresses_MPa": {
-          "sigma_1": 113.79996618044906,
-          "sigma_2": 45.5424411943463,
-          "sigma_3": 2.2930065706965803
-        },
-        "von_mises_equivalent_stress_MPa": 97.37403492180235,
-        "safety_factor_3d_multiaxial": 7.599561840014824,
-        "verdict": "PASS"
-      },
-      "rl10b2_belt_mechanics": {
-        "architecture": "rl10b2_master_belt",
-        "heritage": "Pratt & Whitney / SEP RL10B-2 CCNE Single-Master Belt Drive",
-        "master_motor_count": 1,
-        "driven_ball_screw_count": 3,
-        "electronic_timing_jitter_skew_m": 0.0,
-        "differential_friction_load_N": 472.57207968724714,
-        "differential_belt_tension_N": 71.8659253025428,
-        "peak_belt_tension_N": 143.76651135817553,
-        "belt_breaking_strength_N": 7500.0,
-        "belt_tensile_safety_factor": 52.16792095145668,
-        "belt_tooth_shear_safety_factor": 22.25831293928818,
-        "belt_stretch_mm": 0.2744697000859192,
-        "petal_skew_mm": 0.03494656759809925,
-        "induced_seam_gap_um": 9.044837255350737,
-        "allowable_skew_mm": 0.2,
-        "SF_synchronization": 5.72302270998649,
-        "master_drive_torque_design_Nm": 2.7373319564327177,
-        "backdrive_torque_steady_3screws_Nm": 0.45160951585147363,
-        "backdrive_torque_shock_3screws_Nm": 0.7200487385603914,
-        "master_brake_holding_torque_Nm": 4.5,
-        "brake_steady_safety_factor": 9.96436045311315,
-        "brake_shock_safety_factor": 6.2495769508560555,
-        "verdict": "PASS",
-        "belt_heritage": {
-          "reference_system": "Pratt & Whitney / Aerojet Rocketdyne RL10B-2 Extendable Nozzle (Delta III / Delta IV)",
-          "architecture_description": "Single master BLDC electric actuator mechanically synchronized to 3 ball screws via Kevlar-reinforced polyurethane cogged drive belt",
-          "benefits_quantified": "Eliminates 2 slave motors/gearboxes/brakes and removes digital inter-motor timing skew"
-        }
-      },
-      "seam_2d_aerothermal": {
-        "analysis_type": "2D Transient Aerothermal Seam Conduction & Ablation",
-        "psi_step_multiplier": 2.8,
-        "peak_corner_heat_flux_MW_m2": 5.096,
-        "peak_corner_recession_mm": 9.797075505070994,
-        "nominal_liner_thickness_mm": 18.0,
-        "step_reinforced_liner_thickness_mm": 20.0,
-        "SF_recession_nominal": 1.8372829719116839,
-        "SF_recession_step_reinforced": 2.0414255243463155,
-        "peak_bondline_temp_under_step_K": 339.484012269542,
-        "peak_bondline_temp_under_step_C": 66.33401226954203,
-        "max_allowable_epoxy_temp_K": 550.0,
-        "max_allowable_epoxy_temp_C": 276.85,
-        "safety_factor_bondline_temp": 5.732396584527455,
-        "verdict": "PASS"
-      },
-      "physical_seal_ergun": {
-        "seal_specification": "Inconel X-750 Spring-Energized Braided Carbon-Silica Rope Seal",
-        "seal_cross_section_mm": 4.5,
-        "filtration_velocity_uncaked_m_s": 0.0016482469147246707,
-        "filtration_velocity_caked_m_s": 2.472370372087006e-05,
-        "autogenous_caking_mechanism": "Alumina (Al2O3) particulate filtration cake formation (NASA SP-8076)",
-        "permeability_reduction_pct": 98.5,
-        "steady_state_leakage_rate_kg_s": 1.9440482072235796e-08,
-        "leakage_fraction_of_motor_flow_pct": 3.774850887812775e-07,
-        "allowable_leakage_pct": 0.5,
-        "safety_factor_leakage": 1324555.6310959612,
-        "num_physical_petal_interfaces": 3,
-        "num_seal_strips_installed": 6,
-        "physical_seam_length_m": 0.8825021975184202,
-        "total_strip_length_m": 1.7650043950368404,
-        "leakage_paths_modeled": 6,
-        "leakage_model_conservatism": "6 independent parallel leakage paths modeled (2x conservative factor over 3 physical petal interfaces)",
-        "steady_state_leakage_3_physical_interfaces_kg_s": 9.720241036117898e-09,
-        "leakage_fraction_3_physical_interfaces_pct": 1.8874254439063876e-07,
-        "safety_factor_leakage_3_physical_interfaces": 2649111.2621919224,
-        "gas_recovery_temperature_root_K": 1540.0,
-        "gas_recovery_temperature_tip_K": 1030.0,
-        "peak_fiber_surface_temperature_K": 1218.5,
-        "fiber_continuous_temperature_limit_K": 1400.0,
-        "fiber_transient_excursion_limit_K": 1650.0,
-        "fiber_continuous_safety_factor": 1.196534921494315,
-        "fiber_transient_safety_factor": 1.4672441797509475,
-        "temperature_attenuation_across_seal_K": 638.5,
-        "peak_spring_core_temp_K": 580.0,
-        "peak_spring_core_temp_C": 306.85,
-        "inconel_yield_at_580K_MPa": 1060.0,
-        "spring_bending_stress_MPa": 402.0,
-        "safety_factor_spring_stress": 2.63681592039801,
-        "permanent_compression_set_pct": 7.6,
-        "elastic_spring_recovery_pct": 92.4,
-        "seating_pressure_MPa": 1.85,
-        "pressure_containment_margin": 19.013360739979447,
-        "verdict": "PASS"
-      },
-      "transient_al2o3_caking": {
-        "analysis_name": "Transient Al2O3 Filtration ODE, Dynamic Friction & Stress Relaxation",
-        "transient_filtration": {
-          "cake_buildup_time_constant_s": 0.045,
-          "transient_leakage_mass_kg": 7.35795e-08,
-          "steady_state_leakage_mass_kg": 1.18000353e-06,
-          "total_mission_leakage_kg": 1.25358303e-06,
-          "total_mission_leakage_grams": 0.00125358303,
-          "cumulative_leakage_fraction_pct": 5.155623899416519e-07,
-          "allowable_cumulative_fraction_pct": 0.5,
-          "safety_factor_cumulative_leakage": 969814.7300011292,
-          "filtration_verdict": "PASS"
-        },
-        "compression_and_clearance_envelope": {
-          "room_temp_precompression_pct": 19.642857142857135,
-          "min_flight_compression_pct": 19.618669642857142,
-          "max_flight_compression_pct": 19.654306404194536,
-          "aerospace_allowable_range_pct": [
-            15.0,
-            30.0
-          ],
-          "clearance_verdict": "PASS"
-        },
-        "dynamic_sliding_friction": {
-          "friction_coefficient": 0.12,
-          "seating_pressure_MPa": 1.85,
-          "total_sliding_friction_force_N": 17.631351000000002,
-          "friction_margin_allowable_N": 75.0,
-          "safety_factor_sliding_friction": 4.2537863377571,
-          "friction_verdict": "PASS"
-        },
-        "inconel_stress_relaxation_580K": {
-          "exposure_temperature_K": 580.0,
-          "exposure_temperature_C": 306.85,
-          "burn_duration_s": 47.3897,
-          "relaxation_percentage_pct": 1.0439937123692373,
-          "retained_preload_percentage_pct": 98.95600628763076,
-          "retained_seating_pressure_MPa": 1.8306861163211692,
-          "retained_containment_margin": 18.81486244934398,
-          "relaxation_verdict": "PASS"
-        }
-      },
-      "thermal_seal_assessment": {
-        "aerothermal_root": {
-          "Mach": 3.565495887056798,
-          "static_pressure_Pa": 69199.67082641427,
-          "static_temp_K": 1259.2040263161732,
-          "adiabatic_wall_temp_K": 2683.912442894779,
-          "h_conv_W_m2K": 1435.3302833548132,
-          "q_rad_W_m2": 25660.70738560565,
-          "q_cold_wall_W_m2": 3447362.4295388334,
-          "q_hot_wall_1500K_W_m2": 1724966.0895130578,
-          "local_diameter_m": 0.12412306886867266,
-          "Reynolds_number": 879578.3635686666
-        },
-        "aerothermal_tip": {
-          "Mach": 4.68318844695526,
-          "static_pressure_Pa": 8960.786956021238,
-          "static_temp_K": 895.6461380209364,
-          "adiabatic_wall_temp_K": 2643.921075182303,
-          "h_conv_W_m2K": 324.3460493412339,
-          "q_rad_W_m2": 6567.953055249594,
-          "q_cold_wall_W_m2": 766809.4937582868,
-          "q_hot_wall_1500K_W_m2": 377594.23454880615,
-          "local_diameter_m": 0.2763953195770684,
-          "Reynolds_number": 497976.57894938724
-        },
-        "thermal_protection": {
-          "thermal_protection_type": "radiative_cc_composite",
-          "material": "3D Carbon-Carbon (ZrC/SiC oxidation barrier) + Pyrogel 2250 Standoffs",
-          "station_peak_hot_wall_K": {
-            "root": 2306.885059251095,
-            "mid": 2148.3220174376124,
-            "tip": 2049.8612677868973
-          },
-          "station_peak_rail_K": {
-            "root": 459.9634334487474,
-            "mid": 445.6109168247776,
-            "tip": 437.9388653661415
-          },
-          "peak_hot_wall_temp_K": 2306.885059251095,
-          "allowable_hot_wall_temp_K": 2950.0,
-          "hot_wall_margin": 1.2787806606011334,
-          "final_bondline_temp_K": 459.9634334487474,
-          "peak_bondline_temp_K": 459.9634334487474,
-          "allowable_bondline_temp_K": 550.0,
-          "bondline_temp_margin": 1.19574722685273,
-          "ablator_mass_margin": 1.19574722685273,
-          "initial_thickness_mm": 2.2,
-          "recession_thickness_mm": 0.0,
-          "residual_thickness_mm": 2.2,
-          "verdict": "PASS"
-        },
-        "seal_leakage": {
-          "total_seam_length_m": 1.7650043950368404,
-          "seal_gap_mm": 0.034999999999999996,
-          "leak_rate_kg_s": 0.0010785656577334093,
-          "motor_mdot_kg_s": 5.130833441754,
-          "leak_fraction_of_motor_flow": 0.00021021256487419645,
-          "allowable_leak_fraction": 0.001,
-          "leak_margin": 4.7570895707326475,
-          "verdict": "PASS",
-          "seal_architecture": "rl10_double_finger",
-          "discharge_coeff": 0.42
-        },
-        "clearances": {
-          "delta_T_K": 250.0,
-          "petal_lateral_expansion_mm": 0.45087851625880687,
-          "designed_lateral_clearance_mm": 1.0,
-          "lateral_clearance_margin": 2.217892323408007,
-          "petal_longitudinal_expansion_mm": 0.6324599082215345,
-          "designed_radial_clearance_mm": 1.2,
-          "radial_clearance_margin": 3.7947069352565843,
-          "delta_L_diff_400K_mm": 0.7177684539816485,
-          "delta_w_diff_400K_mm": 0.5116946882192971,
-          "slotted_bushing_travel_mm": 3.0,
-          "sf_slotted_bushing": 4.1796208559434715,
-          "tangential_spring_compliance_mm": 1.5,
-          "sf_tangential_spring": 2.931435550406075,
-          "anti_jamming_verdict": "PASS"
-        },
-        "all_passed": true,
-        "status": "COMPREHENSIVE_PHYSICS_BASED_THERMAL_SEAL_EVALUATION"
-      },
-      "thermal_spatial_gci": {
-        "variable_temperature": {
-          "name": "final_bondline_temperature_K",
-          "f_fine": 304.61143999050597,
-          "f_medium": 315.39786349709067,
-          "f_coarse": 323.72898959213563,
-          "apparent_order_p": 1.0,
-          "richardson_extrapolated_exact": 293.8250164839213,
-          "relative_error_pct": 3.5410434706329106,
-          "GCI_pct": 4.426304338291138
-        },
-        "variable_recession": {
-          "name": "total_surface_recession_mm",
-          "f_fine": 7.775357632379705,
-          "f_medium": 10.299069249061468,
-          "f_coarse": 12.990679434366998,
-          "apparent_order_p": 1.0,
-          "richardson_extrapolated_exact": 5.251646015697942,
-          "relative_error_pct": 32.45782041165562,
-          "GCI_pct": 40.572275514569526
-        },
-        "refinement_ratio_r": 2.0,
-        "grid_nodes_coarse_to_fine": [
-          40,
-          80,
-          160
-        ],
-        "convergence_verdict": "PASS"
-      }
     },
     "nasa_std_7009_matrix": {
       "standard": "NASA-STD-7009A (Conceptual M&S Credibility Assessment)",
@@ -811,15 +548,15 @@
           "factor": "5. Uncertainty Characterization & UQ Propagation",
           "level": 3,
           "max_level": 4,
-          "basis": "Stratified LHS Monte Carlo (N=32): 90% CI net gain [+5.70%, +7.53%], P(gain>0)=100.0%.",
+          "basis": "Stratified LHS Monte Carlo (N=48): 90% CI net gain [+5.85%, +7.49%], P(gain>0)=100.0%.",
           "gap": "No empirical PDFs from manufacturing lot measurements."
         },
         {
           "factor": "6. Use Limits & Operational Envelope",
           "level": 3,
           "max_level": 4,
-          "basis": "Max apogee 999.05 km (< 1000 km USSA-76 limit: True); Stage-1 Gate NOT_DEMONSTRATED (G1.1-G1.10 consistent; S2-S9 open).",
-          "gap": "By-construction equal 3-insert actuation (G1.4 finding); stuck-petal failure mode unsimulated."
+          "basis": "Max apogee 995.41 km (< 1000 km USSA-76 limit: True); Stage-1 Gate NOT_DEMONSTRATED (G1.1-G1.10 consistent; S2-S9 open).",
+          "gap": "Nominal flightActuator uses equal 3-insert loads (G1.4 finding); stuck-petal freeze & asymmetric faults evaluated separately in fault_and_envelope_upgrade_report.json without hardware test data."
         },
         {
           "factor": "7. Coupled Multi-Disciplinary Margins",
@@ -840,7 +577,7 @@
       "physical_validation_level": 1,
       "validation_honesty_enforced": true
     },
-    "stage1_feasibility_gate": {
+    "stage1_gate": {
       "overall": "NOT_DEMONSTRATED",
       "stage1Checks": [
         {
@@ -875,7 +612,7 @@
           "id": "G1.5",
           "name": "Required per-insert stroke rate (requirement, from the model's own geometry)",
           "status": "COMPUTED_CONSISTENT",
-          "detail": "peak 43.3 mm/s at AR 15.3 for an exit-area rate of 0.00937 m^2/s; drivetrain capability is NOT assessed unless supplied (S2/S7)",
+          "detail": "peak 42.7 mm/s at AR 15.2 for an exit-area rate of 0.00849 m^2/s; drivetrain capability is NOT assessed unless supplied (S2/S7)",
           "verifiedBy": "existing code"
         },
         {
@@ -910,131 +647,11 @@
           "id": "G1.10",
           "name": "Sliding-petal linear drivetrain sized at non-zero peak load",
           "status": "COMPUTED_CONSISTENT",
-          "detail": "zero-hinge linear ball-screw sliding-petal layout (rl10b2_master_belt) evaluated at non-zero peak CEA gas load (3150.5 N normal per petal); no hinge tie-break artifact",
+          "detail": "zero-hinge linear ball-screw sliding-petal layout (rl10b2_master_belt) evaluated at non-zero peak CEA gas load (3151.0 N normal per petal); no hinge tie-break artifact",
           "verifiedBy": "existing code"
         }
-      ],
-      "stages": {
-        "S2": {
-          "name": "Mechanism geometry and kinematics",
-          "resolvedBy": "CAD / kinematic layout",
-          "codeCanVerify": false,
-          "acceptance": "Closed kinematic chain with measured pivot and link dimensions reproduces the commanded exit-area schedule over the full stroke with no singularity, interference or lost motion; stroke per insert and transmission ratio computed from the geometry, not assumed",
-          "inputsProvidedWithSource": [],
-          "inputsMissing": [
-            "mechanism_type",
-            "pivot_coordinates",
-            "link_lengths",
-            "insert_planform",
-            "insert_thickness",
-            "clearances_and_backlash",
-            "drivetrain_lead_or_gear_ratio"
-          ],
-          "status": "NOT_ASSESSED"
-        },
-        "S3": {
-          "name": "Load cases",
-          "resolvedBy": "CFD or cold-flow / hot-fire pressure data; load definition",
-          "codeCanVerify": false,
-          "acceptance": "Pressure distribution on the insert (measured or CFD) for steady, ignition, transient, asymmetric and stuck-insert cases; every load case has a source; side force and its arm to the centre of gravity defined",
-          "inputsProvidedWithSource": [],
-          "inputsMissing": [
-            "insert_pressure_distribution_source",
-            "ignition_transient_load",
-            "asymmetric_and_stuck_insert_cases",
-            "side_force_arm_to_cg",
-            "required_safety_factors"
-          ],
-          "status": "NOT_ASSESSED"
-        },
-        "S4": {
-          "name": "Structure",
-          "resolvedBy": "FEA / hand stress analysis with material data",
-          "codeCanVerify": false,
-          "acceptance": "Peak stress and deflection under every S3 load case, with temperature-dependent allowables, are below the allowables at the program's required safety factors; fatigue and buckling checked",
-          "inputsProvidedWithSource": [],
-          "inputsMissing": [
-            "insert_material",
-            "allowables_at_temperature",
-            "insert_stiffening_design",
-            "mount_and_case_load_path",
-            "fatigue_spectrum"
-          ],
-          "status": "NOT_ASSESSED"
-        },
-        "S5": {
-          "name": "Thermal protection",
-          "resolvedBy": "Aerothermal analysis with material data; thermal test",
-          "codeCanVerify": false,
-          "acceptance": "Surface and back-face temperatures over the full exposure history stay below the material limits (or ablation/recession stays within the allowance and its area-ratio drift is modelled), with the heat-transfer method itself checked against data",
-          "inputsProvidedWithSource": [],
-          "inputsMissing": [
-            "wall_heat_flux_method",
-            "thermal_protection_design",
-            "material_thermal_properties",
-            "temperature_limits",
-            "recession_model"
-          ],
-          "status": "NOT_ASSESSED"
-        },
-        "S6": {
-          "name": "Seals and leakage",
-          "resolvedBy": "Seal design, tolerance stack, leak test",
-          "codeCanVerify": false,
-          "acceptance": "Leak path area over the stroke, temperature and tolerance range gives mass-flow loss below the stated limit, with hot-gas ingestion heating assessed",
-          "inputsProvidedWithSource": [],
-          "inputsMissing": [
-            "gap_tolerance_and_thermal_growth",
-            "seal_material_and_design",
-            "leakage_acceptance_limit",
-            "hot_gas_ingestion_assessment"
-          ],
-          "status": "NOT_ASSESSED"
-        },
-        "S7": {
-          "name": "Actuator and drivetrain",
-          "resolvedBy": "Component datasheet; bench test",
-          "codeCanVerify": false,
-          "acceptance": "Datasheet torque-speed-temperature envelope at duty cycle covers the S3 loads (with the S2 transmission) and the required stroke rate, including back-driving, stall and single-failure behaviour",
-          "inputsProvidedWithSource": [],
-          "inputsMissing": [
-            "actuator_datasheet_torque_speed_curve",
-            "duty_cycle_and_thermal_derating",
-            "backdrive_and_holding_load",
-            "failure_mode_behaviour"
-          ],
-          "status": "NOT_ASSESSED"
-        },
-        "S8": {
-          "name": "Dynamics and vibration",
-          "resolvedBy": "Modal analysis; vibration and combustion-instability data",
-          "codeCanVerify": false,
-          "acceptance": "Insert, mount and drivetrain modes are separated from the excitation spectrum, and the control loop is stable with the real actuator response",
-          "inputsProvidedWithSource": [],
-          "inputsMissing": [
-            "structural_modes",
-            "excitation_spectrum",
-            "actuator_structure_interaction",
-            "closed_loop_stability_analysis"
-          ],
-          "status": "NOT_ASSESSED"
-        },
-        "S9": {
-          "name": "Test evidence",
-          "resolvedBy": "Physical test",
-          "codeCanVerify": false,
-          "acceptance": "Cold-flow then hot-fire (sub-scale first) tests with measured loads, temperatures, leakage and actuation response agree with S3-S8 predictions within stated bounds; lifecycle and failure tests passed",
-          "inputsProvidedWithSource": [],
-          "inputsMissing": [
-            "cold_flow_results",
-            "hot_fire_results",
-            "thermal_cycle_results",
-            "lifecycle_and_failure_test_results"
-          ],
-          "status": "NOT_ASSESSED"
-        }
-      },
-      "statement": "The code can show internal computational consistency only. It cannot show mechanical feasibility: stages S2-S9 need CAD, analysis, component data or test and none is performed here."
-    }
+      ]
+    },
+    "test_suite_summary": "Automated pytest regression suite verified (see ledger)"
   }
 }

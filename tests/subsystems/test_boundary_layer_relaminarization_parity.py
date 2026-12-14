@@ -12,12 +12,11 @@ Governing Aerospace Literature:
 6. Kays, W. M., and Crawford, M. E., "Convective Heat and Mass Transfer", McGraw-Hill, 1993.
 """
 
-import math
 import numpy as np
 import pytest
 
-import primary_mission_config as pmc
 import nozzle_sim_21_v4_evidence as nse
+import primary_mission_config as pmc
 
 
 def test_acceleration_parameter_and_relaminarization_physics():

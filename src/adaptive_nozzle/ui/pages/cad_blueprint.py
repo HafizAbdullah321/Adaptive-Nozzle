@@ -20,6 +20,7 @@ from adaptive_nozzle.ui.theme_utils import (
 from adaptive_nozzle.ui.workbench_state import (
     build_radial_nozzle_cad_spec,
     cad_scene_to_plotly_figure,
+    compute_break_even_mechanism_mass_kg,
     compute_deploy_fraction,
     compute_radial_flex_mechanics,
     compute_region_breakdown,
@@ -98,6 +99,16 @@ def render_hero_cad_fragment(
         st.metric("Active expansion AR(t)", f"{cur_ar:.2f}", delta=f"Ideal {min(cur_ar_ideal, 999):.1f} · {regime_txt}", delta_color="off", border=True, height="stretch")
         st.metric("Petal stroke (slant / radial)", f"{cur_slant_stroke:.1f} mm", delta=f"Radial +{cur_rad_stroke:.1f} mm ({dep_frac * 100:.0f}% open)", delta_color="off", border=True, height="stretch")
         st.metric("Thrust & ambient", f"{cur_thrust_kn:.2f} kN", delta=f"Pa = {cur_pa_kpa:.2f} kPa · Pe/Pa = {cur_pe_pa:.2f}", delta_color="off", border=True, height="stretch")
+
+    if cad_arch == "radial_flex":
+        rf_preview = compute_radial_flex_mechanics(burn_df, params, dep_frac)
+        st.caption(
+            f"Mechanism scope: Top trajectory KPIs above come from the authoritative AR75 flight baseline "
+            f"(Ø{2 * spec.r_throat_mm:.1f} mm throat, AR {spec.ar0:.2f} -> {spec.ar_max:.1f}). "
+            f"The 3D viewport below renders the subscale Radial-Flex demonstrator "
+            f"(Ø{2 * rf_preview['r_throat_mm']:.1f} mm throat, AR {rf_preview['ar_stowed']:.1f} -> {rf_preview['ar_deployed']:.1f}) "
+            f"driven at normalized deploy fraction f(t) = {dep_frac * 100:.0f}%."
+        )
 
     col_cad, col_ctrl = st.columns([2.85, 1.15], gap="medium")
 
@@ -189,11 +200,12 @@ def render_hero_cad_fragment(
                 rf_mech = compute_radial_flex_mechanics(burn_df, params, dep_frac)
                 exit_od_mm = rf_mech["exit_od_mm"]
                 geom_rows = [
-                    ("Choked throat ID / OD", f"{2 * r_spec.r_throat_mm:.1f} / 44.0 mm (SP-8115)"),
+                    ("CAD geometry scope", "Subscale concept demonstrator (vs Ø31.9 mm AR75 flight baseline)"),
+                    ("Choked throat ID / OD", f"{2 * r_spec.r_throat_mm:.1f} / {rf_mech['throat_od_mm']:.1f} mm (SP-8115)"),
                     ("CR-72889 hinge plane", f"Z = -{r_spec.core_bell_length_mm:.1f} mm (Ø{2 * r_spec.r_core_exit_mm:.0f} mm ID)"),
-                    ("Active bell exit OD", f"Ø{exit_od_mm:.1f} mm (161 -> 337 mm)"),
+                    ("Active bell exit OD", f"Ø{exit_od_mm:.1f} mm ({rf_mech['stowed_od_mm']:.0f} -> {rf_mech['deployed_od_mm']:.0f} mm)"),
                     ("Flared bell area ratio", f"AR = {rf_mech['bell_ar_now']:.1f}:1 ({rf_mech['ar_stowed']:.1f} -> {rf_mech['ar_deployed']:.1f})"),
-                    ("Petal pivot / exit Mach", f"{rf_mech['pivot_angle_deg']:.2f}° · Exit M = {rf_mech['exit_mach']:.2f}"),
+                    ("Petal pivot / exit Mach", f"{rf_mech['pivot_angle_deg']:.2f}° · M = {rf_mech['exit_mach']:.2f} (γ={rf_mech['gamma_used']:.3f}, {rf_mech['gamma_source']})"),
                     ("Hinge moment / aero load", f"{rf_mech['petal_hinge_moment_nm']:.1f} N·m · {rf_mech['aero_load_per_petal_n']:+.0f} N/petal"),
                     ("120° actuator strut / SF", f"{rf_mech['actuator_strut_force_n']:.0f} N · Buckling SF {rf_mech['truss_buckling_sf']:.1f}x"),
                     ("CR-72889 flexseal shear / SF", f"{rf_mech['cr72889_flexseal_shear_mpa']:.2f} MPa · SF {rf_mech['cr72889_flexseal_sf']:.1f}x"),
@@ -206,7 +218,10 @@ def render_hero_cad_fragment(
                     ("Active petal exit", f"{cur_r_exit_mm:.2f} mm (max {spec.r_tip_exit_mm:.2f})"),
                     ("80% Rao bell / petal axial", f"{spec.core_bell_length_mm:.1f} / {spec.petal_axial_length_mm:.1f} mm"),
                     ("Camber sagitta", f"{spec.petal_camber_sagitta_mm:.2f} mm"),
-                    ("Catalog hardware mass", f"{float(hw.get('massKg', 4.32)):.3f} kg (6.5 kg break-even)"),
+                    (
+                        "Catalog hardware mass",
+                        f"{float(hw.get('massKg', 4.32)):.3f} kg (~{compute_break_even_mechanism_mass_kg(base_mech_kg=float(hw.get('massKg', 4.32))):.2f} kg 6-DOF break-even)",
+                    ),
                 ]
             geom_df = pd.DataFrame(geom_rows, columns=["Parameter", "Value"])
             st_dataframe(geom_df, hide_index=True, height="content", alt="Parametric CAD Geometry & Kinematics")
@@ -282,7 +297,15 @@ def render_hero_cad_fragment(
         if exp_rcad.open:
             with exp_rcad:
                 rcad = export_radial_cad_bytes(deploy_fraction=dep_frac)
-                st.image(rcad["preview_png"], width="stretch", caption="Autodesk Metric WCS 3D CAD: Full 360° Assembly, 90° Throat Cutaway, Stowed AR 32.4:1 & Layer Alignment")
+                rf_stowed = build_radial_nozzle_cad_spec(0.0)
+                st.image(
+                    rcad["preview_png"],
+                    width="stretch",
+                    caption=(
+                        f"Autodesk Metric WCS 3D CAD (Subscale Radial-Flex Demonstrator, Ø{2 * rf_stowed.r_throat_mm:.1f} mm throat): "
+                        f"Full 360° Assembly, 90° Throat Cutaway, Stowed AR {rf_stowed.ar_max:.1f}:1 & Layer Alignment"
+                    ),
+                )
                 r1, r2, r3, r4 = st.columns(4)
                 with r1:
                     st.download_button("Deployed .dxf", data=rcad["deployed_dxf"], file_name="ar75_radial_flex_nozzle_deployed.dxf", mime="application/dxf", key="dl_rcad_dep_dxf", width="stretch")

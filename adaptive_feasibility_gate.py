@@ -74,7 +74,7 @@ def evaluate_feasibility_gate(result: dict, params: dict, simulator=None, mechan
                          f"missing or non-finite: {bad}" if bad else "all required arrays present and finite"))
     if bad or not math.isfinite(ar0) or not math.isfinite(armax):
         return _finish(checks, mechanical_inputs, forced=UNVERIFIED)
-    T, A, P, I, rate, ar = (arrs[k] for k in ("insertTorqueNm", "availableTorqueNm", "requiredPowerW", "requiredCurrentA", "adaptiveActuatorRate", "adaptiveAreaRatio"))
+    T, A, P, I_req, rate, ar = (arrs[k] for k in ("insertTorqueNm", "availableTorqueNm", "requiredPowerW", "requiredCurrentA", "adaptiveActuatorRate", "adaptiveAreaRatio"))
     sf = float(fa.get("safetyFactor", params.get("actuatorLoadSafetyFactor", float("nan"))))
 
     # G1.2 non-vacuous load
@@ -149,8 +149,10 @@ def evaluate_feasibility_gate(result: dict, params: dict, simulator=None, mechan
         g_cea = [float(th.props(pc, eps)[0]) for pc, eps in ((100e5, ar0), (100e5, 0.5 * (ar0 + armax)), (100e5, armax))]
         if fa.get("gasGammaModel") == "cea_variable" and (fa.get("gasGamma100BarRange") or fa.get("gasGammaRange")):
             _ref_rng = fa.get("gasGamma100BarRange") or fa.get("gasGammaRange")
+            assert _ref_rng is not None
             g_lo, g_hi = (float(_ref_rng[0]), float(_ref_rng[1]))
             _traj_rng = fa.get("gasGammaRange") or _ref_rng
+            assert _traj_rng is not None
             d = max(abs(g_lo - min(g_cea)) / min(g_cea), abs(g_hi - max(g_cea)) / max(g_cea))
             checks.append(_check("G1.9", "Insert load uses the same gas state as the thrust model", OK_COMPUTED if d < 0.02 else FINDING,
                                  f"flight actuator queries live CEA effective gamma (100 bar ref {g_lo:.3f}-{g_hi:.3f}, flight trajectory {float(_traj_rng[0]):.3f}-{float(_traj_rng[1]):.3f}) matching thrust model CEA {min(g_cea):.3f}-{max(g_cea):.3f} ({100 * d:.2f}% delta)"))
@@ -184,7 +186,8 @@ def _finish(checks, mechanical_inputs, forced=None) -> dict:
     inputs = mechanical_inputs or {}
     stages = {}
     for sid, (name, how, code_ok, accept, req) in STAGES.items():
-        have, missing = [], []
+        have: list[str] = []
+        missing: list[str] = []
         for r in req:
             e = inputs.get(r)
             ok = isinstance(e, dict) and e.get("value") not in (None, "") and bool(str(e.get("source", "")).strip())

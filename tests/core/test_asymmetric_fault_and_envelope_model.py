@@ -13,10 +13,11 @@ Confirms:
 """
 
 import copy
+
 import pytest
 
-import nozzle_sim_21_v4_evidence as ns
 import asymmetric_fault_and_envelope_model as afe
+import nozzle_sim_21_v4_evidence as ns
 
 
 @pytest.fixture(scope="module")

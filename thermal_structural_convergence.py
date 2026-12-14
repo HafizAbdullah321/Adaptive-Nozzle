@@ -9,7 +9,9 @@ ASME V&V 20 Verification and Validation Study:
 """
 
 import math
+
 import numpy as np
+
 import full_burn_thermal_protection as fbtp
 
 
@@ -77,10 +79,12 @@ def run_spatial_grid_convergence_study(t_cp_m: float = 0.018, t_aero_m: float = 
             b = T.copy()
 
             if T[0] >= T_ablation_onset_K:
-                A[0, 0] = 1.0; b[0] = T_ablation_onset_K
+                A[0, 0] = 1.0
+                b[0] = T_ablation_onset_K
             else:
                 A[0, 0] = 1.0 + 2.0 * lam1 + 2.0 * dt * h / (rho_cp * cp_cp_eff * dx1)
-                A[0, 1] = -2.0 * lam1; b[0] += 2.0 * dt * h * taw / (rho_cp * cp_cp_eff * dx1)
+                A[0, 1] = -2.0 * lam1
+                b[0] += 2.0 * dt * h * taw / (rho_cp * cp_cp_eff * dx1)
 
             for j in range(1, n1 - 1):
                 xi_j = j / float(n1 - 1)
@@ -95,9 +99,12 @@ def run_spatial_grid_convergence_study(t_cp_m: float = 0.018, t_aero_m: float = 
             A[n1 - 1, n1]     = -(dt / C_int) * (k_aero / dx2)
 
             for j in range(n1, N_tot - 1):
-                A[j, j] = 1.0 + 2.0 * lam2; A[j, j - 1] = -lam2; A[j, j + 1] = -lam2
+                A[j, j] = 1.0 + 2.0 * lam2
+                A[j, j - 1] = -lam2
+                A[j, j + 1] = -lam2
 
-            A[-1, -1] = 1.0 + 2.0 * lam2; A[-1, -2] = -2.0 * lam2
+            A[-1, -1] = 1.0 + 2.0 * lam2
+            A[-1, -2] = -2.0 * lam2
 
             T = np.linalg.solve(A, b)
 
